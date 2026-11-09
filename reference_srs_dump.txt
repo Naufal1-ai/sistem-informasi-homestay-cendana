@@ -1,0 +1,289 @@
+P0 [Normal]: 
+P1 [Normal]: 
+P2 [Normal]: Software Requirements Specification
+P3 [Normal]: 
+P4 [Normal]: TAILORTRACK
+P5 [Normal]:  Sistem Pemesanan Jahit Baju Berbasis Web
+P6 [Normal]: Version 1.0 approved
+P7 [Normal]: Prepared by: Zulfa Sahida
+P8 [Normal]: NIM: 2411083019
+P9 [Normal]: Program Studi D-4 Teknologi Rekayasa Perangkat Lunak
+P10 [Normal]: Jurusan Teknologi Informasi
+P11 [Normal]: Politeknik Negeri Padang
+P12 [Normal]: 
+P13 [Normal]: 2026
+P14 [Normal]: 
+P15 [Normal]: 
+P16 [Heading 1]: Introduction
+P17 [List Paragraph]: Purpose
+P18 [List Paragraph]: Merumuskan secara terperinci seluruh kebutuhan fungsional, non-fungsional, batasan perancangan, dan arsitektur model analisis untuk sistem aplikasi TailorTrack. Dokumen ini menjadi acuan tunggal dalam proses perancangan, implementasi perangkat lunak, verifikasi operasional bersama pemilik usaha jahit (Ibu Wiwit), serta evaluasi akademik dalam mata kuliah Proyek Rekayasa Perangkat Lunak.
+P19 [List Paragraph]: 
+P20 [List Paragraph]: Document Conventions
+P21 [List Paragraph]: Penomoran kebutuhan fungsional menggunakan format FR-XX di mana XX adalah nomor urut dua digit.
+P22 [List Paragraph]: Penomoran kebutuhan non-fungsional menggunakan format NFR-XX di mana XX adalah nomor urut dua digit.
+P23 [List Paragraph]: Penomoran diagram pemodelan menggunakan kode UC-XX, AD-XX (Activity Diagram), dan SQ-XX.
+P24 [Normal]: 
+P25 [List Paragraph]: Product Scope
+P26 [List Bullet]: Etalase Portofolio, Pemesanan Kustom
+P27 [List Bullet]: Manajemen Ukuran mandiri dan ke toko
+P28 [List Bullet]: Pembayaran Digital Midtrans
+P29 [List Bullet]: Pelacakan Progres Mandiri
+P30 [List Bullet]: Dashboard Manajemen Penjahit
+P31 [List Paragraph]: 
+P32 [List Paragraph]: Referensi
+P33 [List Bullet]: IEEE Std 830-1998: IEEE Recommended Practice for Software Requirements Specifications.
+P34 [List Bullet]: Project Charter TailorTrack (2026): Program Studi D-4 TRPL, Jurusan Teknologi Informasi, Politeknik Negeri Padang.
+P35 [List Paragraph]: Overall Description
+P36 [List Paragraph]: Product Perspective
+P37 [List Paragraph]: TailorTrack dibangun sebagai aplikasi web dan menggantikan sistem pencatatan nota kertas manual yang rentan terselip atau rusak, mengurangi gangguan komunikasi chat berulang yang menanyakan progres jahitan, serta memberikan panduan ukuran tubuh digital yang jelas di meja kerja penjahit saat memotong pola kain.
+P38 [List Paragraph]: 
+P39 [List Paragraph]: Product Function
+P40 [List Paragraph]: Menyajikan profil usaha, galeri portofolio busana, dan ulasan pelanggan.
+P41 [List Paragraph]: Menyediakan 2 pilihan metode penyediaan ukuran badan: Janji Temu di Toko atau Ukur Mandiri.
+P42 [List Paragraph]: Pelacakan proses jahitam dengan nomo kode unik
+P43 [List Paragraph]: Menghitung dan memproses pembayaran uang muka (DP 50%) serta pelunasan digital terverifikasi.
+P44 [List Paragraph]: Menampilkan tahapan pengerjaan jahitan secara real-time (Kain Diterima Potong Pola  Menjahit Fitting Selesai).
+P45 [List Paragraph]: Mengirimkan notifikasi pembaruan status jahitan ke nomor WhatsApp pelanggan secara otomatis.
+P46 [List Paragraph]: Mengelola kalender kerja penjahit (jadwal temu ukur, jadwal fitting, dan batas waktu deadline pesanan).
+P47 [List Paragraph]: Merekapitulasi pembukuan kas masuk, piutang pesanan, dan pencatatan pelunasan tunai.
+P48 [List Paragraph]: 
+P49 [List Paragraph]: User Classes and Characteristics
+P50 [List Paragraph]: Design and Implementation Constraints
+P51 [List Bullet]: Aplikasi dikembangkan menggunakan bahasa pemrograman PHP dengan framework CodeIgniter 4 yang menerapkan pola arsitektur Model-View-Controller (MVC).
+P52 [List Bullet]: Penyimpanan data persisten menggunakan basis data relasional MySQL 
+P53 [List Bullet]: Tampilan antarmuka dirancang dengan pendekatan responsif 
+P54 [List Paragraph]: User Documentation
+P55 [Normal]: Sistem menyediakan panduan visual ilustrasi cara mengukur tubuh mandiri langsung pada formulir pesanan serta panduan singkat operasional dashboard bagi admin penjahit.
+P56 [List Paragraph]: Assumptions and Dependencies
+P57 [List Bullet]: Pelanggan memiliki nomor kontak WhatsApp aktif yang valid untuk menerima pesan tanda terima pembayaran dan tautan pelacakan pesanan.
+P58 [List Bullet]: Kelancaran verifikasi transaksi digital dan pengiriman notifikasi otomatis bergantung penuh pada ketersediaan layanan API Midtrans dan WhatsApp Gateway.
+P59 [Normal]: 
+P60 [List Paragraph]: External Interface Requirements
+P61 [List Paragraph]: User Interfaces
+P62 [List Bullet]:  Interfaces Pelanggan: Terdiri dari Halaman Beranda (Galeri Portofolio & Profil Toko), Formulir Pemesanan Kustom (Unggah Model & Pilihan 2 Metode Ukuran: Janji Temu Toko / Ukur Mandiri), Jendela Pembayaran Pop-Up Midtrans Snap, Halaman Bukti Pesanan Berhasil, dan Halaman Pelacakan Progres Jahitan dengan progress tracker bertahap.
+P63 [List Bullet]: Penjahit: Terdiri dari Halaman Login Admin, Dashboard Ringkasan Produksi, Tabel Antrean Jahitan (dilengkapi indikator urgensi deadline), Tampilan Khusus Lembar Ukuran Digital berskala font besar untuk meja potong kain, Kalender Interaktif Janji Temu/Fitting, dan Tabel Pembukuan Kas.
+P64 [List Bullet]: 
+P65 [List Paragraph]: Software Interface
+P66 [List Bullet]: Midtrans Snap API: Layanan payment gateway eksternal untuk membuat transaksi digital (QRIS, GoPay, Virtual Account Bank BCA/Mandiri/BRI) dan menerbitkan snap token.
+P67 [List Bullet]: WhatsApp Gateway API: Layanan pihak ketiga berbasis REST API untuk mendistribusikan notifikasi perubahan tahapan jahit secara otomatis.
+P68 [List Bullet]: Database Driver MySQL: Konektor PDO/MySQLi yang menghubungkan aplikasi backend CodeIgniter 4 dengan server database MySQL.
+P69 [List Paragraph]: System Features
+P70 [Normal]: 
+P71 [List Paragraph]: Other Nonfunctional Requirements
+P72 [List Paragraph]: Performance Requirements
+P73 [List Bullet]: NFR-01: Waktu muat halaman utama aplikasi tidak melebihi 3 detik pada kondisi jaringan internet 4G standar.
+P74 [List Bullet]: NFR-02: Sistem secara otomatis mengompresi gambar referensi busana yang diunggah pelanggan menjadi di bawah 1 MB guna menghemat kapasitas penyimpanan server.
+P75 [List Paragraph]: Safety Requirement
+P76 [List Paragraph]: Aplikasi beroperasi secara terisolasi pada lingkungan server web dan tidak menimbulkan kerugian fisik terhadap perangkat keras klien maupun integritas data operasional rumah jahit
+P77 [List Paragraph]: Security Requirements
+P78 [List Bullet]: NFR-03: Kata sandi akun admin dienkripsi menggunakan fungsi cryptographic hash yang aman dan tidak pernah disimpan dalam bentuk teks terbuka.
+P79 [List Bullet]: NFR-04: Komunikasi transaksi pembayaran dengan Midtrans wajib menggunakan protokol HTTPS dan memvalidasi keaslian tanda tangan digital.
+P80 [List Bullet]: NFR-05: Nomor kontak dan rincian ukuran tubuh pelanggan dirahasiakan dari publik; rincian pesanan hanya dapat diakses melalui Kode Pesanan sah.
+P81 [List Paragraph]: Software Quality Attributes
+P82 [List Bullet]: NFR-06: Penanganan webhook callback pembayaran dari Midtrans menerapkan mekanisme idempotent guna menjamin tidak terjadi pencatatan transaksi ganda pada database.
+P83 [List Bullet]: NFR-07: Aplikasi memiliki tingkat ketersediaan layanan minimal 98% selama jam operasional aktif usaha jahit (08.00 s.d. 20.00 WIB).
+P84 [List Bullet]: NFR-08: Alur pemesanan dirancang guest checkout tanpa registrasi akun sehingga proses pemesanan dapat diselesaikan dalam waktu kurang dari 3 menit.
+P85 [List Bullet]: NFR-09: Tampilan antarmuka bersifat responsif dan proporsional pada layar ponsel 5 inci (360x640px) hingga layar monitor komputer desktop (1920x1080px).
+P86 [List Bullet]: NFR-10: Kode program ditulis dengan arsitektur modular MVC (CodeIgniter 4) dan struktur tabel basis data mengikuti kaidah normalisasi 3NF.
+P87 [List Paragraph]: Business Rules
+P88 [List Bullet]: BR-01: Pesanan yang dibuat oleh pelanggan berstatus Draft/Pending dan belum masuk ke antrean pengerjaan potong pola sebelum Uang Muka sebesar 50% dari total estimasi biaya terverifikasi lunas.
+P89 [List Bullet]: BR-02: Batas waktu pembayaran DP secara digital adalah 1 x 24 jam sejak formulir pemesanan disubmit. Jika melewati batas waktu, sistem otomatis membatalkan pesanan.
+P90 [List Bullet]: BR-03: Pelanggan yang memilih opsi ‘Janji Temu Ukur di Toko’ wajib hadir sesuai jadwal yang telah dikonfirmasi admin. 
+P91 [List Bullet]: BR-04: Pelanggan yang memilih opsi 'Ukur Mandiri' bertanggung jawab atas ketepatan angka ukuran yang diinputkan berdasarkan panduan visual yang disediakan sistem.
+P92 [List Bullet]: BR-05: Sesi fitting busana disediakan maksimal 1 (satu) kali sebelum busana dijahit permanen/dikelim. 
+P93 [List Bullet]: BR-06: Status pengerjaan tidak dapat dinaikkan ke tahapan ‘Pemotongan Pola’ apabila bahan kain fisik belum diserahkan ke rumah jahit dan belum dikonfirmasi oleh admin pada sistem.
+P94 [List Bullet]: BR-07: Penjahit wajib memprioritaskan antrean pengerjaan busana berdasarkan urutan tenggat waktu terdekat yang disepakati.
+P95 [List Bullet]: BR-08: Busana yang telah berstatus ‘Selesai’ hanya boleh diserahkan kepada pelanggan apabila sisa tagihan 50% telah dilunasi secara online atau tunai di tempat.
+P96 [List Bullet]: BR-09: Bukti pengambilan busana di toko dilakukan melalui pencocokan Kode Pesanan unik dan tanda terima pada sistem.
+P97 [List Paragraph]: Other Requirements
+P98 [List Bullet]: Integrasi Ekspedisi Pengiriman: Integrasi API kurir logistik (JNE / SiCepat / Lion Parcel) untuk melayani pengiriman pesanan baju ke luar kota pada pengembangan rilis lanjutan.
+P99 [List Bullet]: Kalkulator Estimasi Bahan Kain: Fitur otomatisasi penghitungan perkiraan kebutuhan panjang meteran kain berdasarkan model busana dan ukuran badan pelanggan.
+P100 [Normal]: 
+P101 [Heading 1]: Appendix A: Glossary
+P102 [List Bullet]: Boundary Object: Kelas antarmuka dalam pemodelan UML yang berinteraksi langsung dengan pengguna atau sistem eksternal.
+P103 [List Bullet]: Control Object: Kelas logika bisnis dalam pemodelan UML yang mengatur koordinasi aliran data antara antarmuka dan basis data.
+P104 [List Bullet]: Entity Object: Kelas penyimpanan data dalam pemodelan UML yang merepresentasikan tabel persisten di basis data.
+P105 [List Bullet]: Guest Checkout: Alur transaksi yang memungkinkan pengguna menyelesaikan pesanan tanpa harus mendaftarkan akun dan kata sandi terlebih dahulu.
+P106 [List Bullet]: Idempotent: Karakteristik operasi API di mana pengiriman permintaan (request) yang sama berulang kali tidak mengubah hasil akhir data.
+P107 [List Bullet]: Payment Gateway: Penyedia gerbang pembayaran elektronik yang mengotorisasi transaksi kartu kredit, transfer bank, dan QRIS secara terpusat.
+P108 [List Bullet]: Snap Token: Kunci sesi transaksi sementara yang diterbitkan oleh Midtrans untuk menampilkan antarmuka pembayaran pop-up di sisi peramban web.
+P109 [List Bullet]: Ukur di Toko: Layanan pengukuran dimensi tubuh pelanggan secara langsung oleh penjahit di lokasi rumah jahit melalui reservasi janji temu.
+P110 [List Bullet]: Ukur Mandiri: Formulir digital pengisian mandiri parameter tubuh pelanggan mengacu pada ilustrasi visual sistem.
+P111 [List Bullet]: Webhook: Mekanisme pengiriman notifikasi berbasis event dari server pihak ketiga ke server aplikasi melalui pemanggilan URL HTTP POST.
+P112 [Normal]: 
+P113 [Heading 1]: Appendix B: Analysis Models
+P114 [Heading 2]: B.1 Daftar Use Case
+P115 [Normal]: 
+P116 [Normal]: Sistem TailorTrack membagi interaksi pengguna ke dalam 9 Use Case utama:
+P117 [List Bullet]: UC-01 (Melihat Portofolio & Profil): Pelanggan menjelajahi katalog busana dan profil usaha jahit.
+P118 [List Bullet]: UC-02 (Membuat Pesanan Jahit): Pelanggan mengisi formulir pesanan, memilih jenis busana, menentukan metode ukuran (Toko / Mandiri), dan mengunggah model referensi.
+P119 [List Bullet]: UC-03 (Pembayaran Online): Pelanggan melakukan pembayaran DP 50% atau pelunasan melalui Midtrans Snap.
+P120 [List Bullet]: UC-03a (Update Status Pembayaran): Sistem menerima webhook callback Midtrans dan memperbarui status di basis data.
+P121 [List Bullet]: UC-04 (Melacak Progres Jahitan): Pelanggan memantau status pesanan dengan memasukkan Kode Pesanan unik.
+P122 [List Bullet]: UC-05 (Login Admin Penjahit): Admin melakukan autentikasi login ke dashboard manajemen.
+P123 [List Bullet]: UC-06 (Mengelola Antrean Jahitan): Admin menyortir pesanan berdasarkan deadline, konfirmasi kain, dan update tahapan jahitan.
+P124 [List Bullet]: UC-07 (Mengelola Kalender Admin): Admin menjadwalkan janji temu ukur di toko dan fitting busana.
+P125 [List Bullet]: UC-08 (Mengelola CMS & Galeri): Admin memperbarui foto busana yang selesai dibuat dan informasi profil toko.
+P126 [List Bullet]: UC-09 (Rekapitulasi Keuangan & Kas): Admin memeriksa rekap kas masuk, sisa piutang, dan memvalidasi pelunasan tunai.
+P127 [Heading 2]: B.2 Prioritas Kebutuhan
+P128 [List Bullet]: Must Have (M): FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-11, FR-12, FR-13, FR-14.
+P129 [List Bullet]: Should Have (S): FR-01, FR-10, FR-15, FR-17.
+P130 [List Bullet]: Could Have (C): FR-16.
+P131 [Heading 2]: B.3 Use Case Diagram
+P132 [Normal]: Menampilkan hubungan aktor Pelanggan, Admin Penjahit, dan Sistem Pembayaran Midtrans terhadap UC-01 s.d. UC-09).
+P133 [Heading 2]: B.4 BPMN As-Is
+P134 [Normal]: 
+P135 [Normal]: Menggambarkan kendala proses manual saat ini, di mana pencatatan pesanan di nota kertas rawan hilang, ukuran badan sering salah baca, dan penjahit terganggu oleh chat WhatsApp pelanggan yang menanyakan progres berulang kali).
+P136 [Heading 2]: B.5 BPMN To-Be
+P137 [Normal]: 
+P138 [Normal]: Menggambarkan solusi terintegrasi TailorTrack, di mana pesanan tersimpan di basis data terpusat, pembayaran DP diverifikasi otomatis via Midtrans, lembar ukuran terbaca jelas di tablet penjahit, dan progres terpantau real-time).
+P139 [Normal]: 
+P140 [Normal]: 
+P141 [Normal]: 
+P142 [Normal]: 
+P143 [Normal]: 
+P144 [Normal]: 
+P145 [Normal]: 
+P146 [Normal]: 
+P147 [Normal]: 
+P148 [Normal]: 
+P149 [Normal]: 
+P150 [Normal]: 
+P151 [Normal]: 
+P152 [Normal]: 
+P153 [Normal]: 
+P154 [Normal]: 
+P155 [Normal]: 
+P156 [Normal]: 
+P157 [Heading 2]: B.6 Activity Diagram
+P158 [List Bullet]: B.6.1. AD-01: Pemesanan & Pembayaran DP: Alur aktivitas pengisian form pesanan, percabangan pemilihan 2 metode ukuran: [Ukur Mandiri] atau [Di Toko], penghitungan DP 50%, pemanggilan Midtrans Snap, hingga diterbitkannya Kode Pesanan unik.
+P159 [List Bullet]: 
+P160 [List Bullet]: B.6.2. AD-02: Pelacakan Progres & Pelunasan Pesanan: Alur pelanggan memasukkan kode pesanan, sistem menampilkan status pengerjaan visual, dan memproses pelunasan sisa tagihan.
+P161 [List Bullet]: 
+P162 [List Bullet]: 
+P163 [List Bullet]: 
+P164 [List Bullet]: 
+P165 [List Bullet]: 
+P166 [List Bullet]: 
+P167 [List Bullet]: 
+P168 [List Bullet]: 
+P169 [List Bullet]: 
+P170 [List Bullet]: 
+P171 [List Bullet]: 
+P172 [List Bullet]: 
+P173 [List Bullet]: B.6.3. AD-03: Pengelolaan Antrean & Update Status Jahitan (Admin): Alur admin membuka daftar pesanan yang disortir berdasarkan deadline, mengonfirmasi fisik bahan kain, membuka lembar ukuran digital, dan menaikkan status tahapan jahitan.
+P174 [List Bullet]: 
+P175 [List Bullet]: 
+P176 [List Bullet]: 
+P177 [List Bullet]: 
+P178 [List Bullet]: 
+P179 [List Bullet]: 
+P180 [List Bullet]: 
+P181 [List Bullet]: 
+P182 [List Bullet]: 
+P183 [List Bullet]: 
+P184 [List Bullet]: 
+P185 [List Bullet]: B.6.4. AD-04: Pengelolaan Kalender & Janji Temu: Alur admin memeriksa agenda masuk untuk booking janji temu pengukuran langsung di toko dan menentukan tanggal fitting pelanggan.
+P186 [List Bullet]: 
+P187 [List Bullet]: 
+P188 [List Bullet]: 
+P189 [List Bullet]: 
+P190 [List Bullet]: 
+P191 [List Bullet]: 
+P192 [List Bullet]: 
+P193 [List Bullet]: 
+P194 [List Bullet]: 
+P195 [List Bullet]: B.6.5. AD-05: Rekapitulasi Kas & Validasi Busana: Alur admin merekap kas masuk harian/bulanan, mencatat pelunasan tunai dari pelanggan di toko, dan menyerahkan busana yang selesai.
+P196 [List Bullet]: 
+P197 [Heading 2]: B.7 Tabel Relasi (Physical Data Model)
+P198 [Normal]: 
+P199 [List Paragraph]: PELANGGAN: (id_pelanggan [PK], nama_lengkap, nomor_wa, alamat, tanggal_daftar)
+P200 [List Paragraph]: KATEGORI_BUSANA: (id_kategori [PK], nama_kategori, deskripsi_kategori, estimasi_hari_standar)
+P201 [List Paragraph]: UKURAN_BADAN: (id_ukuran [PK], id_pelanggan [FK], label_ukuran, lingkar_dada, lingkar_pinggang, lingkar_pinggul, lebar_bahu, panjang_lengan, panjang_baju, panjang_celana, catatan_ukuran, tanggal_catat)
+P202 [List Paragraph]: ADMIN: (id_admin [PK], username, password_hash, nama_lengkap, no_wa_admin, role)
+P203 [List Paragraph]: PESANAN: (id_pesanan [PK], kode_pesanan [UNIQUE], id_pelanggan [FK], id_kategori [FK], id_ukuran [FK], id_admin [FK], model_referensi_foto, catatan_kustomisasi, sumber_kain, status_kain, total_biaya, sisa_tagihan, status_pesanan, tanggal_pesan, tenggat_selesai)
+P204 [List Paragraph]: TRANSAKSI_PEMBAYARAN: (id_transaksi [PK], id_pesanan [FK], jenis_pembayaran, jumlah_bayar, mode_bayar, snap_token, status_transaksi, waktu_bayar)
+P205 [List Paragraph]: JANJI_TEMU: (id_janji [PK], id_pelanggan [FK], id_pesanan [FK], jenis_agenda, tanggal_agenda, jam_agenda, status_agenda, catatan_agenda)
+P206 [List Paragraph]: RIWAYAT_STATUS_JAHITAN: (id_riwayat [PK], id_pesanan [FK], status_tampil, deskripsi, waktu_update)
+P207 [List Paragraph]: TESTIMONI: (id_testimoni [PK], id_pelanggan [FK], nama_pengirim, isi_testimoni, rating, foto_hasil, tampilkan, tanggal_input)
+P208 [List Paragraph]: KATALOG_PORTOFOLIO: (id_katalog [PK], id_admin [FK], judul_karya, kategori, deskripsi, foto_karya)
+P209 [List Paragraph]: CMS_PROFIL_TOKO: (id_cms [PK], id_admin [FK], nama_usaha, tagline, deskripsi_profil, alamat_toko, google_maps_embed, jam_operasional, kontak_wa, link_instagram)
+P210 [Heading 2]: B.8 Class Diagram
+P211 [Normal]: 
+P212 [Normal]: Memetakan relasi antar-kelas berorientasi objek di dalam kode program backend Model, Controller, dan Service, meliputi kelas Pelanggan, Pesanan, UkuranBadan, TransaksiPembayaran, MidtransGateway, WhatsAppNotifier, Admin, dan LaporanKeuangan).
+P213 [Heading 2]: B.9 Sequence Diagram
+P214 [List Bullet]: SQ-01: Pembuatan Pesanan Jahit: Interaksi aktor Pelanggan dengan FormPemesananBoundary, PesananController, dan entitas Pesanan & UkuranBadan dengan pemilihan 2 metode ukuran (Mandiri vs Janji Temu Toko).
+P215 [List Bullet]: 
+P216 [List Bullet]: 
+P217 [List Bullet]: 
+P218 [List Bullet]: 
+P219 [List Bullet]: 
+P220 [List Bullet]: 
+P221 [List Bullet]: 
+P222 [List Bullet]: 
+P223 [List Bullet]: 
+P224 [List Bullet]: SQ-02: Pembayaran DP Online: Interaksi pembuatan pembayaran dengan MidtransService, penerimaan token Snap, hingga webhook callback.
+P225 [List Bullet]: 
+P226 [List Bullet]: SQ-03: Pelacakan Progres Jahitan: Interaksi input kode pesanan pada PelacakanBoundary ke PesananController dan pengambilan riwayat status jahitan.
+P227 [List Bullet]: 
+P228 [List Bullet]: SQ-04: Pembayaran Pelunasan Pesanan: Interaksi pembayaran sisa tagihan 50% secara digital via Midtrans sebelum baju diambil.
+P229 [List Bullet]: 
+P230 [List Bullet]: 
+P231 [List Bullet]: 
+P232 [List Bullet]: 
+P233 [List Bullet]: 
+P234 [List Bullet]: 
+P235 [List Bullet]: 
+P236 [List Bullet]: 
+P237 [List Bullet]: 
+P238 [List Bullet]: 
+P239 [List Bullet]: 
+P240 [List Bullet]: 
+P241 [List Bullet]: 
+P242 [List Bullet]: 
+P243 [List Bullet]: SQ-05: Pengelolaan Antrean & Notifikasi WA: Interaksi Admin memperbarui tahapan jahit yang memicu WhatsAppService mengirim pesan notifikasi ke ponsel pelanggan.
+P244 [List Bullet]: 
+P245 [List Bullet]: SQ-06: Pengelolaan Kalender & Janji Temu: Interaksi penjadwalan janji temu ukur di toko dan fitting antara Admin dan tabel JanjiTemu.
+P246 [List Bullet]: 
+P247 [List Bullet]: 
+P248 [List Bullet]: SQ-07: Rekapitulasi Kas & Validasi Busana: Interaksi Admin membuka modul keuangan untuk membaca pemasukan kas dan memvalidasi pembayaran tunai.
+P249 [List Bullet]: 
+P250 [Heading 2]: B.10 Wireframe
+P251 [Normal]: 
+P252 [Heading 1]: Appendix C: To Be Determined List
+P253 [Normal]: Tabel C.1 merinci daftar kebutuhan yang akan diselesaikan pada tahapan pengembangan berikutnya:
+P254 [Normal]: 
+P255 [Normal]: 
+
+--- TABLES ---
+
+=== Table 0 (3 rows x 3 cols) ===
+R0: User Class | Deskripsi Peran | Hak Akses Sistem
+R1: Pelanggan (Customer) | Konsumen busana yang memesan pakaian kustom. Mengakses sistem menggunakan smartphone/laptop tanpa perlu registrasi akun kata sandi. | Melihat katalog, membuat pesanan kustom, memilih metode ukuran (Toko / Mandiri), membayar DP via Midtrans, melacak pesanan via kode unik, dan mengirim ulasan.
+R2: Admin Penjahit (Owner) | Ibu Wiwit selaku pemilik dan pengelola rumah jahit. Memiliki tingkat pemahaman aplikasi web menengah. | Login akun admin, mengelola antrean jahitan, konfirmasi bahan kain, membuka lembar ukuran digital, mengatur kalender jadwal, mengunggah portofolio, dan merekap kas.
+
+=== Table 1 (18 rows x 5 cols) ===
+R0: Kode FR | Modul Kebutuhan | Deskripsi Spesifikasi Fungsional | Aktor | Prioritas
+R1: FR-01 | Informasi & Portofolio | Sistem menyediakan galeri katalog portofolio hasil jahitan berdasarkan kategori busana beserta profil dan kontak rumah jahit. | Pelanggan | Should
+R2: FR-02 | Pemesanan Kustom | Sistem menyediakan formulir pemesanan busana yang memungkinkan pelanggan memilih kategori pakaian, mengunggah foto referensi model, dan mengisi detail kustomisasi. | Pelanggan | Must
+R3: FR-03 | Data Ukuran Pelanggan | Sistem menyediakan opsi reservasi janji temu pengukuran langsung di toko oleh penjahit sesuai slot tanggal dan jam yang tersedia. | Pelanggan | Must
+R4: FR-04 | Data Ukuran Pelanggan | Sistem menyediakan formulir input ukuran mandiri yang dilengkapi panduan visual ilustrasi cara mengukur dimensi tubuh. | Pelanggan | Must
+R5: FR-05 | Pembayaran & Transaksi | Sistem menghitung besaran nominal Uang Muka (DP 50%) dan memunculkan pop-up pembayaran digital Midtrans Snap (QRIS dan Virtual Account). | Pelanggan | Must
+R6: FR-06 | Pembayaran & Transaksi | Sistem menerima dan memverifikasi notifikasi callback dari Midtrans secara otomatis untuk memperbarui status transaksi menjadi 'DP Terbayar'. | Sistem | Must
+R7: FR-07 | Pembayaran & Transaksi | Sistem menerbitkan Kode Pesanan unik (misal: TRK-2026-001) dan bukti tanda terima digital setelah pembayaran DP berhasil diverifikasi. | Sistem | Must
+R8: FR-08 | Pelacakan Pesanan | Sistem menyajikan visualisasi tahapan pengerjaan jahitan (Kain Diterima, Potong Pola, Menjahit, Fitting, Selesai) berdasarkan pencarian Kode Pesanan valid. | Pelanggan | Must
+R9: FR-09 | Pembayaran & Transaksi | Sistem memfasilitasi pelunasan sisa biaya jahit 50% baik melalui pembayaran digital (Midtrans) maupun konfirmasi tunai saat pengambilan baju di toko. | Pelanggan, Admin | Must
+R10: FR-10 | Notifikasi Pesan | Sistem mengirimkan pesan notifikasi pembaruan status pengerjaan jahitan dan link pelacakan langsung ke nomor WhatsApp pelanggan secara otomatis. | Sistem | Should
+R11: FR-11 | Akun & Autentikasi | Sistem membatasi hak akses halaman dashboard manajemen produksi hanya untuk admin yang memiliki username dan kata sandi valid. | Admin | Must
+R12: FR-12 | Manajemen Antrean | Admin dapat memantau antrean jahitan, menyortir urutan berdasarkan prioritas tanggal deadline terdekat, dan memperbarui status tahapan pengerjaan. | Admin | Must
+R13: FR-13 | Panduan Produksi | Sistem menyediakan tampilan Lembar Ukuran Digital yang bersih dan ramah layar sentuh saat penjahit memotong pola kain di meja kerja. | Admin | Must
+R14: FR-14 | Manajemen Bahan | Admin dapat mencatat dan mengonfirmasi bahwa bahan kain fisik milik pelanggan telah diterima di rumah jahit. | Admin | Must
+R15: FR-15 | Jadwal & Kalender | Admin dapat mengelola agenda kalender kegiatan yang memuat jadwal janji temu ukur di toko, jadwal sesi fitting, dan batas waktu pesanan (deadline). | Admin | Should
+R16: FR-16 | Konten & CMS | Admin dapat mengunggah dokumentasi foto busana hasil jahitan yang telah selesai beserta keterangan singkat ke halaman galeri portofolio. | Admin | Could
+R17: FR-17 | Kas & Keuangan | Admin dapat melihat ringkasan pembukuan kas masuk (DP & pelunasan), memantau sisa piutang pesanan, dan memvalidasi pelunasan tunai di toko. | Admin | Should
+
+=== Table 2 (4 rows x 4 cols) ===
+R0: No | Komponen Kebutuhan | Deskripsi Hal yang Belum Ditentukan (TBD) | Target Penyelesaian
+R1: 1 | Integrasi Ekspedisi Pengiriman | Spesifikasi API kurir pihak ketiga (RajaOngkir / JNE API) jika rumah jahit membuka layanan pengiriman busana ke luar kota. | Pengembangan Tahap II
+R2: 2 | Biaya Tambahan Kain (Fabric Sourcing) | Rumus perhitungan otomatis jika pelanggan meminta pihak penjahit yang mencarikan dan membelikan bahan kain langsung. | Sebelum Tahap UAT
+R3: 3 | Perhitungan Kebutuhan Meteran Kain | Fitur kalkulator estimasi kebutuhan panjang kain berdasarkan jenis baju dan ukuran badan pelanggan. | Pengembangan Tahap II

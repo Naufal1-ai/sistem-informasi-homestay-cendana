@@ -1,0 +1,238 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="erd-chen-homestay" name="ERD Chen - Homestay Cendana">
+    <mxGraphModel dx="2438" dy="1360" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3300" pageHeight="2500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e_homestay" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Homestay" vertex="1">
+          <mxGeometry height="50" width="130" x="500" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kamar" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Kamar" vertex="1">
+          <mxGeometry height="50" width="130" x="500" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fasilitas" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Fasilitas" vertex="1">
+          <mxGeometry height="50" width="130" x="150" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="e_blokir" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Blokir_Tanggal" vertex="1">
+          <mxGeometry height="50" width="130" x="500" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="e_admin" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Admin" vertex="1">
+          <mxGeometry height="50" width="130" x="950" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="e_tamu" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Tamu" vertex="1">
+          <mxGeometry height="50" width="130" x="1400" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="e_reservasi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Reservasi" vertex="1">
+          <mxGeometry height="50" width="140" x="1400" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pembayaran" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Pembayaran" vertex="1">
+          <mxGeometry height="50" width="130" x="1850" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pembatalan" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Pembatalan" vertex="1">
+          <mxGeometry height="50" width="130" x="1850" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="e_notifikasi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Notifikasi" vertex="1">
+          <mxGeometry height="50" width="130" x="1400" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="e_destinasi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Destinasi_Wisata" vertex="1">
+          <mxGeometry height="50" width="140" x="150" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="e_konten" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Konten_Halaman" vertex="1">
+          <mxGeometry height="50" width="140" x="500" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="e_foto" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#1e3a8a;strokeWidth=2;" value="Foto" vertex="1">
+          <mxGeometry height="50" width="130" x="150" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="r_mengajukan" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="mengajukan" vertex="1">
+          <mxGeometry height="55" width="120" x="1410" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="c_tamu_r" edge="1" parent="1" source="e_tamu" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_mengajukan" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_r_res" edge="1" parent="1" source="r_mengajukan" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_reservasi" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_memesan" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="memesan" vertex="1">
+          <mxGeometry height="55" width="120" x="955" y="547" as="geometry" />
+        </mxCell>
+        <mxCell id="c_res_kamar" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_memesan" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_kamar_res" edge="1" parent="1" source="r_memesan" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_kamar" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_bayar" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="dibayar lewat" vertex="1">
+          <mxGeometry height="55" width="120" x="1660" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="c_res_bayar" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_bayar" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_bayar_res" edge="1" parent="1" source="r_bayar" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_pembayaran" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_batal" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="dibatalkan" vertex="1">
+          <mxGeometry height="55" width="120" x="1660" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="c_res_batal" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_batal" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_batal_res" edge="1" parent="1" source="r_batal" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_pembatalan" value="0..1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_notif" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="memicu" vertex="1">
+          <mxGeometry height="55" width="120" x="1410" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="c_res_notif" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_notif" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_notif_res" edge="1" parent="1" source="r_notif" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_notifikasi" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_hs_km" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="memiliki" vertex="1">
+          <mxGeometry height="55" width="120" x="505" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="c_hs_k" edge="1" parent="1" source="e_homestay" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_hs_km" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_k_hs" edge="1" parent="1" source="r_hs_km" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_kamar" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_km_fas" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="dilengkapi" vertex="1">
+          <mxGeometry height="55" width="120" x="330" y="547" as="geometry" />
+        </mxCell>
+        <mxCell id="c_fas_k" edge="1" parent="1" source="e_fasilitas" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_km_fas" value="M">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_k_fas" edge="1" parent="1" source="r_km_fas" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_kamar" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_km_bl" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="memiliki blokir" vertex="1">
+          <mxGeometry height="55" width="120" x="505" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="c_k_bl" edge="1" parent="1" source="e_kamar" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_km_bl" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_bl_k" edge="1" parent="1" source="r_km_bl" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_blokir" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_hs_konten" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="menampilkan" vertex="1">
+          <mxGeometry height="55" width="120" x="510" y="1010" as="geometry" />
+        </mxCell>
+        <mxCell id="c_hs_kon" edge="1" parent="1" source="e_blokir" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_hs_konten" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_kon_hs" edge="1" parent="1" source="r_hs_konten" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_konten" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_foto_hs" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="galeri" vertex="1">
+          <mxGeometry height="55" width="120" x="330" y="197" as="geometry" />
+        </mxCell>
+        <mxCell id="c_hs_f" edge="1" parent="1" source="e_homestay" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_foto_hs" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_f_hs" edge="1" parent="1" source="r_foto_hs" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_foto" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_adm_res" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;fontColor=#15803d;strokeWidth=2;" value="mengelola" vertex="1">
+          <mxGeometry height="55" width="120" x="1190" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="c_adm_r1" edge="1" parent="1" source="e_admin" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="r_adm_res" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c_adm_r2" edge="1" parent="1" source="r_adm_res" style="endArrow=none;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=13;fontStyle=1;" target="e_reservasi" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_t1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#ca8a04;fontStyle=1;fontSize=11;fontColor=#854d0e;strokeWidth=2;" value="&lt;u&gt;id_tamu&lt;/u&gt;" vertex="1">
+          <mxGeometry height="35" width="100" x="1330" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_t1" edge="1" parent="1" source="e_tamu" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_t1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_t2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="nama_lengkap" vertex="1">
+          <mxGeometry height="35" width="105" x="1450" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_t2" edge="1" parent="1" source="e_tamu" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_t2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_t3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="no_whatsapp" vertex="1">
+          <mxGeometry height="35" width="100" x="1560" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_t3" edge="1" parent="1" source="e_tamu" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_t3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_r1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#ca8a04;fontStyle=1;fontSize=11;fontColor=#854d0e;strokeWidth=2;" value="&lt;u&gt;id_reservasi&lt;/u&gt;" vertex="1">
+          <mxGeometry height="35" width="105" x="1580" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_r1" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_r1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_r2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="kode_pesanan" vertex="1">
+          <mxGeometry height="35" width="105" x="1580" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_r2" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_r2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_r3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="total_harga" vertex="1">
+          <mxGeometry height="35" width="100" x="1350" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_r3" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_r3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_r4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="status_reservasi" vertex="1">
+          <mxGeometry height="35" width="110" x="1460" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_r4" edge="1" parent="1" source="e_reservasi" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_r4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_k1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#ca8a04;fontStyle=1;fontSize=11;fontColor=#854d0e;strokeWidth=2;" value="&lt;u&gt;id_kamar&lt;/u&gt;" vertex="1">
+          <mxGeometry height="35" width="95" x="400" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_k1" edge="1" parent="1" source="e_kamar" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_k1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_k2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="nama_kamar" vertex="1">
+          <mxGeometry height="35" width="100" x="505" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_k2" edge="1" parent="1" source="e_kamar" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_k2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_k3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="harga" vertex="1">
+          <mxGeometry height="35" width="85" x="615" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_k3" edge="1" parent="1" source="e_kamar" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_k3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_h1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#ca8a04;fontStyle=1;fontSize=11;fontColor=#854d0e;strokeWidth=2;" value="&lt;u&gt;id_homestay&lt;/u&gt;" vertex="1">
+          <mxGeometry height="35" width="105" x="430" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_h1" edge="1" parent="1" source="e_homestay" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_h1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_h2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="nama" vertex="1">
+          <mxGeometry height="35" width="85" x="550" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_h2" edge="1" parent="1" source="e_homestay" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_h2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_p1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#ca8a04;fontStyle=1;fontSize=11;fontColor=#854d0e;strokeWidth=2;" value="&lt;u&gt;id_pembayaran&lt;/u&gt;" vertex="1">
+          <mxGeometry height="35" width="115" x="2000" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_p1" edge="1" parent="1" source="e_pembayaran" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_p1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_ad1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#ca8a04;fontStyle=1;fontSize=11;fontColor=#854d0e;strokeWidth=2;" value="&lt;u&gt;id_admin&lt;/u&gt;" vertex="1">
+          <mxGeometry height="35" width="95" x="910" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_ad1" edge="1" parent="1" source="e_admin" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_ad1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_ad2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontColor=#78350f;" value="username" vertex="1">
+          <mxGeometry height="35" width="95" x="1015" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_ad2" edge="1" parent="1" source="e_admin" style="endArrow=none;html=1;strokeColor=#d97706;" target="a_ad2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
