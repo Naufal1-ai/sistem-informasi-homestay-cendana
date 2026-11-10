@@ -1,15 +1,8 @@
 /**
  * Script Otomatis Pembuatan Class Diagram di Enterprise Architect (Sparx Systems)
+ * Versi REVISI: Seluruh Atribut dan Method diset ke "Public" (+) sesuai arahan dosen.
  * Proyek: Sistem Informasi Homestay Cendana Kota Sawahlunto
- * Sumber data: docs/class-diagram.md
- *
- * Cara Menjalankan di Enterprise Architect:
- * 1. Di EA, buka panel "Scripts" (Specialize -> Scripts).
- * 2. Klik kanan pada grup "Project Scripts" -> New JavaScript.
- * 3. Beri nama: CreateClassDiagramHomestay.
- * 4. Paste seluruh isi file ini, lalu Save (Ctrl + S).
- * 5. Pastikan folder "Model" di Project Browser sebelah kiri sedang dipilih.
- * 6. Klik kanan script "CreateClassDiagramHomestay" di panel Scripts -> Run Script.
+ * Sumber data: docs/class-diagram_revisi.md
  */
 
 (function () {
@@ -33,7 +26,7 @@
         return;
     }
 
-    log("=== Memulai Pembuatan Class Diagram: Homestay Cendana ===");
+    log("=== Memulai Pembuatan Class Diagram Revisi (All Public): Homestay Cendana ===");
 
     // 2. Ambil Package yang dipilih user di Project Browser (atau default ke Model pertama)
     var targetPackage = null;
@@ -56,8 +49,8 @@
 
     log("Package Target: " + targetPackage.Name);
 
-    // 3. Buat Sub-Package Khusus
-    var pkgName = "Homestay Cendana - Class Model";
+    // 3. Buat / Dapatkan Sub-Package Khusus untuk Class Diagram Revisi
+    var pkgName = "Homestay Cendana - Class Model Revisi";
     var clsPackage = null;
     for (var i = 0; i < targetPackage.Packages.Count; i++) {
         var p = targetPackage.Packages.GetAt(i);
@@ -74,8 +67,8 @@
         log("Sub-package baru dibuat: " + pkgName);
     }
 
-    // 4. Buat Diagram Class (Logical Diagram)
-    var diagName = "Class Diagram - Sistem Informasi Homestay Cendana";
+    // 4. Buat Diagram Class Baru
+    var diagName = "Class Diagram - Homestay Cendana (Revisi Public)";
     var diagram = null;
     for (var d = 0; d < clsPackage.Diagrams.Count; d++) {
         var existingDiag = clsPackage.Diagrams.GetAt(d);
@@ -87,7 +80,7 @@
 
     if (!diagram) {
         diagram = clsPackage.Diagrams.AddNew(diagName, "Logical");
-        diagram.Notes = "Class Diagram Sistem Informasi Homestay Cendana berdasarkan dokumen spesifikasi class-diagram.md";
+        diagram.Notes = "Class Diagram Sistem Informasi Homestay Cendana Kota Sawahlunto (Versi Revisi: Seluruh atribut dan method berstatus Public).";
         diagram.Update();
         clsPackage.Diagrams.Refresh();
         log("Diagram baru dibuat: " + diagName);
@@ -107,24 +100,30 @@
         return newEl;
     }
 
-    // Helper: Tambah Atribut
+    // Helper: Tambah Atribut (Semua Public)
     function addAttribute(el, attrName, attrType, visibility) {
         for (var a = 0; a < el.Attributes.Count; a++) {
-            if (el.Attributes.GetAt(a).Name === attrName) {
-                return el.Attributes.GetAt(a);
+            var existingAttr = el.Attributes.GetAt(a);
+            if (existingAttr.Name === attrName) {
+                existingAttr.Visibility = visibility || "Public";
+                existingAttr.Update();
+                return existingAttr;
             }
         }
         var attr = el.Attributes.AddNew(attrName, attrType || "");
-        attr.Visibility = visibility || "Private";
+        attr.Visibility = visibility || "Public";
         attr.Update();
         return attr;
     }
 
-    // Helper: Tambah Method / Operation beserta parameternya
+    // Helper: Tambah Method / Operation beserta parameternya (Semua Public)
     function addMethod(el, methodName, returnType, visibility, params) {
         for (var m = 0; m < el.Methods.Count; m++) {
-            if (el.Methods.GetAt(m).Name === methodName) {
-                return el.Methods.GetAt(m);
+            var existingMethod = el.Methods.GetAt(m);
+            if (existingMethod.Name === methodName) {
+                existingMethod.Visibility = visibility || "Public";
+                existingMethod.Update();
+                return existingMethod;
             }
         }
         var op = el.Methods.AddNew(methodName, returnType || "void");
@@ -193,21 +192,21 @@
         return diagObj;
     }
 
-    // 5. Data Definisi Semua Classes
-    log("Membuat Classes dan Attributes/Methods...");
+    // 5. Data Definisi Semua Classes (Semua Atribut & Method = Public)
+    log("Membuat Classes dan Attributes/Methods dengan Visibility Public (+)...");
 
     var classes = {};
 
     // --- 1. Homestay ---
     var cHomestay = getOrCreateElement(clsPackage, "Homestay", "Class");
-    addAttribute(cHomestay, "idHomestay", "int", "Private");
-    addAttribute(cHomestay, "nama", "String", "Private");
-    addAttribute(cHomestay, "alamat", "String", "Private");
-    addAttribute(cHomestay, "deskripsi", "String", "Private");
-    addAttribute(cHomestay, "noWhatsApp", "String", "Private");
-    addAttribute(cHomestay, "email", "String", "Private");
-    addAttribute(cHomestay, "jamCheckIn", "String", "Private");
-    addAttribute(cHomestay, "jamCheckOut", "String", "Private");
+    addAttribute(cHomestay, "idHomestay", "int", "Public");
+    addAttribute(cHomestay, "nama", "String", "Public");
+    addAttribute(cHomestay, "alamat", "String", "Public");
+    addAttribute(cHomestay, "deskripsi", "String", "Public");
+    addAttribute(cHomestay, "noWhatsApp", "String", "Public");
+    addAttribute(cHomestay, "email", "String", "Public");
+    addAttribute(cHomestay, "jamCheckIn", "String", "Public");
+    addAttribute(cHomestay, "jamCheckOut", "String", "Public");
     addMethod(cHomestay, "getProfil", "Homestay", "Public");
     addMethod(cHomestay, "updateProfil", "void", "Public");
     cHomestay.Attributes.Refresh();
@@ -216,13 +215,13 @@
 
     // --- 2. Kamar ---
     var cKamar = getOrCreateElement(clsPackage, "Kamar", "Class");
-    addAttribute(cKamar, "idKamar", "int", "Private");
-    addAttribute(cKamar, "namaKamar", "String", "Private");
-    addAttribute(cKamar, "tipe", "String", "Private");
-    addAttribute(cKamar, "kapasitas", "int", "Private");
-    addAttribute(cKamar, "harga", "double", "Private");
-    addAttribute(cKamar, "deskripsi", "String", "Private");
-    addAttribute(cKamar, "statusAktif", "boolean", "Private");
+    addAttribute(cKamar, "idKamar", "int", "Public");
+    addAttribute(cKamar, "namaKamar", "String", "Public");
+    addAttribute(cKamar, "tipe", "String", "Public");
+    addAttribute(cKamar, "kapasitas", "int", "Public");
+    addAttribute(cKamar, "harga", "double", "Public");
+    addAttribute(cKamar, "deskripsi", "String", "Public");
+    addAttribute(cKamar, "statusAktif", "boolean", "Public");
     addMethod(cKamar, "cekKetersediaan", "boolean", "Public", [{name: "tglMasuk", type: "Date"}, {name: "tglKeluar", type: "Date"}]);
     addMethod(cKamar, "hitungHarga", "double", "Public", [{name: "jumlahMalam", type: "int"}]);
     addMethod(cKamar, "setStatusAktif", "void", "Public", [{name: "aktif", type: "boolean"}]);
@@ -233,9 +232,9 @@
 
     // --- 3. Fasilitas ---
     var cFasilitas = getOrCreateElement(clsPackage, "Fasilitas", "Class");
-    addAttribute(cFasilitas, "idFasilitas", "int", "Private");
-    addAttribute(cFasilitas, "namaFasilitas", "String", "Private");
-    addAttribute(cFasilitas, "ikon", "String", "Private");
+    addAttribute(cFasilitas, "idFasilitas", "int", "Public");
+    addAttribute(cFasilitas, "namaFasilitas", "String", "Public");
+    addAttribute(cFasilitas, "ikon", "String", "Public");
     addMethod(cFasilitas, "updateFasilitas", "void", "Public");
     cFasilitas.Attributes.Refresh();
     cFasilitas.Methods.Refresh();
@@ -243,10 +242,10 @@
 
     // --- 4. Foto ---
     var cFoto = getOrCreateElement(clsPackage, "Foto", "Class");
-    addAttribute(cFoto, "idFoto", "int", "Private");
-    addAttribute(cFoto, "url", "String", "Private");
-    addAttribute(cFoto, "keterangan", "String", "Private");
-    addAttribute(cFoto, "urutan", "int", "Private");
+    addAttribute(cFoto, "idFoto", "int", "Public");
+    addAttribute(cFoto, "url", "String", "Public");
+    addAttribute(cFoto, "keterangan", "String", "Public");
+    addAttribute(cFoto, "urutan", "int", "Public");
     addMethod(cFoto, "unggah", "void", "Public");
     addMethod(cFoto, "hapus", "void", "Public");
     cFoto.Attributes.Refresh();
@@ -255,10 +254,10 @@
 
     // --- 5. Tamu ---
     var cTamu = getOrCreateElement(clsPackage, "Tamu", "Class");
-    addAttribute(cTamu, "idTamu", "int", "Private");
-    addAttribute(cTamu, "namaLengkap", "String", "Private");
-    addAttribute(cTamu, "noWhatsApp", "String", "Private");
-    addAttribute(cTamu, "email", "String", "Private");
+    addAttribute(cTamu, "idTamu", "int", "Public");
+    addAttribute(cTamu, "namaLengkap", "String", "Public");
+    addAttribute(cTamu, "noWhatsApp", "String", "Public");
+    addAttribute(cTamu, "email", "String", "Public");
     addMethod(cTamu, "validasiKontak", "boolean", "Public");
     cTamu.Attributes.Refresh();
     cTamu.Methods.Refresh();
@@ -266,19 +265,19 @@
 
     // --- 6. Reservasi ---
     var cReservasi = getOrCreateElement(clsPackage, "Reservasi", "Class");
-    addAttribute(cReservasi, "idReservasi", "int", "Private");
-    addAttribute(cReservasi, "kodePesanan", "String", "Private");
-    addAttribute(cReservasi, "tanggalCheckIn", "Date", "Private");
-    addAttribute(cReservasi, "tanggalCheckOut", "Date", "Private");
-    addAttribute(cReservasi, "jumlahTamu", "int", "Private");
-    addAttribute(cReservasi, "totalHarga", "double", "Private");
-    addAttribute(cReservasi, "totalDibayar", "double", "Private");
-    addAttribute(cReservasi, "sisaTagihan", "double", "Private");
-    addAttribute(cReservasi, "statusReservasi", "StatusReservasi", "Private");
-    addAttribute(cReservasi, "sumberReservasi", "SumberReservasi", "Private");
-    addAttribute(cReservasi, "catatan", "String", "Private");
-    addAttribute(cReservasi, "waktuDibuat", "DateTime", "Private");
-    addAttribute(cReservasi, "batasBayarDP", "DateTime", "Private");
+    addAttribute(cReservasi, "idReservasi", "int", "Public");
+    addAttribute(cReservasi, "kodePesanan", "String", "Public");
+    addAttribute(cReservasi, "tanggalCheckIn", "Date", "Public");
+    addAttribute(cReservasi, "tanggalCheckOut", "Date", "Public");
+    addAttribute(cReservasi, "jumlahTamu", "int", "Public");
+    addAttribute(cReservasi, "totalHarga", "double", "Public");
+    addAttribute(cReservasi, "totalDibayar", "double", "Public");
+    addAttribute(cReservasi, "sisaTagihan", "double", "Public");
+    addAttribute(cReservasi, "statusReservasi", "StatusReservasi", "Public");
+    addAttribute(cReservasi, "sumberReservasi", "SumberReservasi", "Public");
+    addAttribute(cReservasi, "catatan", "String", "Public");
+    addAttribute(cReservasi, "waktuDibuat", "DateTime", "Public");
+    addAttribute(cReservasi, "batasBayarDP", "DateTime", "Public");
     addMethod(cReservasi, "generateKodeUnik", "String", "Public");
     addMethod(cReservasi, "hitungTotalHarga", "double", "Public");
     addMethod(cReservasi, "hitungSisaTagihan", "double", "Public");
@@ -291,13 +290,13 @@
 
     // --- 7. Pembayaran ---
     var cPembayaran = getOrCreateElement(clsPackage, "Pembayaran", "Class");
-    addAttribute(cPembayaran, "idPembayaran", "int", "Private");
-    addAttribute(cPembayaran, "jenis", "JenisPembayaran", "Private");
-    addAttribute(cPembayaran, "jumlah", "double", "Private");
-    addAttribute(cPembayaran, "metode", "String", "Private");
-    addAttribute(cPembayaran, "buktiBayar", "String", "Private");
-    addAttribute(cPembayaran, "statusPembayaran", "StatusPembayaran", "Private");
-    addAttribute(cPembayaran, "waktuBayar", "DateTime", "Private");
+    addAttribute(cPembayaran, "idPembayaran", "int", "Public");
+    addAttribute(cPembayaran, "jenis", "JenisPembayaran", "Public");
+    addAttribute(cPembayaran, "jumlah", "double", "Public");
+    addAttribute(cPembayaran, "metode", "String", "Public");
+    addAttribute(cPembayaran, "buktiBayar", "String", "Public");
+    addAttribute(cPembayaran, "statusPembayaran", "StatusPembayaran", "Public");
+    addAttribute(cPembayaran, "waktuBayar", "DateTime", "Public");
     addMethod(cPembayaran, "catatPembayaran", "void", "Public");
     addMethod(cPembayaran, "verifikasi", "void", "Public", [{name: "status", type: "StatusPembayaran"}]);
     cPembayaran.Attributes.Refresh();
@@ -306,11 +305,11 @@
 
     // --- 8. Pembatalan ---
     var cPembatalan = getOrCreateElement(clsPackage, "Pembatalan", "Class");
-    addAttribute(cPembatalan, "idPembatalan", "int", "Private");
-    addAttribute(cPembatalan, "alasan", "String", "Private");
-    addAttribute(cPembatalan, "statusPembatalan", "StatusPembatalan", "Private");
-    addAttribute(cPembatalan, "waktuPengajuan", "DateTime", "Private");
-    addAttribute(cPembatalan, "waktuKeputusan", "DateTime", "Private");
+    addAttribute(cPembatalan, "idPembatalan", "int", "Public");
+    addAttribute(cPembatalan, "alasan", "String", "Public");
+    addAttribute(cPembatalan, "statusPembatalan", "StatusPembatalan", "Public");
+    addAttribute(cPembatalan, "waktuPengajuan", "DateTime", "Public");
+    addAttribute(cPembatalan, "waktuKeputusan", "DateTime", "Public");
     addMethod(cPembatalan, "ajukan", "void", "Public", [{name: "alasan", type: "String"}]);
     addMethod(cPembatalan, "putuskan", "void", "Public", [{name: "disetujui", type: "boolean"}]);
     cPembatalan.Attributes.Refresh();
@@ -319,10 +318,10 @@
 
     // --- 9. BlokirTanggal ---
     var cBlokir = getOrCreateElement(clsPackage, "BlokirTanggal", "Class");
-    addAttribute(cBlokir, "idBlokir", "int", "Private");
-    addAttribute(cBlokir, "tanggalMulai", "Date", "Private");
-    addAttribute(cBlokir, "tanggalSelesai", "Date", "Private");
-    addAttribute(cBlokir, "alasan", "String", "Private");
+    addAttribute(cBlokir, "idBlokir", "int", "Public");
+    addAttribute(cBlokir, "tanggalMulai", "Date", "Public");
+    addAttribute(cBlokir, "tanggalSelesai", "Date", "Public");
+    addAttribute(cBlokir, "alasan", "String", "Public");
     addMethod(cBlokir, "terapkan", "void", "Public");
     addMethod(cBlokir, "hapus", "void", "Public");
     addMethod(cBlokir, "cekTumpangTindih", "boolean", "Public", [{name: "mulai", type: "Date"}, {name: "selesai", type: "Date"}]);
@@ -332,12 +331,12 @@
 
     // --- 10. Notifikasi ---
     var cNotifikasi = getOrCreateElement(clsPackage, "Notifikasi", "Class");
-    addAttribute(cNotifikasi, "idNotifikasi", "int", "Private");
-    addAttribute(cNotifikasi, "penerima", "String", "Private");
-    addAttribute(cNotifikasi, "jenis", "String", "Private");
-    addAttribute(cNotifikasi, "pesan", "String", "Private");
-    addAttribute(cNotifikasi, "statusKirim", "String", "Private");
-    addAttribute(cNotifikasi, "waktuKirim", "DateTime", "Private");
+    addAttribute(cNotifikasi, "idNotifikasi", "int", "Public");
+    addAttribute(cNotifikasi, "penerima", "String", "Public");
+    addAttribute(cNotifikasi, "jenis", "String", "Public");
+    addAttribute(cNotifikasi, "pesan", "String", "Public");
+    addAttribute(cNotifikasi, "statusKirim", "String", "Public");
+    addAttribute(cNotifikasi, "waktuKirim", "DateTime", "Public");
     addMethod(cNotifikasi, "kirim", "boolean", "Public");
     addMethod(cNotifikasi, "kirimUlang", "boolean", "Public");
     cNotifikasi.Attributes.Refresh();
@@ -346,10 +345,10 @@
 
     // --- 11. Admin ---
     var cAdmin = getOrCreateElement(clsPackage, "Admin", "Class");
-    addAttribute(cAdmin, "idAdmin", "int", "Private");
-    addAttribute(cAdmin, "namaLengkap", "String", "Private");
-    addAttribute(cAdmin, "username", "String", "Private");
-    addAttribute(cAdmin, "passwordHash", "String", "Private");
+    addAttribute(cAdmin, "idAdmin", "int", "Public");
+    addAttribute(cAdmin, "namaLengkap", "String", "Public");
+    addAttribute(cAdmin, "username", "String", "Public");
+    addAttribute(cAdmin, "passwordHash", "String", "Public");
     addMethod(cAdmin, "login", "boolean", "Public", [{name: "username", type: "String"}, {name: "password", type: "String"}]);
     addMethod(cAdmin, "logout", "void", "Public");
     addMethod(cAdmin, "inputReservasiManual", "Reservasi", "Public");
@@ -359,11 +358,11 @@
 
     // --- 12. DestinasiWisata ---
     var cDestinasi = getOrCreateElement(clsPackage, "DestinasiWisata", "Class");
-    addAttribute(cDestinasi, "idDestinasi", "int", "Private");
-    addAttribute(cDestinasi, "namaDestinasi", "String", "Private");
-    addAttribute(cDestinasi, "deskripsi", "String", "Private");
-    addAttribute(cDestinasi, "lokasi", "String", "Private");
-    addAttribute(cDestinasi, "jarakDariHomestay", "double", "Private");
+    addAttribute(cDestinasi, "idDestinasi", "int", "Public");
+    addAttribute(cDestinasi, "namaDestinasi", "String", "Public");
+    addAttribute(cDestinasi, "deskripsi", "String", "Public");
+    addAttribute(cDestinasi, "lokasi", "String", "Public");
+    addAttribute(cDestinasi, "jarakDariHomestay", "double", "Public");
     addMethod(cDestinasi, "updateDestinasi", "void", "Public");
     cDestinasi.Attributes.Refresh();
     cDestinasi.Methods.Refresh();
@@ -371,17 +370,17 @@
 
     // --- 13. KontenHalaman ---
     var cKonten = getOrCreateElement(clsPackage, "KontenHalaman", "Class");
-    addAttribute(cKonten, "idKonten", "int", "Private");
-    addAttribute(cKonten, "namaHalaman", "String", "Private");
-    addAttribute(cKonten, "judul", "String", "Private");
-    addAttribute(cKonten, "isi", "String", "Private");
-    addAttribute(cKonten, "terakhirDiubah", "DateTime", "Private");
+    addAttribute(cKonten, "idKonten", "int", "Public");
+    addAttribute(cKonten, "namaHalaman", "String", "Public");
+    addAttribute(cKonten, "judul", "String", "Public");
+    addAttribute(cKonten, "isi", "String", "Public");
+    addAttribute(cKonten, "terakhirDiubah", "DateTime", "Public");
     addMethod(cKonten, "ubahKonten", "void", "Public", [{name: "isi", type: "String"}]);
     cKonten.Attributes.Refresh();
     cKonten.Methods.Refresh();
     classes["KontenHalaman"] = cKonten;
 
-    // 6. Data Definisi Enumerations
+    // 6. Data Definisi Enumerations (Public)
     log("Membuat Enumerations...");
     var enumsData = [
         {
@@ -509,7 +508,7 @@
     repo.ReloadDiagram(diagram.DiagramID);
     repo.OpenDiagram(diagram.DiagramID);
 
-    log("=== SELESAI: Class Diagram Berhasil Dibuat di Enterprise Architect! ===");
+    log("=== SELESAI: Class Diagram Revisi (All Public) Berhasil Dibuat di Enterprise Architect! ===");
 
     function log(msg) {
         try {

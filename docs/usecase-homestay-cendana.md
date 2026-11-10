@@ -1,79 +1,71 @@
-# Use Case Diagram — Sistem Informasi Homestay Cendana Kota Sawahlunto
+# Use Case Diagram (Revisi) — Sistem Informasi Homestay Cendana Kota Sawahlunto
 
 ```mermaid
 flowchart LR
-
     PV(["👤 Pengunjung<br/>(Calon Tamu)"])
     AD(["👤 Admin / Pemilik"])
 
     subgraph SISTEM["Sistem Informasi Homestay Cendana Kota Sawahlunto"]
+        %% Kolom Kiri: Tamu
+        UC1(["UC-01: Lihat Katalog & Info Homestay"])
+        UC2(["UC-02: Membuat Reservasi Online"])
+        UC3(["UC-03: Lacak Status Reservasi"])
 
-        UC1(["UC-01: Lihat Info<br/>Homestay & Kamar"])
-        UC2(["UC-02: Buat Reservasi"])
-        UC3(["UC-03: Bayar DP<br/>(Bukti Transfer / QRIS)"])
-        UC4(["UC-04: Lacak Status<br/>Reservasi"])
+        %% Kolom Tengah: Relasi Include & Extend
+        UC_CEK(["Cek Ketersediaan Kamar"])
+        UC_BATAL(["Ajukan Pembatalan Reservasi"])
+        UC_BLOKIR(["Blokir Tanggal Kamar"])
 
-        UC5(["UC-05: Login Admin"])
-        UC6(["UC-06: Input Reservasi<br/>Manual (WA / OTA)"])
-        UC7(["UC-07: Verifikasi<br/>Pembayaran DP"])
-        UC8(["UC-08: Kelola Reservasi<br/>& Laporan"])
-        UC9(["UC-09: Kelola Kamar<br/>& Blokir Tanggal"])
-        UC10(["UC-10: Lihat Kalender<br/>Check-in / Check-out"])
-        UC11(["UC-11: Kelola Konten CMS"])
-
-        UC12(["UC-12: Cek Ketersediaan<br/>Kamar"])
-        UC13(["UC-13: Kirim Notifikasi<br/>WhatsApp"])
-        UC14(["UC-14: Kelola Pembatalan"])
+        %% Kolom Kanan: Admin
+        UC4(["UC-04: Login Administrator"])
+        UC5(["UC-05: Kelola Data Kamar"])
+        UC6(["UC-06: Verifikasi Pembayaran DP"])
+        UC7(["UC-07: Input Reservasi Manual (OTA/WA)"])
+        UC8(["UC-08: Kelola Pengajuan Pembatalan"])
+        UC9(["UC-09: Kelola Reservasi, Kalender & Laporan"])
+        UC10(["UC-10: Kelola Konten CMS Wisata & Profil"])
     end
 
-    %% Relasi Pengunjung
+    %% Relasi Aktor Tamu
     PV --> UC1
     PV --> UC2
     PV --> UC3
-    PV --> UC4
-    PV --> UC14
 
-    %% Relasi Admin / Pemilik
+    %% Relasi «include» (Wajib)
+    UC2 -. "«include»" .-> UC_CEK
+    UC7 -. "«include»" .-> UC_CEK
+
+    %% Relasi «extend» (Kondisional/Opsional)
+    UC_BATAL -. "«extend»" .-> UC3
+    UC_BLOKIR -. "«extend»" .-> UC5
+
+    %% Relasi Aktor Admin
+    AD --> UC4
     AD --> UC5
     AD --> UC6
     AD --> UC7
     AD --> UC8
     AD --> UC9
     AD --> UC10
-    AD --> UC11
-    AD --> UC14
-
-    %% Include Relationship
-    UC2 -.->|«include»| UC12
-    UC2 -.->|«include»| UC13
-    UC6 -.->|«include»| UC12
-    UC7 -.->|«include»| UC13
-    UC14 -.->|«include»| UC13
 ```
 
-## Alur Alternatif / Kegagalan (untuk deskripsi use case)
+---
 
-| Use Case | Kondisi | Respons Sistem |
-|---|---|---|
-| UC-02 Buat Reservasi | Kamar tidak tersedia | Ditolak, tamu diminta memilih tanggal atau kamar lain |
-| UC-03 Bayar DP | Lewat 5 jam tanpa DP | Batal otomatis, kamar dibuka lagi, notifikasi ke tamu dan admin (UC-13) |
-| UC-03 Bayar DP | Bukti transfer salah format | Tamu diminta unggah ulang |
-| UC-07 Verifikasi Pembayaran | Bukti tidak valid | Admin menolak dengan alasan, status kembali "Menunggu DP", tamu diberi notifikasi |
-| UC-14 Kelola Pembatalan | Tamu mengajukan batal | Status "Diajukan Batal", menunggu keputusan admin |
-| UC-14 Kelola Pembatalan | Admin menyetujui | Status "Dibatalkan", kamar dibuka lagi, notifikasi ke tamu dan admin |
-| UC-14 Kelola Pembatalan | Admin menolak | Status reservasi tetap, tamu diberi alasan |
-| UC-14 Kelola Pembatalan | Reservasi sudah check-in | Pengajuan pembatalan tidak dapat dilakukan |
-| UC-06 Input Manual | Kamar sudah terisi | Input ditolak, jadwal yang bentrok ditampilkan |
+## Penjelasan Relasi UML Use Case
 
-## Status Reservasi
+### 1. Relasi `«include»` (Fungsionalitas Wajib / Reusable)
+* **`Cek Ketersediaan Kamar`**:
+  - Di-include oleh **UC-02 (Membuat Reservasi Online)** dan **UC-07 (Input Reservasi Manual OTA/WA)**.
+  - Setiap kali tamu memesan online atau admin memasukkan pesanan manual dari tamu walk-in/WhatsApp, sistem **wajib** memeriksa apakah kamar dan rentang tanggal yang diminta masih berstatus kosong (*available*).
 
-Menunggu DP → Dikonfirmasi → Check-in → Selesai
+### 2. Relasi `«extend»` (Fungsionalitas Kondisional / Opsional)
+* **`Ajukan Pembatalan Reservasi` $\xrightarrow{\text{«extend»}}$ `UC-03: Lacak Status Reservasi`**:
+  - Tamu yang melacak status pemesanannya tidak selalu membatalkan reservasi. Fitur pengajuan pembatalan merupakan perluasan opsional yang hanya muncul jika tamu memutuskan membatalkan sebelum batas waktu check-in.
+* **`Blokir Tanggal Kamar` $\xrightarrow{\text{«extend»}}$ `UC-05: Kelola Data Kamar`**:
+  - Pengelolaan data kamar umumnya meliputi perubahan harga, fasilitas, dan foto. Blokir tanggal kamar (misalnya untuk renovasi atau maintenance darurat) merupakan ekstensi aksi opsional.
 
-Cabang gagal:
-- Menunggu DP → Batal Otomatis (lewat 5 jam tanpa DP)
-- Dikonfirmasi → Diajukan Batal → Dibatalkan (disetujui admin) atau kembali ke Dikonfirmasi (ditolak admin)
-
-## Catatan
-
-- Refund tidak diatur di sistem; diurus manual oleh pemilik. Kebijakannya ditanyakan lewat wawancara.
-- Reservasi gagal atau batal tidak dimasukkan ke laporan.
+### 3. Penyerdehanaan Sesuai Masukan Dosen
+* **DP Otomatis (Timeout 5 Jam) diserap ke dalam UC-02**:
+  - Bukan merupakan use case aktor mandiri, melainkan alur kegagalan/timeout pada UC-02 (jika tamu tidak membayar dalam 5 jam, kamar dilepas otomatis ke publik).
+* **Eliminasi WhatsApp Gateway sebagai Use Case**:
+  - Notifikasi WhatsApp diposisikan sebagai layanan background internal sistem, bukan use case yang dipicu aktor manusia.

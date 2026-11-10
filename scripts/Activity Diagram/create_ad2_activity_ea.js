@@ -1,8 +1,8 @@
 /**
  * Script Otomatis Pembuatan Activity Diagram di Enterprise Architect (Sparx Systems)
- * Diagram: AD-02 – Konfirmasi Reservasi (DP Valid)
+ * Diagram: AD-02 – Verifikasi Pembayaran DP (REVISI: Menyatukan Terima & Tolak DP)
  * Proyek: Sistem Informasi Homestay Cendana Kota Sawahlunto
- * Sumber data: docs/activity-diagram/AD2.md
+ * Sumber data: docs/activity-diagram/AD02-verifikasi-pembayaran-dp_revisi.md
  */
 
 (function () {
@@ -25,7 +25,7 @@
         return;
     }
 
-    log("=== Memulai Pembuatan Activity Diagram: AD-02 Konfirmasi Reservasi ===");
+    log("=== Memulai Pembuatan Activity Diagram Revisi: AD-02 Verifikasi Pembayaran DP ===");
 
     var targetPackage = null;
     try {
@@ -45,10 +45,7 @@
         return;
     }
 
-    log("Package Target: " + targetPackage.Name);
-
-    // 1. Buat Sub-Package Khusus untuk Activity Diagrams
-    var pkgName = "Homestay Cendana - Activity Model";
+    var pkgName = "Homestay Cendana - Activity Model Revisi";
     var adPackage = null;
     for (var i = 0; i < targetPackage.Packages.Count; i++) {
         var p = targetPackage.Packages.GetAt(i);
@@ -65,8 +62,7 @@
         log("Sub-package baru dibuat: " + pkgName);
     }
 
-    // 2. Buat Diagram Activity
-    var diagName = "AD-02: Konfirmasi Reservasi (DP Valid)";
+    var diagName = "AD-02: Verifikasi Pembayaran DP (Revisi)";
     var diagram = null;
     for (var d = 0; d < adPackage.Diagrams.Count; d++) {
         var existingDiag = adPackage.Diagrams.GetAt(d);
@@ -78,13 +74,12 @@
 
     if (!diagram) {
         diagram = adPackage.Diagrams.AddNew(diagName, "Activity");
-        diagram.Notes = "Activity Diagram AD-02 Alur konfirmasi reservasi DP valid oleh Admin sampai pengiriman notifikasi konfirmasi ke tamu.";
+        diagram.Notes = "Activity Diagram AD-02 Revisi: Menyatukan alur konfirmasi dan penolakan DP dalam satu Decision Gateway.";
         diagram.Update();
         adPackage.Diagrams.Refresh();
         log("Diagram baru dibuat: " + diagName);
     }
 
-    // Helper: Cari atau Buat Elemen
     function getOrCreateElement(pkg, name, type, subtype) {
         for (var e = 0; e < pkg.Elements.Count; e++) {
             var el = pkg.Elements.GetAt(e);
@@ -101,7 +96,6 @@
         return newEl;
     }
 
-    // Helper: Letakkan Objek pada Diagram
     function placeDiagramObject(diag, element, left, right, top, bottom, sequence) {
         var diagObj = null;
         for (var o = 0; o < diag.DiagramObjects.Count; o++) {
@@ -126,7 +120,6 @@
         return diagObj;
     }
 
-    // Helper: Tambah Aliran Kontrol (Control Flow)
     function addControlFlow(sourceEl, targetEl, guard) {
         for (var c = 0; c < sourceEl.Connectors.Count; c++) {
             var connExisting = sourceEl.Connectors.GetAt(c);
@@ -143,68 +136,66 @@
         return conn;
     }
 
-    // 3. Buat Swimlanes / Partitions (Admin & Sistem)
-    log("Membuat Swimlane Partisi (Admin & Sistem)...");
-    var partAdmin  = getOrCreateElement(adPackage, "Admin", "ActivityPartition");
-    var partSistem = getOrCreateElement(adPackage, "Sistem", "ActivityPartition");
+    // Swimlanes: Admin & Sistem
+    var partAdmin  = getOrCreateElement(adPackage, "Admin / Pemilik Homestay", "ActivityPartition");
+    var partSistem = getOrCreateElement(adPackage, "Sistem Informasi Homestay", "ActivityPartition");
 
-    // 4. Buat Elemen-Elemen Aktivitas
-    log("Membuat Node Aktivitas...");
-    var nodeMulai   = getOrCreateElement(adPackage, "Mulai", "StateNode", 100);   // Initial Node
-    var nodeSelesai = getOrCreateElement(adPackage, "Selesai", "StateNode", 101); // Final Node
+    // Elemen
+    var nodeMulai   = getOrCreateElement(adPackage, "Mulai", "StateNode", 100);
+    var nodeSelesai = getOrCreateElement(adPackage, "Selesai", "StateNode", 101);
 
-    // Actions di Kolom Admin
     var a1 = getOrCreateElement(adPackage, "Membuka detail reservasi berstatus Menunggu Verifikasi", "Action");
-    var a2 = getOrCreateElement(adPackage, "Memeriksa bukti transfer DP", "Action");
-    var a3 = getOrCreateElement(adPackage, "Memilih Konfirmasi", "Action");
-    var a4 = getOrCreateElement(adPackage, "Melihat status Terkonfirmasi", "Action");
+    var s1 = getOrCreateElement(adPackage, "Menampilkan rincian pesanan dan pratinjau bukti transfer", "Action");
+    var a2 = getOrCreateElement(adPackage, "Memeriksa bukti transfer & cek mutasi rekening bank", "Action");
 
-    // Actions di Kolom Sistem
-    var s1 = getOrCreateElement(adPackage, "Menampilkan detail dan bukti transfer", "Action");
-    var s2 = getOrCreateElement(adPackage, "Mengubah status menjadi Terkonfirmasi", "Action");
-    var s3 = getOrCreateElement(adPackage, "Menampilkan jadwal di kalender masuk/keluar", "Action");
-    var s4 = getOrCreateElement(adPackage, "Mengirim konfirmasi WhatsApp ke tamu", "Action");
+    var gwBukti = getOrCreateElement(adPackage, "Bukti Valid & Mutasi Sesuai?", "Decision");
 
-    // 5. Letakkan Elemen pada Diagram
-    log("Menyusun Posisi Layout Diagram...");
+    var aTolak = getOrCreateElement(adPackage, "Memilih Tolak DP & mengisi alasan penolakan wajib", "Action");
+    var sTolak = getOrCreateElement(adPackage, "Update status DP Ditolak & kirim notifikasi WA minta unggah ulang", "Action");
 
-    // Background Swimlanes
-    placeDiagramObject(diagram, partAdmin,   80, 460, -40, -760, 1);
-    placeDiagramObject(diagram, partSistem, 500, 880, -40, -760, 1);
+    var aKonfirm = getOrCreateElement(adPackage, "Memilih Konfirmasi Pembayaran DP", "Action");
+    var sKonfirm = getOrCreateElement(adPackage, "Update status Terkonfirmasi, kunci kalender permanen & kirim WA resmi", "Action");
 
-    // Node di Kolom Admin
-    placeDiagramObject(diagram, nodeMulai,   255, 285,  -70, -100, 2);
-    placeDiagramObject(diagram, a1,          130, 410, -130, -180, 2);
-    placeDiagramObject(diagram, a2,          130, 410, -270, -320, 2);
-    placeDiagramObject(diagram, a3,          130, 410, -350, -400, 2);
-    placeDiagramObject(diagram, a4,          130, 410, -590, -640, 2);
-    placeDiagramObject(diagram, nodeSelesai, 255, 285, -670, -700, 2);
+    // Layout
+    placeDiagramObject(diagram, partAdmin,   80, 480, -40, -820, 1);
+    placeDiagramObject(diagram, partSistem, 520, 920, -40, -820, 1);
 
-    // Node di Kolom Sistem
-    placeDiagramObject(diagram, s1,          550, 830, -200, -250, 2);
-    placeDiagramObject(diagram, s2,          550, 830, -420, -470, 2);
-    placeDiagramObject(diagram, s3,          550, 830, -490, -540, 2);
-    placeDiagramObject(diagram, s4,          550, 830, -560, -610, 2);
+    placeDiagramObject(diagram, nodeMulai,   265, 295,  -70, -100, 2);
+    placeDiagramObject(diagram, a1,          140, 420, -130, -180, 2);
+    placeDiagramObject(diagram, s1,          580, 860, -130, -180, 2);
+    placeDiagramObject(diagram, a2,          140, 420, -230, -280, 2);
+    placeDiagramObject(diagram, gwBukti,     250, 310, -320, -370, 2);
 
-    // 6. Hubungkan Aliran Kontrol (Control Flow)
-    log("Menghubungkan Aliran Kontrol (Transitions)...");
+    // Cabang Kiri: Tolak
+    placeDiagramObject(diagram, aTolak,      110, 270, -420, -480, 2);
+    placeDiagramObject(diagram, sTolak,      550, 710, -420, -480, 2);
+
+    // Cabang Kanan: Konfirmasi
+    placeDiagramObject(diagram, aKonfirm,    290, 450, -420, -480, 2);
+    placeDiagramObject(diagram, sKonfirm,    730, 890, -420, -480, 2);
+
+    placeDiagramObject(diagram, nodeSelesai, 705, 735, -600, -630, 2);
+
+    // Aliran
     addControlFlow(nodeMulai, a1, "");
     addControlFlow(a1, s1, "");
     addControlFlow(s1, a2, "");
-    addControlFlow(a2, a3, "");
-    addControlFlow(a3, s2, "");
-    addControlFlow(s2, s3, "");
-    addControlFlow(s3, s4, "");
-    addControlFlow(s4, a4, "");
-    addControlFlow(a4, nodeSelesai, "");
+    addControlFlow(a2, gwBukti, "");
 
-    // 7. Simpan dan Buka Diagram
+    addControlFlow(gwBukti, aTolak, "Tidak Valid");
+    addControlFlow(aTolak, sTolak, "");
+    addControlFlow(sTolak, nodeSelesai, "");
+
+    addControlFlow(gwBukti, aKonfirm, "Valid");
+    addControlFlow(aKonfirm, sKonfirm, "");
+    addControlFlow(sKonfirm, nodeSelesai, "");
+
     diagram.Update();
     diagram.DiagramObjects.Refresh();
     repo.ReloadDiagram(diagram.DiagramID);
     repo.OpenDiagram(diagram.DiagramID);
 
-    log("=== SELESAI: Activity Diagram AD-02 Berhasil Dibuat di Enterprise Architect! ===");
+    log("=== SELESAI: Activity Diagram AD-02 Revisi Berhasil Dibuat di Enterprise Architect! ===");
 
     function log(msg) {
         try {

@@ -1,8 +1,11 @@
 /**
  * Script Otomatis Pembuatan Diagram BPMN di Enterprise Architect (Sparx Systems)
- * Diagram: BPMN To-Be – Alur Reservasi Terintegrasi Berbasis Sistem
+ * Diagram: BPMN To-Be – Alur Reservasi Terintegrasi Berbasis Sistem (REVISI: Pemisahan Swimlane)
  * Proyek: Sistem Informasi Homestay Cendana Kota Sawahlunto
- * Sumber data: SRS_Homestay_Cendana_Final_v3.pdf & diagram_images/bpmn_to_be.png
+ * Pembagian Swimlane:
+ *   1. Pengunjung (Calon Tamu)
+ *   2. Sistem Informasi Homestay
+ *   3. Admin / Pemilik Homestay
  */
 
 (function () {
@@ -25,7 +28,7 @@
         return;
     }
 
-    log("=== Memulai Pembuatan Diagram: BPMN To-Be Alur Reservasi Terintegrasi ===");
+    log("=== Memulai Pembuatan Diagram: BPMN To-Be Revisi (Dengan Pemisahan Swimlane) ===");
 
     var targetPackage = null;
     try {
@@ -66,7 +69,7 @@
     }
 
     // 2. Buat Diagram BPMN / Business Process
-    var diagName = "BPMN To-Be: Alur Reservasi Terintegrasi";
+    var diagName = "BPMN To-Be: Alur Reservasi Terintegrasi (Revisi Terpisah)";
     var diagram = null;
     for (var d = 0; d < bpmnPackage.Diagrams.Count; d++) {
         var existingDiag = bpmnPackage.Diagrams.GetAt(d);
@@ -79,7 +82,7 @@
     if (!diagram) {
         diagram = bpmnPackage.Diagrams.AddNew(diagName, "Activity");
         diagram.MetaType = "BPMN2.0::Business Process";
-        diagram.Notes = "BPMN To-Be: Menggambarkan proses bisnis reservasi kamar terotomasi berbasis web Next.js, PostgreSQL, validasi real-time, penguncian 5 jam, dan notifikasi WhatsApp.";
+        diagram.Notes = "BPMN To-Be (Revisi): Memisahkan peran Pengunjung (Calon Tamu), Sistem Informasi, dan Admin dalam proses reservasi terintegrasi, timer 5 jam, dan notifikasi WhatsApp.";
         diagram.Update();
         bpmnPackage.Diagrams.Refresh();
         log("Diagram baru dibuat: " + diagName);
@@ -130,7 +133,7 @@
         return diagObj;
     }
 
-    // Helper: Tambah Aliran Urutan (Sequence Flow / Control Flow)
+    // Helper: Tambah Aliran Urutan (Sequence Flow)
     function addFlow(sourceEl, targetEl, guard) {
         for (var c = 0; c < sourceEl.Connectors.Count; c++) {
             var connExisting = sourceEl.Connectors.GetAt(c);
@@ -148,109 +151,135 @@
         return conn;
     }
 
-    // 3. Buat Elemen-Elemen BPMN To-Be
-    log("Membuat Node dan Task BPMN To-Be...");
-    var nodeMulai = getOrCreateElement(bpmnPackage, "Calon Tamu Akses Website", "StateNode", 100, "BPMN2.0::StartEvent");
+    // 3. Buat Swimlanes / Partisi Pemisahan: Pengunjung, Sistem, dan Admin
+    log("Membuat Swimlane Partisi: Pengunjung, Sistem, dan Admin...");
+    var lanePengunjung = getOrCreateElement(bpmnPackage, "Pengunjung (Calon Tamu)", "ActivityPartition", null, "BPMN2.0::Lane");
+    var laneSistem     = getOrCreateElement(bpmnPackage, "Sistem Informasi Homestay", "ActivityPartition", null, "BPMN2.0::Lane");
+    var laneAdmin      = getOrCreateElement(bpmnPackage, "Admin / Pemilik Homestay", "ActivityPartition", null, "BPMN2.0::Lane");
 
-    var t1 = getOrCreateElement(bpmnPackage, "Lihat Katalog Kamar, Fasilitas, & Artikel Wisata", "Activity", null, "BPMN2.0::Task");
-    var t2 = getOrCreateElement(bpmnPackage, "Pilih Tanggal Menginap & Cek Ketersediaan Kamar Real-time", "Activity", null, "BPMN2.0::Task");
+    // 4. Buat Elemen-Elemen Aktivitas
+    log("Membuat Elemen Aktivitas...");
 
-    var gwKamar = getOrCreateElement(bpmnPackage, "Kamar Tersedia?", "Decision", null, "BPMN2.0::ExclusiveGateway");
-
-    var t3 = getOrCreateElement(bpmnPackage, "Isi Formulir Reservasi - Guest Checkout", "Activity", null, "BPMN2.0::Task");
-    var t4 = getOrCreateElement(bpmnPackage, "Sistem Mengunci Kamar Sementara 5 Jam & Terbitkan Kode Pesanan", "Activity", null, "BPMN2.0::Task");
-    var t5 = getOrCreateElement(bpmnPackage, "WhatsApp Gateway Kirim Instruksi Pembayaran DP ke Tamu", "Activity", null, "BPMN2.0::Task");
-    var t6 = getOrCreateElement(bpmnPackage, "Tamu Transfer DP & Unggah Bukti Bayar di Website", "Activity", null, "BPMN2.0::Task");
-
-    var gwTimer = getOrCreateElement(bpmnPackage, "Unggah Bukti Sebelum 5 Jam?", "Decision", null, "BPMN2.0::ExclusiveGateway");
-
-    // Cabang Kiri (Batal Otomatis 5 Jam)
-    var tAutoCancel = getOrCreateElement(bpmnPackage, "Sistem Auto-Cancel: Batal Otomatis & Kunci Kamar Dilepas", "Activity", null, "BPMN2.0::Task");
-    var endBatal    = getOrCreateElement(bpmnPackage, "Reservasi Kedaluwarsa", "StateNode", 101, "BPMN2.0::EndEvent");
-
-    // Cabang Lanjut (Verifikasi Admin)
-    var t8 = getOrCreateElement(bpmnPackage, "Admin Terima Notifikasi & Verifikasi Bukti di Dashboard", "Activity", null, "BPMN2.0::Task");
-
-    var gwBukti = getOrCreateElement(bpmnPackage, "Bukti Transfer Valid?", "Decision", null, "BPMN2.0::ExclusiveGateway");
-
-    var tTolak = getOrCreateElement(bpmnPackage, "Admin Tolak Pembayaran & Kirim Alasan via WhatsApp", "Activity", null, "BPMN2.0::Task");
-
-    var tKonfirmasi = getOrCreateElement(bpmnPackage, "Admin Konfirmasi DP: Status Menjadi Terkonfirmasi", "Activity", null, "BPMN2.0::Task");
-    var tUpdateCal  = getOrCreateElement(bpmnPackage, "Sistem Update Kalender Check-in & Kirim WA Konfirmasi Resmi", "Activity", null, "BPMN2.0::Task");
-    var tCheckIn    = getOrCreateElement(bpmnPackage, "Tamu Check-In, Verifikasi Kode Pesanan, & Pelunasan di Lokasi", "Activity", null, "BPMN2.0::Task");
-
+    // Kolom Pengunjung
+    var nodeMulai = getOrCreateElement(bpmnPackage, "Mulai: Akses Website", "StateNode", 100, "BPMN2.0::StartEvent");
+    var t1_tamu   = getOrCreateElement(bpmnPackage, "Lihat Katalog Kamar, Fasilitas, & Artikel Wisata", "Activity", null, "BPMN2.0::Task");
+    var t2_tamu   = getOrCreateElement(bpmnPackage, "Pilih Tanggal Menginap & Klik Cek Ketersediaan", "Activity", null, "BPMN2.0::Task");
+    var t3_tamu   = getOrCreateElement(bpmnPackage, "Isi Formulir Reservasi (Guest Checkout)", "Activity", null, "BPMN2.0::Task");
+    var t4_tamu   = getOrCreateElement(bpmnPackage, "Transfer DP & Unggah Bukti Bayar di Website", "Activity", null, "BPMN2.0::Task");
+    var t5_tamu   = getOrCreateElement(bpmnPackage, "Datang Check-In & Pelunasan di Lokasi", "Activity", null, "BPMN2.0::Task");
     var nodeSelesai = getOrCreateElement(bpmnPackage, "Check-Out & Selesai Menginap", "StateNode", 101, "BPMN2.0::EndEvent");
 
-    // 4. Letakkan Elemen pada Diagram
-    log("Menyusun Posisi Layout Diagram...");
+    // Kolom Sistem
+    var s1_sys     = getOrCreateElement(bpmnPackage, "Cek Ketersediaan Kamar Real-time di Database", "Activity", null, "BPMN2.0::Task");
+    var gwKamar    = getOrCreateElement(bpmnPackage, "Kamar Tersedia?", "Decision", null, "BPMN2.0::ExclusiveGateway");
+    var s2_sys     = getOrCreateElement(bpmnPackage, "Kunci Kamar Sementara 5 Jam & Terbitkan Kode Pesanan", "Activity", null, "BPMN2.0::Task");
+    var s3_sys     = getOrCreateElement(bpmnPackage, "WhatsApp Gateway Kirim Instruksi Pembayaran DP", "Activity", null, "BPMN2.0::Task");
+    var gwTimer    = getOrCreateElement(bpmnPackage, "Unggah Bukti Sebelum 5 Jam?", "Decision", null, "BPMN2.0::ExclusiveGateway");
+    var sAutoCancel = getOrCreateElement(bpmnPackage, "Auto-Cancel: Batal Otomatis & Kunci Kamar Dilepas", "Activity", null, "BPMN2.0::Task");
+    var endBatal   = getOrCreateElement(bpmnPackage, "Reservasi Kedaluwarsa", "StateNode", 101, "BPMN2.0::EndEvent");
+    var s4_sys     = getOrCreateElement(bpmnPackage, "Update Kalender Check-in & Kirim WA Konfirmasi Resmi", "Activity", null, "BPMN2.0::Task");
 
-    // Jalur Utama (Spine) di Tengah: L: 310, R: 610
-    placeDiagramObject(diagram, nodeMulai,     445, 475,   -40,   -70, 1);
-    placeDiagramObject(diagram, t1,            310, 610,  -100,  -150, 1);
-    placeDiagramObject(diagram, t2,            310, 610,  -180,  -230, 1);
-    placeDiagramObject(diagram, gwKamar,       430, 490,  -260,  -310, 1);
+    // Kolom Admin
+    var a1_adm     = getOrCreateElement(bpmnPackage, "Terima Notifikasi & Verifikasi Bukti di Dashboard", "Activity", null, "BPMN2.0::Task");
+    var gwBukti    = getOrCreateElement(bpmnPackage, "Bukti Transfer Valid?", "Decision", null, "BPMN2.0::ExclusiveGateway");
+    var aTolak     = getOrCreateElement(bpmnPackage, "Tolak Pembayaran & Kirim Alasan via WhatsApp", "Activity", null, "BPMN2.0::Task");
+    var aKonfirmasi = getOrCreateElement(bpmnPackage, "Konfirmasi DP: Status Menjadi Terkonfirmasi", "Activity", null, "BPMN2.0::Task");
 
-    placeDiagramObject(diagram, t3,            310, 610,  -340,  -390, 1);
-    placeDiagramObject(diagram, t4,            300, 620,  -420,  -470, 1);
-    placeDiagramObject(diagram, t5,            300, 620,  -500,  -550, 1);
-    placeDiagramObject(diagram, t6,            310, 610,  -580,  -630, 1);
-    placeDiagramObject(diagram, gwTimer,       430, 490,  -660,  -710, 1);
+    // 5. Letakkan Elemen pada Diagram
+    log("Menata Layout Swimlanes dan Objek Diagram...");
 
-    // Cabang Kiri untuk Timer Habis (Auto-Cancel)
-    placeDiagramObject(diagram, tAutoCancel,    60, 260,  -660,  -710, 1);
-    placeDiagramObject(diagram, endBatal,      145, 175,  -740,  -770, 1);
+    // Background Swimlanes
+    // Pengunjung: L: 60, R: 380 | Sistem: L: 420, R: 740 | Admin: L: 780, R: 1100 | Tinggi: -40 s.d. -1220
+    placeDiagramObject(diagram, lanePengunjung,  60,  380,  -40, -1210, 1);
+    placeDiagramObject(diagram, laneSistem,     420,  740,  -40, -1210, 1);
+    placeDiagramObject(diagram, laneAdmin,      780, 1100,  -40, -1210, 1);
 
-    // Alur Lanjut jika Unggah Bukti <= 5 Jam (Ya)
-    placeDiagramObject(diagram, t8,            300, 620,  -740,  -790, 1);
-    placeDiagramObject(diagram, gwBukti,       430, 490,  -820,  -870, 1);
+    // Objek Kolom Pengunjung (Pusat X: ~220)
+    placeDiagramObject(diagram, nodeMulai,   205, 235,   -70,  -100, 2);
+    placeDiagramObject(diagram, t1_tamu,      90, 350,  -130,  -180, 2);
+    placeDiagramObject(diagram, t2_tamu,      90, 350,  -210,  -260, 2);
 
-    // Cabang Kiri jika Bukti Ditolak
-    placeDiagramObject(diagram, tTolak,         60, 260,  -820,  -870, 1);
+    // Objek Kolom Sistem (Pusat X: ~580)
+    placeDiagramObject(diagram, s1_sys,      450, 710,  -210,  -260, 2);
+    placeDiagramObject(diagram, gwKamar,     550, 610,  -290,  -340, 2);
 
-    // Alur Lanjut jika Bukti Valid (Ya)
-    placeDiagramObject(diagram, tKonfirmasi,   310, 610,  -900,  -950, 1);
-    placeDiagramObject(diagram, tUpdateCal,    300, 620,  -980, -1030, 1);
-    placeDiagramObject(diagram, tCheckIn,      300, 620, -1060, -1110, 1);
-    placeDiagramObject(diagram, nodeSelesai,   445, 475, -1140, -1170, 1);
+    // Form Reservasi di Pengunjung
+    placeDiagramObject(diagram, t3_tamu,      90, 350,  -380,  -430, 2);
 
-    // 5. Hubungkan Aliran Urutan (Flows)
+    // Lanjutan Sistem: Penguncian & WhatsApp
+    placeDiagramObject(diagram, s2_sys,      440, 720,  -460,  -510, 2);
+    placeDiagramObject(diagram, s3_sys,      440, 720,  -540,  -590, 2);
+
+    // Pengunjung Transfer & Unggah
+    placeDiagramObject(diagram, t4_tamu,      90, 350,  -620,  -670, 2);
+
+    // Sistem Validasi Timer 5 Jam
+    placeDiagramObject(diagram, gwTimer,     550, 610,  -700,  -750, 2);
+    placeDiagramObject(diagram, sAutoCancel, 440, 720,  -780,  -830, 2);
+    placeDiagramObject(diagram, endBatal,    565, 595,  -850,  -880, 2);
+
+    // Objek Kolom Admin (Pusat X: ~940)
+    placeDiagramObject(diagram, a1_adm,      800, 1080,  -700,  -750, 2);
+    placeDiagramObject(diagram, gwBukti,     910,  970,  -780,  -830, 2);
+    placeDiagramObject(diagram, aTolak,      800, 1080,  -860,  -910, 2);
+    placeDiagramObject(diagram, aKonfirmasi, 800, 1080,  -940,  -990, 2);
+
+    // Konfirmasi Akhir di Sistem
+    placeDiagramObject(diagram, s4_sys,      440, 720,  -940,  -990, 2);
+
+    // Penyelesaian di Pengunjung
+    placeDiagramObject(diagram, t5_tamu,      90, 350, -1030, -1080, 2);
+    placeDiagramObject(diagram, nodeSelesai, 205, 235, -1110, -1140, 2);
+
+    // 6. Hubungkan Aliran Urutan (Flows) Antar-Lane
     log("Menghubungkan Aliran Urutan (Sequence Flows)...");
-    addFlow(nodeMulai, t1, "");
-    addFlow(t1, t2, "");
-    addFlow(t2, gwKamar, "");
+    addFlow(nodeMulai, t1_tamu, "");
+    addFlow(t1_tamu, t2_tamu, "");
 
-    // Loop jika kamar tidak tersedia
-    addFlow(gwKamar, t2, "Tidak (Pilih Tanggal Lain)");
-    addFlow(gwKamar, t3, "Ya");
+    // Pengunjung -> Sistem (Cek Ketersediaan)
+    addFlow(t2_tamu, s1_sys, "Cek Tanggal");
+    addFlow(s1_sys, gwKamar, "");
 
-    addFlow(t3, t4, "");
-    addFlow(t4, t5, "");
-    addFlow(t5, t6, "");
-    addFlow(t6, gwTimer, "");
+    // Percabangan Kamar
+    addFlow(gwKamar, t2_tamu, "Tidak (Pilih Tanggal Lain)");
+    addFlow(gwKamar, t3_tamu, "Ya (Tersedia)");
 
-    // Percabangan Timer 5 Jam
-    addFlow(gwTimer, tAutoCancel, "Tidak (Lewat 5 Jam)");
-    addFlow(tAutoCancel, endBatal, "");
-    addFlow(gwTimer, t8, "Ya (Unggah < 5 Jam)");
+    // Pengunjung -> Sistem (Kunci & WA)
+    addFlow(t3_tamu, s2_sys, "Submit Booking");
+    addFlow(s2_sys, s3_sys, "Kunci 5 Jam");
+    addFlow(s3_sys, t4_tamu, "Notifikasi Instruksi DP");
 
-    addFlow(t8, gwBukti, "");
+    // Pengunjung -> Sistem (Unggah Bukti)
+    addFlow(t4_tamu, gwTimer, "Unggah Bukti Bayar");
 
-    // Percabangan Validasi Bukti
-    addFlow(gwBukti, tTolak, "Tidak (Bukti Salah)");
-    addFlow(tTolak, t6, "Minta Unggah Ulang");
+    // Percabangan Timer 5 Jam di Sistem
+    addFlow(gwTimer, sAutoCancel, "Tidak (Lewat 5 Jam)");
+    addFlow(sAutoCancel, endBatal, "");
 
-    addFlow(gwBukti, tKonfirmasi, "Ya (Valid)");
-    addFlow(tKonfirmasi, tUpdateCal, "");
-    addFlow(tUpdateCal, tCheckIn, "");
-    addFlow(tCheckIn, nodeSelesai, "");
+    // Sistem -> Admin (Jika <= 5 Jam)
+    addFlow(gwTimer, a1_adm, "Ya (Tepat Waktu)");
+    addFlow(a1_adm, gwBukti, "");
 
-    // 6. Simpan dan Buka Diagram
+    // Percabangan Validasi Bukti di Admin
+    addFlow(gwBukti, aTolak, "Bukti Tidak Valid");
+    addFlow(aTolak, t4_tamu, "Minta Unggah Ulang via WA");
+
+    addFlow(gwBukti, aKonfirmasi, "Bukti Valid");
+
+    // Admin -> Sistem (Update Kalender & Notifikasi)
+    addFlow(aKonfirmasi, s4_sys, "Status Terkonfirmasi");
+
+    // Sistem -> Pengunjung (Jadwal Menginap)
+    addFlow(s4_sys, t5_tamu, "Notifikasi Sukses via WA");
+    addFlow(t5_tamu, nodeSelesai, "");
+
+    // 7. Simpan dan Buka Diagram
     diagram.Update();
     diagram.DiagramObjects.Refresh();
     repo.ReloadDiagram(diagram.DiagramID);
     repo.OpenDiagram(diagram.DiagramID);
 
-    log("=== SELESAI: Diagram BPMN To-Be Berhasil Dibuat di Enterprise Architect! ===");
+    log("=== SELESAI: Diagram BPMN To-Be (Revisi) Berhasil Dibuat di Enterprise Architect! ===");
 
     function log(msg) {
         try {
@@ -262,3 +291,4 @@
         }
     }
 })();
+

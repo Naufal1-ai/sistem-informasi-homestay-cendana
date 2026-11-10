@@ -1,8 +1,10 @@
 /**
  * Script Otomatis Pembuatan Diagram BPMN di Enterprise Architect (Sparx Systems)
- * Diagram: BPMN As-Is – Alur Reservasi Manual Berjalan
+ * Diagram: BPMN As-Is – Alur Reservasi Manual Berjalan (REVISI: Pemisahan Swimlane)
  * Proyek: Sistem Informasi Homestay Cendana Kota Sawahlunto
- * Sumber data: SRS_Homestay_Cendana_Final_v3.pdf & diagram_images/bpmn_as_is.png
+ * Pembagian Swimlane: 
+ *   1. Pengunjung (Calon Tamu)
+ *   2. Admin / Pemilik Homestay
  */
 
 (function () {
@@ -25,7 +27,7 @@
         return;
     }
 
-    log("=== Memulai Pembuatan Diagram: BPMN As-Is Alur Reservasi Manual ===");
+    log("=== Memulai Pembuatan Diagram: BPMN As-Is Revisi (Dengan Pemisahan Swimlane) ===");
 
     var targetPackage = null;
     try {
@@ -66,7 +68,7 @@
     }
 
     // 2. Buat Diagram BPMN / Business Process
-    var diagName = "BPMN As-Is: Alur Reservasi Manual";
+    var diagName = "BPMN As-Is: Alur Reservasi Manual (Revisi Terpisah)";
     var diagram = null;
     for (var d = 0; d < bpmnPackage.Diagrams.Count; d++) {
         var existingDiag = bpmnPackage.Diagrams.GetAt(d);
@@ -79,7 +81,7 @@
     if (!diagram) {
         diagram = bpmnPackage.Diagrams.AddNew(diagName, "Activity");
         diagram.MetaType = "BPMN2.0::Business Process";
-        diagram.Notes = "BPMN As-Is: Menggambarkan proses bisnis manual pemesanan kamar via WhatsApp dan buku catatan fisik yang rentan double-booking.";
+        diagram.Notes = "BPMN As-Is (Revisi): Memisahkan peran Pengunjung (Calon Tamu) dan Admin/Pemilik dalam proses pemesanan manual berbasis WhatsApp dan buku catatan kertas.";
         diagram.Update();
         bpmnPackage.Diagrams.Refresh();
         log("Diagram baru dibuat: " + diagName);
@@ -130,7 +132,7 @@
         return diagObj;
     }
 
-    // Helper: Tambah Aliran Urutan (Sequence Flow / Control Flow)
+    // Helper: Tambah Aliran Urutan (Sequence Flow)
     function addFlow(sourceEl, targetEl, guard) {
         for (var c = 0; c < sourceEl.Connectors.Count; c++) {
             var connExisting = sourceEl.Connectors.GetAt(c);
@@ -148,91 +150,106 @@
         return conn;
     }
 
-    // 3. Buat Elemen-Elemen BPMN As-Is
-    log("Membuat Node dan Task BPMN As-Is...");
-    var nodeMulai = getOrCreateElement(bpmnPackage, "Calon Tamu Butuh Penginapan", "StateNode", 100, "BPMN2.0::StartEvent");
+    // 3. Buat Swimlanes / Partisi Pemisahan
+    log("Membuat Swimlane Partisi: Pengunjung dan Admin...");
+    var lanePengunjung = getOrCreateElement(bpmnPackage, "Pengunjung (Calon Tamu)", "ActivityPartition", null, "BPMN2.0::Lane");
+    var laneAdmin      = getOrCreateElement(bpmnPackage, "Admin / Pemilik Homestay", "ActivityPartition", null, "BPMN2.0::Lane");
 
-    var t1 = getOrCreateElement(bpmnPackage, "Cari Informasi Homestay via Instagram / Teman", "Activity", null, "BPMN2.0::Task");
-    var t2 = getOrCreateElement(bpmnPackage, "Kirim Pesan WhatsApp ke Pemilik Homestay", "Activity", null, "BPMN2.0::Task");
-    var t3 = getOrCreateElement(bpmnPackage, "Pemilik Buka Buku Catatan Manual untuk Cek Jadwal Kamar", "Activity", null, "BPMN2.0::Task");
+    // 4. Buat Elemen-Elemen Aktivitas
+    log("Membuat Elemen Aktivitas...");
 
-    var gwKamar = getOrCreateElement(bpmnPackage, "Kamar Tersedia?", "Decision", null, "BPMN2.0::ExclusiveGateway");
-
-    var endDitolak = getOrCreateElement(bpmnPackage, "Pesanan Ditolak / Kamar Penuh", "StateNode", 101, "BPMN2.0::EndEvent");
-
-    var t4 = getOrCreateElement(bpmnPackage, "Pemilik Berikan Rincian Harga & Nomor Rekening via Chat", "Activity", null, "BPMN2.0::Task");
-    var t5 = getOrCreateElement(bpmnPackage, "Tamu Transfer DP ke Rekening Bank Pemilik", "Activity", null, "BPMN2.0::Task");
-    var t6 = getOrCreateElement(bpmnPackage, "Tamu Kirim Foto Resi Transfer via Chat WhatsApp", "Activity", null, "BPMN2.0::Task");
-    var t7 = getOrCreateElement(bpmnPackage, "Pemilik Buka M-Banking Manual untuk Cek Mutasi", "Activity", null, "BPMN2.0::Task");
-
-    var gwMutasi = getOrCreateElement(bpmnPackage, "Mutasi Sesuai?", "Decision", null, "BPMN2.0::ExclusiveGateway");
-
-    var t8 = getOrCreateElement(bpmnPackage, "Chat Ulang Tamu untuk Klarifikasi", "Activity", null, "BPMN2.0::Task");
-    var t9 = getOrCreateElement(bpmnPackage, "Pemilik Catat Nama Tamu & Tanggal di Buku Kertas", "Activity", null, "BPMN2.0::Task");
-    var t10 = getOrCreateElement(bpmnPackage, "Kendala: Rentan Double-Booking & Lupa Konfirmasi", "Activity", null, "BPMN2.0::Task");
-    var t11 = getOrCreateElement(bpmnPackage, "Tamu Datang Check-In & Pelunasan Manual di Tempat", "Activity", null, "BPMN2.0::Task");
-
+    // Kolom Pengunjung
+    var nodeMulai = getOrCreateElement(bpmnPackage, "Mulai: Butuh Penginapan", "StateNode", 100, "BPMN2.0::StartEvent");
+    var t1_tamu   = getOrCreateElement(bpmnPackage, "Cari Informasi Homestay via Instagram / Teman", "Activity", null, "BPMN2.0::Task");
+    var t2_tamu   = getOrCreateElement(bpmnPackage, "Kirim Pesan WhatsApp untuk Tanya Kamar", "Activity", null, "BPMN2.0::Task");
+    var t5_tamu   = getOrCreateElement(bpmnPackage, "Transfer DP ke Rekening Bank Pemilik", "Activity", null, "BPMN2.0::Task");
+    var t6_tamu   = getOrCreateElement(bpmnPackage, "Kirim Foto Resi Transfer via Chat WhatsApp", "Activity", null, "BPMN2.0::Task");
+    var t11_tamu  = getOrCreateElement(bpmnPackage, "Datang Check-In & Pelunasan Manual di Tempat", "Activity", null, "BPMN2.0::Task");
     var nodeSelesai = getOrCreateElement(bpmnPackage, "Selesai Menginap", "StateNode", 101, "BPMN2.0::EndEvent");
 
-    // 4. Letakkan Elemen pada Diagram
-    log("Menyusun Posisi Layout Diagram...");
+    // Kolom Admin
+    var t3_admin   = getOrCreateElement(bpmnPackage, "Terima Pesan & Cek Jadwal di Buku Catatan Manual", "Activity", null, "BPMN2.0::Task");
+    var gwKamar    = getOrCreateElement(bpmnPackage, "Kamar Tersedia?", "Decision", null, "BPMN2.0::ExclusiveGateway");
+    var endDitolak = getOrCreateElement(bpmnPackage, "Kirim Pesan: Kamar Penuh / Ditolak", "StateNode", 101, "BPMN2.0::EndEvent");
+    var t4_admin   = getOrCreateElement(bpmnPackage, "Kirim Rincian Harga & Nomor Rekening via Chat", "Activity", null, "BPMN2.0::Task");
+    var t7_admin   = getOrCreateElement(bpmnPackage, "Buka M-Banking Manual untuk Cek Mutasi", "Activity", null, "BPMN2.0::Task");
+    var gwMutasi   = getOrCreateElement(bpmnPackage, "Mutasi Sesuai?", "Decision", null, "BPMN2.0::ExclusiveGateway");
+    var t8_admin   = getOrCreateElement(bpmnPackage, "Chat Ulang Tamu untuk Klarifikasi Bukti", "Activity", null, "BPMN2.0::Task");
+    var t9_admin   = getOrCreateElement(bpmnPackage, "Catat Nama Tamu & Jadwal di Buku Kertas", "Activity", null, "BPMN2.0::Task");
+    var t10_admin  = getOrCreateElement(bpmnPackage, "Kendala: Rentan Double-Booking & Lupa Konfirmasi", "Activity", null, "BPMN2.0::Task");
 
-    // Jalur Utama (Spine) di Tengah: L: 280, R: 540
-    placeDiagramObject(diagram, nodeMulai,   395, 425,   -40,   -70, 1);
-    placeDiagramObject(diagram, t1,          280, 540,  -100,  -150, 1);
-    placeDiagramObject(diagram, t2,          280, 540,  -180,  -230, 1);
-    placeDiagramObject(diagram, t3,          270, 550,  -260,  -310, 1);
-    placeDiagramObject(diagram, gwKamar,     380, 440,  -340,  -390, 1);
+    // 5. Letakkan Elemen pada Diagram
+    log("Menata Layout Swimlanes dan Objek Diagram...");
 
-    // Cabang Kiri untuk Ditolak
-    placeDiagramObject(diagram, endDitolak,   60, 230,  -350,  -390, 1);
+    // Background Swimlanes
+    // Pengunjung: L: 60, R: 460 | Admin: L: 500, R: 900 | Tinggi: -40 s.d. -1140
+    placeDiagramObject(diagram, lanePengunjung,  60, 460,  -40, -1140, 1);
+    placeDiagramObject(diagram, laneAdmin,      500, 900,  -40, -1140, 1);
 
-    // Alur Lanjut jika Kamar Tersedia (Ya)
-    placeDiagramObject(diagram, t4,          270, 550,  -420,  -470, 1);
-    placeDiagramObject(diagram, t5,          280, 540,  -500,  -550, 1);
-    placeDiagramObject(diagram, t6,          280, 540,  -580,  -630, 1);
-    placeDiagramObject(diagram, t7,          280, 540,  -660,  -710, 1);
-    placeDiagramObject(diagram, gwMutasi,    380, 440,  -740,  -790, 1);
+    // Objek di Kolom Pengunjung (Pusat X: ~260)
+    placeDiagramObject(diagram, nodeMulai,   245, 275,   -70,  -100, 2);
+    placeDiagramObject(diagram, t1_tamu,     130, 390,  -130,  -180, 2);
+    placeDiagramObject(diagram, t2_tamu,     130, 390,  -210,  -260, 2);
 
-    // Cabang Kiri untuk Mutasi Tidak Sesuai (Chat Ulang)
-    placeDiagramObject(diagram, t8,           60, 240,  -745,  -795, 1);
+    // Objek di Kolom Admin (Pusat X: ~700)
+    placeDiagramObject(diagram, t3_admin,    570, 830,  -210,  -260, 2);
+    placeDiagramObject(diagram, gwKamar,     670, 730,  -290,  -340, 2);
+    placeDiagramObject(diagram, endDitolak,  570, 830,  -370,  -410, 2);
+    placeDiagramObject(diagram, t4_admin,    570, 830,  -440,  -490, 2);
 
-    // Alur Lanjut jika Mutasi Sesuai (Ya)
-    placeDiagramObject(diagram, t9,          270, 550,  -820,  -870, 1);
-    placeDiagramObject(diagram, t10,         270, 550,  -900,  -950, 1);
-    placeDiagramObject(diagram, t11,         270, 550,  -980, -1030, 1);
-    placeDiagramObject(diagram, nodeSelesai, 395, 425, -1060, -1090, 1);
+    // Objek Lanjutan di Kolom Pengunjung
+    placeDiagramObject(diagram, t5_tamu,     130, 390,  -510,  -560, 2);
+    placeDiagramObject(diagram, t6_tamu,     130, 390,  -590,  -640, 2);
 
-    // 5. Hubungkan Aliran Urutan (Flows)
+    // Objek Lanjutan di Kolom Admin
+    placeDiagramObject(diagram, t7_admin,    570, 830,  -590,  -640, 2);
+    placeDiagramObject(diagram, gwMutasi,    670, 730,  -670,  -720, 2);
+    placeDiagramObject(diagram, t8_admin,    570, 830,  -750,  -800, 2);
+    placeDiagramObject(diagram, t9_admin,    570, 830,  -830,  -880, 2);
+    placeDiagramObject(diagram, t10_admin,   570, 830,  -910,  -960, 2);
+
+    // Objek Selesai di Kolom Pengunjung
+    placeDiagramObject(diagram, t11_tamu,    130, 390,  -990, -1040, 2);
+    placeDiagramObject(diagram, nodeSelesai, 245, 275, -1070, -1100, 2);
+
+    // 6. Hubungkan Aliran Urutan (Flows) Antar-Lane
     log("Menghubungkan Aliran Urutan (Sequence Flows)...");
-    addFlow(nodeMulai, t1, "");
-    addFlow(t1, t2, "");
-    addFlow(t2, t3, "");
-    addFlow(t3, gwKamar, "");
+    addFlow(nodeMulai, t1_tamu, "");
+    addFlow(t1_tamu, t2_tamu, "");
 
-    addFlow(gwKamar, endDitolak, "Tidak");
-    addFlow(gwKamar, t4, "Ya");
+    // Pengunjung -> Admin
+    addFlow(t2_tamu, t3_admin, "Kirim Chat WA");
+    addFlow(t3_admin, gwKamar, "");
 
-    addFlow(t4, t5, "");
-    addFlow(t5, t6, "");
-    addFlow(t6, t7, "");
-    addFlow(t7, gwMutasi, "");
+    // Percabangan Kamar
+    addFlow(gwKamar, endDitolak, "Tidak Tersedia");
+    addFlow(gwKamar, t4_admin, "Tersedia");
 
-    addFlow(gwMutasi, t8, "Tidak");
-    addFlow(t8, t6, "Kirim Ulang Resi");
+    // Admin -> Pengunjung
+    addFlow(t4_admin, t5_tamu, "Kirim Info Rekening");
+    addFlow(t5_tamu, t6_tamu, "");
 
-    addFlow(gwMutasi, t9, "Ya");
-    addFlow(t9, t10, "");
-    addFlow(t10, t11, "");
-    addFlow(t11, nodeSelesai, "");
+    // Pengunjung -> Admin
+    addFlow(t6_tamu, t7_admin, "Kirim Bukti Resi");
+    addFlow(t7_admin, gwMutasi, "");
 
-    // 6. Simpan dan Buka Diagram
+    // Percabangan Mutasi
+    addFlow(gwMutasi, t8_admin, "Tidak Sesuai");
+    addFlow(t8_admin, t6_tamu, "Minta Resi Valid");
+
+    addFlow(gwMutasi, t9_admin, "Sesuai");
+    addFlow(t9_admin, t10_admin, "");
+    addFlow(t10_admin, t11_tamu, "Konfirmasi Manual");
+
+    addFlow(t11_tamu, nodeSelesai, "");
+
+    // 7. Simpan dan Buka Diagram
     diagram.Update();
     diagram.DiagramObjects.Refresh();
     repo.ReloadDiagram(diagram.DiagramID);
     repo.OpenDiagram(diagram.DiagramID);
 
-    log("=== SELESAI: Diagram BPMN As-Is Berhasil Dibuat di Enterprise Architect! ===");
+    log("=== SELESAI: Diagram BPMN As-Is (Revisi) Berhasil Dibuat di Enterprise Architect! ===");
 
     function log(msg) {
         try {
@@ -244,3 +261,4 @@
         }
     }
 })();
+

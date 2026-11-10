@@ -1,26 +1,26 @@
 ```mermaid
 classDiagram
     class Homestay {
-        -idHomestay: int
-        -nama: String
-        -alamat: String
-        -deskripsi: String
-        -noWhatsApp: String
-        -email: String
-        -jamCheckIn: String
-        -jamCheckOut: String
+        +idHomestay: int
+        +nama: String
+        +alamat: String
+        +deskripsi: String
+        +noWhatsApp: String
+        +email: String
+        +jamCheckIn: String
+        +jamCheckOut: String
         +getProfil(): Homestay
         +updateProfil(): void
     }
 
     class Kamar {
-        -idKamar: int
-        -namaKamar: String
-        -tipe: String
-        -kapasitas: int
-        -harga: double
-        -deskripsi: String
-        -statusAktif: boolean
+        +idKamar: int
+        +namaKamar: String
+        +tipe: String
+        +kapasitas: int
+        +harga: double
+        +deskripsi: String
+        +statusAktif: boolean
         +cekKetersediaan(tglMasuk: Date, tglKeluar: Date): boolean
         +hitungHarga(jumlahMalam: int): double
         +setStatusAktif(aktif: boolean): void
@@ -28,43 +28,43 @@ classDiagram
     }
 
     class Fasilitas {
-        -idFasilitas: int
-        -namaFasilitas: String
-        -ikon: String
+        +idFasilitas: int
+        +namaFasilitas: String
+        +ikon: String
         +updateFasilitas(): void
     }
 
     class Foto {
-        -idFoto: int
-        -url: String
-        -keterangan: String
-        -urutan: int
+        +idFoto: int
+        +url: String
+        +keterangan: String
+        +urutan: int
         +unggah(): void
         +hapus(): void
     }
 
     class Tamu {
-        -idTamu: int
-        -namaLengkap: String
-        -noWhatsApp: String
-        -email: String
+        +idTamu: int
+        +namaLengkap: String
+        +noWhatsApp: String
+        +email: String
         +validasiKontak(): boolean
     }
 
     class Reservasi {
-        -idReservasi: int
-        -kodePesanan: String
-        -tanggalCheckIn: Date
-        -tanggalCheckOut: Date
-        -jumlahTamu: int
-        -totalHarga: double
-        -totalDibayar: double
-        -sisaTagihan: double
-        -statusReservasi: StatusReservasi
-        -sumberReservasi: SumberReservasi
-        -catatan: String
-        -waktuDibuat: DateTime
-        -batasBayarDP: DateTime
+        +idReservasi: int
+        +kodePesanan: String
+        +tanggalCheckIn: Date
+        +tanggalCheckOut: Date
+        +jumlahTamu: int
+        +totalHarga: double
+        +totalDibayar: double
+        +sisaTagihan: double
+        +statusReservasi: StatusReservasi
+        +sumberReservasi: SumberReservasi
+        +catatan: String
+        +waktuDibuat: DateTime
+        +batasBayarDP: DateTime
         +generateKodeUnik(): String
         +hitungTotalHarga(): double
         +hitungSisaTagihan(): double
@@ -74,73 +74,73 @@ classDiagram
     }
 
     class Pembayaran {
-        -idPembayaran: int
-        -jenis: JenisPembayaran
-        -jumlah: double
-        -metode: String
-        -buktiBayar: String
-        -statusPembayaran: StatusPembayaran
-        -waktuBayar: DateTime
+        +idPembayaran: int
+        +jenis: JenisPembayaran
+        +jumlah: double
+        +metode: String
+        +buktiBayar: String
+        +statusPembayaran: StatusPembayaran
+        +waktuBayar: DateTime
         +catatPembayaran(): void
         +verifikasi(status: StatusPembayaran): void
     }
 
     class Pembatalan {
-        -idPembatalan: int
-        -alasan: String
-        -statusPembatalan: StatusPembatalan
-        -waktuPengajuan: DateTime
-        -waktuKeputusan: DateTime
+        +idPembatalan: int
+        +alasan: String
+        +statusPembatalan: StatusPembatalan
+        +waktuPengajuan: DateTime
+        +waktuKeputusan: DateTime
         +ajukan(alasan: String): void
         +putuskan(disetujui: boolean): void
     }
 
     class BlokirTanggal {
-        -idBlokir: int
-        -tanggalMulai: Date
-        -tanggalSelesai: Date
-        -alasan: String
+        +idBlokir: int
+        +tanggalMulai: Date
+        +tanggalSelesai: Date
+        +alasan: String
         +terapkan(): void
         +hapus(): void
         +cekTumpangTindih(mulai: Date, selesai: Date): boolean
     }
 
     class Notifikasi {
-        -idNotifikasi: int
-        -penerima: String
-        -jenis: String
-        -pesan: String
-        -statusKirim: String
-        -waktuKirim: DateTime
+        +idNotifikasi: int
+        +penerima: String
+        +jenis: String
+        +pesan: String
+        +statusKirim: String
+        +waktuKirim: DateTime
         +kirim(): boolean
         +kirimUlang(): boolean
     }
 
     class Admin {
-        -idAdmin: int
-        -namaLengkap: String
-        -username: String
-        -passwordHash: String
+        +idAdmin: int
+        +namaLengkap: String
+        +username: String
+        +passwordHash: String
         +login(username: String, password: String): boolean
         +logout(): void
         +inputReservasiManual(): Reservasi
     }
 
     class DestinasiWisata {
-        -idDestinasi: int
-        -namaDestinasi: String
-        -deskripsi: String
-        -lokasi: String
-        -jarakDariHomestay: double
+        +idDestinasi: int
+        +namaDestinasi: String
+        +deskripsi: String
+        +lokasi: String
+        +jarakDariHomestay: double
         +updateDestinasi(): void
     }
 
     class KontenHalaman {
-        -idKonten: int
-        -namaHalaman: String
-        -judul: String
-        -isi: String
-        -terakhirDiubah: DateTime
+        +idKonten: int
+        +namaHalaman: String
+        +judul: String
+        +isi: String
+        +terakhirDiubah: DateTime
         +ubahKonten(isi: String): void
     }
 
@@ -212,3 +212,5 @@ classDiagram
     Pembayaran ..> StatusPembayaran
     Pembayaran ..> JenisPembayaran
     Pembatalan ..> StatusPembatalan
+```
+
