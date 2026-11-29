@@ -49,7 +49,7 @@ def build_workbook():
         ("Fase 1", "Autentikasi Admin, Cookie Sesi, Middleware & Rate Limit", "Lulus", "2026-11-29"),
         ("Fase 2", "Halaman Publik, Katalog Kamar & Cek Ketersediaan", "Lulus", "2026-11-29"),
         ("Fase 3", "Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak", "Lulus", "2026-11-29"),
-        ("Fase 4", "Dasbor Admin, Kalender Okupansi & Verifikasi DP", "Belum Diuji", "-"),
+        ("Fase 4", "Dasbor Admin, Kalender Okupansi & Verifikasi DP", "Lulus", "2026-11-29"),
         ("Fase 5", "CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal", "Belum Diuji", "-"),
         ("Fase 6", "Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan", "Belum Diuji", "-"),
         ("Fase 7", "Uji Concurrency, Keamanan OWASP & Responsivitas Akhir", "Belum Diuji", "-"),
@@ -119,9 +119,9 @@ def build_workbook():
         ("Fase 3", "TC-302", "FR-14, NFR-13", "Unggah file bukti transfer berformat ilegal (.txt).", "Ditolak server dengan HTTP 400.", "HTTP 400.", "Lulus"),
         ("Fase 3", "TC-303", "FR-14, NFR-13", "Unggah bukti transfer valid (.png <= 2 MB).", "File disimpan dengan nama acak UUID, status berubah ke MENUNGGU_VERIFIKASI.", "HTTP 200, status MENUNGGU_VERIFIKASI, nama file UUID.", "Lulus"),
         ("Fase 3", "TC-304", "FR-13, FR-27", "Lacak reservasi di /lacak menggunakan kode_pesanan + no_whatsapp.", "Menampilkan status terkini, nominal DP, dan sisa tagihan.", "HTTP 200, WA 6281234567890.", "Lulus"),
-        ("Fase 4", "TC-401", "FR-04, FR-05, FR-06", "Buka /admin setelah login.", "Menampilkan metrik bulanan, jadwal check-in/out hari ini, kalender okupansi, dan alert batas DP.", "-", "Belum Diuji"),
-        ("Fase 4", "TC-402", "FR-15, FR-16", "Admin konfirmasi bukti DP valid.", "Status reservasi menjadi DIKONFIRMASI, sisa_tagihan terhitung benar.", "-", "Belum Diuji"),
-        ("Fase 4", "TC-403", "FR-17, FR-18", "Admin tolak bukti DP tanpa alasan vs dengan alasan wajib, serta catat pelunasan.", "Tolak tanpa alasan ditolak (400); dengan alasan -> DP_DITOLAK. Pelunasan -> LUNAS, sisa_tagihan = 0.", "-", "Belum Diuji"),
+        ("Fase 4", "TC-401", "FR-04, FR-05, FR-06", "Buka /admin dan /api/admin/dashboard setelah login.", "Menampilkan metrik bulanan, jadwal check-in/out hari ini, kalender okupansi, dan alert batas DP.", "HTTP 200, pendingVerificationCount=2, kalender & alert tampil.", "Lulus"),
+        ("Fase 4", "TC-402", "FR-15, FR-16", "Admin konfirmasi bukti DP valid.", "Status reservasi menjadi DIKONFIRMASI, sisa_tagihan terhitung benar.", "HTTP 200, DIKONFIRMASI, sisaTagihan=250000.", "Lulus"),
+        ("Fase 4", "TC-403", "FR-17, FR-18", "Admin tolak bukti DP tanpa/dengan alasan wajib, catat pelunasan, dan CHECK_IN -> SELESAI.", "Tolak tanpa alasan 400; dengan alasan -> DP_DITOLAK. Pelunasan -> LUNAS, sisa_tagihan=0.", "Tolak: 400/200; Pelunasan: 200 (0); CHECK_IN -> SELESAI OK.", "Lulus"),
         ("Fase 5", "TC-501", "FR-07, FR-08, NFR-06", "Nonaktifkan kamar yang sudah memiliki riwayat reservasi.", "status_aktif = false, data reservasi historis tetap utuh.", "-", "Belum Diuji"),
         ("Fase 5", "TC-502", "FR-22", "Input reservasi manual (Walk-in/WA/OTA) pada tanggal yang sudah terisi.", "Ditolak dengan pesan konflik jadwal (anti double-booking).", "-", "Belum Diuji"),
         ("Fase 5", "TC-503", "FR-23, FR-24", "Buat BLOKIR_TANGGAL pada tanggal yang bertabrakan dengan reservasi terkonfirmasi.", "Ditolak server dengan notifikasi konflik jadwal.", "-", "Belum Diuji"),
@@ -179,6 +179,9 @@ def build_workbook():
         ("Fase 3 — Detail Pesanan & Countdown 5 Jam (/reservasi/[kode])", "docs/test-screenshots/fase3-booking-countdown.png"),
         ("Fase 3 — Lacak Status Reservasi Mandiri (/lacak)", "docs/test-screenshots/fase3-track-booking.png"),
         ("Fase 3 — Status Setelah Upload Bukti DP (MENUNGGU_VERIFIKASI)", "docs/test-screenshots/fase3-upload-success.png"),
+        ("Fase 4 — Dasbor Admin, Alert & Kalender Okupansi (/admin)", "docs/test-screenshots/fase4-admin-dashboard.png"),
+        ("Fase 4 — Antrean & Pratinjau Verifikasi DP (/admin/verifikasi-dp)", "docs/test-screenshots/fase4-verifikasi-dp.png"),
+        ("Fase 4 — Dasbor Admin Setelah Verifikasi & Pelunasan", "docs/test-screenshots/fase4-dashboard-after-verify.png"),
     ]
 
     current_row = 3

@@ -13,7 +13,7 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | **Fase 1** | Autentikasi Admin, Cookie Sesi, Middleware & Rate Limit | ✅ Lulus | 2026-11-29 |
 | **Fase 2** | Halaman Publik, Katalog Kamar & Cek Ketersediaan | ✅ Lulus | 2026-11-29 |
 | **Fase 3** | Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak | ✅ Lulus | 2026-11-29 |
-| **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ⏳ Belum Diuji | - |
+| **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ✅ Lulus | 2026-11-29 |
 | **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ⏳ Belum Diuji | - |
 | **Fase 6** | Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan | ⏳ Belum Diuji | - |
 | **Fase 7** | Uji Concurrency, Keamanan OWASP & Responsivitas Akhir | ⏳ Belum Diuji | - |
@@ -107,13 +107,24 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 
 ---
 
-## 5. Rencana Pengujian Fase 4 — Dasbor Admin, Kalender & Verifikasi DP (`FR-04..06`, `FR-15..18`)
+## 5. Pengujian Fase 4 — Dasbor Admin, Kalender & Verifikasi DP (`FR-04..06`, `FR-15..18`)
 
-| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
-| :--- | :--- | :--- | :---: |
-| **TC-401** | Buka `/admin` setelah login. | Menampilkan metrik bulanan, jadwal check-in/out hari ini, kalender okupansi, dan alert batas DP. | ⏳ |
-| **TC-402** | Admin konfirmasi bukti DP valid (`FR-16`). | Status reservasi menjadi `DIKONFIRMASI`, `sisa_tagihan` terhitung benar. | ⏳ |
-| **TC-403** | Admin tolak bukti DP tanpa alasan vs dengan alasan wajib (`FR-17`), serta catat pelunasan (`FR-18`). | Tolak tanpa alasan ditolak (`400`); dengan alasan $\rightarrow$ `DP_DITOLAK`. Pelunasan $\rightarrow$ `LUNAS`, `sisa_tagihan = 0`. | ⏳ |
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-401** | Buka `/admin` dan `/api/admin/dashboard` setelah login. | Menampilkan metrik bulanan, jadwal check-in/out hari ini, kalender okupansi, dan alert batas DP. | HTTP `200`, `pendingVerificationCount=2`, kalender & alert tampil. | ✅ Lulus |
+| **TC-402** | Admin konfirmasi bukti DP valid (`FR-16`). | Status reservasi menjadi `DIKONFIRMASI`, `sisa_tagihan` terhitung benar (`500000 - 250000 = 250000`). | HTTP `200`, status `DIKONFIRMASI`, `sisaTagihan=250000`. | ✅ Lulus |
+| **TC-403** | Admin tolak bukti DP tanpa alasan vs dengan alasan wajib (`FR-17`), catat pelunasan (`FR-18`), dan transisi `CHECK_IN -> SELESAI`. | Tolak tanpa alasan `400`; dengan alasan $\rightarrow$ `DP_DITOLAK`. Pelunasan $\rightarrow$ `LUNAS`, `sisaTagihan=0`. | Tolak: `400`/`200`; Pelunasan: `200` (`sisaTagihan=0`); `CHECK_IN -> SELESAI` OK. | ✅ Lulus |
+
+### Bukti Tangkapan Layar Pengujian Fase 4
+
+1. **Dasbor Admin, Alert & Kalender Okupansi (`/admin`)**
+   ![Dasbor Admin](test-screenshots/fase4-admin-dashboard.png)
+
+2. **Antrean & Pratinjau Verifikasi Pembayaran DP (`/admin/verifikasi-dp`)**
+   ![Verifikasi DP](test-screenshots/fase4-verifikasi-dp.png)
+
+3. **Dasbor Admin Setelah Verifikasi & Pelunasan**
+   ![Dasbor Setelah Verifikasi](test-screenshots/fase4-dashboard-after-verify.png)
 
 ---
 
