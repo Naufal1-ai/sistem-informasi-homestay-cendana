@@ -5,6 +5,10 @@ import {
   BookingValidationError,
   createReservationWithLock,
 } from "@/services/booking";
+import {
+  getAdminWhatsapp,
+  triggerAsyncNotification,
+} from "@/services/whatsapp";
 
 const createBookingSchema = z.object({
   idKamar: z.coerce.number().int().positive(),
@@ -35,6 +39,22 @@ export async function POST(req: NextRequest) {
       ...parsed.data,
       sumberReservasi: "ONLINE",
     });
+
+    // Non-blocking WhatsApp notifications (FR-25, FR-26, NFR-18)
+    triggerAsyncNotification({
+      idReservasi: reservasi.idReservasi,
+      penerima: reservasi.tamu.noWhatsapp,
+      jenis: "BOOKING_CREATED_GUEST",
+      pesan: `Halo ${reservasi.tamu.namaLengkap}, pesanan ${reservasi.kodePesanan} (${reservasi.kamar.namaKamar}) berhasil dibuat. Segera transfer DP Rp ${minimalDp.toLocaleString("id-ID")} dalam 5 jam.`,
+    });
+    void getAdminWhatsapp().then((adminWa) =>
+      triggerAsyncNotification({
+        idReservasi: reservasi.idReservasi,
+        penerima: adminWa,
+        jenis: "BOOKING_CREATED_ADMIN",
+        pesan: `Pesanan baru ${reservasi.kodePesanan} dari ${reservasi.tamu.namaLengkap} untuk ${reservasi.kamar.namaKamar}.`,
+      })
+    );
 
     return NextResponse.json(
       {

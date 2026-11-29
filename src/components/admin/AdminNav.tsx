@@ -8,6 +8,8 @@ import {
   BedDouble,
   CalendarPlus,
   Ban,
+  FileBarChart,
+  Globe,
 } from "lucide-react";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 
@@ -22,13 +24,15 @@ const NAV_ITEMS = [
   { href: "/admin/kamar", label: "Kamar", icon: BedDouble },
   { href: "/admin/reservasi-manual", label: "Manual & Blokir", icon: CalendarPlus },
   { href: "/admin/pembatalan", label: "Pembatalan", icon: Ban },
+  { href: "/admin/laporan", label: "Laporan", icon: FileBarChart },
+  { href: "/admin/cms", label: "CMS Wisata", icon: Globe },
 ];
 
 export function AdminNav({ namaLengkap, username }: AdminNavProps) {
   const pathname = usePathname();
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-slate-200 bg-white print:hidden">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <div>
           <h1 className="text-lg font-bold text-slate-900">

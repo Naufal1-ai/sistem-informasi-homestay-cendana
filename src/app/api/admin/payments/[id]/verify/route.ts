@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 import { PaymentActionError, verifyDpPayment } from "@/services/payment";
+import { triggerAsyncNotification } from "@/services/whatsapp";
 
 const verifySchema = z.object({
   action: z.enum(["APPROVE", "REJECT"]),
@@ -35,6 +37,25 @@ export async function POST(
       action: parsed.data.action,
       catatanAdmin: parsed.data.catatanAdmin,
     });
+
+    void prisma.pembayaran
+      .findUnique({
+        where: { idPembayaran },
+        include: { reservasi: { include: { tamu: true, kamar: true } } },
+      })
+      .then((pay) => {
+        if (pay) {
+          const isApprove = parsed.data.action === "APPROVE";
+          triggerAsyncNotification({
+            idReservasi: pay.idReservasi,
+            penerima: pay.reservasi.tamu.noWhatsapp,
+            jenis: isApprove ? "DP_APPROVED_GUEST" : "DP_REJECTED_GUEST",
+            pesan: isApprove
+              ? `Pembayaran DP untuk ${pay.reservasi.kodePesanan} (${pay.reservasi.kamar.namaKamar}) telah DIKONFIRMASI. Sisa tagihan Rp ${Number(pay.reservasi.sisaTagihan).toLocaleString("id-ID")} dibayar saat check-in.`
+              : `Bukti pembayaran DP ${pay.reservasi.kodePesanan} DITOLAK (${parsed.data.catatanAdmin}). Silakan unggah ulang bukti transfer yang valid.`,
+          });
+        }
+      });
 
     return NextResponse.json({
       message:

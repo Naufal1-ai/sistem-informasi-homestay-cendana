@@ -133,13 +133,13 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Referensi Wireframe**: `WF11-laporan-dan-pendapatan.png`, `WF12-cms-wisata-dan-profil.png`
 
 ### Checklist Pekerjaan:
-- [ ] Implementasi Scheduled Background Job / Endpoint Cron (`/api/cron/auto-cancel` diproteksi `CRON_SECRET` — `FR-19`):
+- [x] Implementasi Scheduled Background Job / Endpoint Cron (`/api/cron/auto-cancel` diproteksi `CRON_SECRET` — `FR-19`):
   - Cari reservasi `MENUNGGU_DP` dengan `batas_bayar_dp < NOW()`, ubah ke `DIBATALKAN` secara atomik dan lepaskan kunci kamar.
-- [ ] Implementasi service WhatsApp Gateway asinkron (`src/services/whatsapp.ts` — `FR-25`, `FR-26`, `NFR-18`):
+- [x] Implementasi service WhatsApp Gateway asinkron (`src/services/whatsapp.ts` — `FR-25`, `FR-26`, `NFR-18`):
   - Kirim notifikasi ke tamu (kode pesanan & batas DP, konfirmasi DP, tolak DP, pelunasan, pembatalan) dan ke admin (pesanan baru, upload bukti bayar, pengajuan batal).
   - Simpan riwayat ke tabel `NOTIFIKASI`; jika API eksternal gagal atau belum dikonfigurasi saat lokal, catat log tanpa menggagalkan transaksi utama.
-- [ ] Bangun modul CMS Profil Homestay & Wisata Sawahlunto (`/admin/cms` sesuai `WF12` — `FR-30`).
-- [ ] Bangun modul Laporan Reservasi & Pendapatan (`/admin/laporan` sesuai `WF11` — `FR-28`, `FR-29`):
+- [x] Bangun modul CMS Profil Homestay & Wisata Sawahlunto (`/admin/cms` sesuai `WF12` — `FR-30`).
+- [x] Bangun modul Laporan Reservasi & Pendapatan (`/admin/laporan` sesuai `WF11` — `FR-28`, `FR-29`):
   - Filter harian/mingguan/bulanan/rentang bebas, hitung total tamu, transaksi terkonfirmasi/lunas, *occupancy rate*, pendapatan bersih (tidak menghitung `DIBATALKAN`).
   - Fitur cetak & ekspor laporan ke **PDF** dan **Excel (.xlsx)** berkop surat Homestay Cendana.
 
