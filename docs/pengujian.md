@@ -1,0 +1,96 @@
+# Dokumen Rencana & Hasil Pengujian (Testing)
+## Sistem Informasi Reservasi dan Manajemen Homestay Cendana Kota Sawahlunto
+
+Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan bukti verifikasi untuk setiap fase pengembangan berdasarkan `docs/plan.md`, `FR-01` s.d. `FR-30`, serta `NFR-01` s.d. `NFR-18`.
+
+---
+
+## Ringkasan Status Pengujian
+
+| Fase | Modul / Fitur | Status | Tanggal Uji |
+| :--- | :--- | :---: | :---: |
+| **Fase 0** | Inisialisasi Proyek, Skema PostgreSQL & Build | ✅ Lulus | 2026-11-29 |
+| **Fase 1** | Autentikasi Admin, Cookie Sesi, Middleware & Rate Limit | ✅ Lulus | 2026-11-29 |
+| **Fase 2** | Halaman Publik, Katalog Kamar & Cek Ketersediaan | ⏳ Belum Diuji | - |
+| **Fase 3** | Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak | ⏳ Belum Diuji | - |
+| **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ⏳ Belum Diuji | - |
+| **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ⏳ Belum Diuji | - |
+| **Fase 6** | Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan | ⏳ Belum Diuji | - |
+| **Fase 7** | Uji Concurrency, Keamanan OWASP & Responsivitas Akhir | ⏳ Belum Diuji | - |
+
+---
+
+## 1. Pengujian Fase 0 — Fondasi & Database
+
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-001** | Jalankan `npx prisma validate`, `npx prisma migrate dev --name init`, dan `npm run db:seed` ke PostgreSQL 14. | 14 tabel terbuat tanpa error dan data seed (Admin, Homestay, Fasilitas, 2 Kamar, 2 Wisata) tersimpan. | Migrasi `20261129150705_init` sukses, seed selesai. | ✅ Lulus |
+| **TC-002** | Jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run build`. | Tidak ada error ESLint, TypeScript, maupun build produksi Next.js. | Ketiga perintah selesai dengan exit code `0`. | ✅ Lulus |
+
+---
+
+## 2. Pengujian Fase 1 — Autentikasi & Proteksi Rute Admin (`FR-01..03`, `NFR-08..12`)
+
+**Lingkungan Uji**: Server produksi lokal (`next start -p 3099`) terhubung ke PostgreSQL `homestay_cendana`.
+
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-101** | Akses `GET /api/admin/me` tanpa cookie sesi (`FR-02`, `NFR-08`). | Mengembalikan HTTP `401 Unauthorized`. | Mengembalikan HTTP `401`. | ✅ Lulus |
+| **TC-102** | Akses halaman `/admin` tanpa cookie sesi (`FR-02`). | Middleware mengalihkan (*redirect*) ke `/login?next=/admin`. | Ter-redirect ke `/login`. | ✅ Lulus |
+| **TC-103** | Login dengan kredensial valid `admin` / `admin12345` via `POST /api/auth/login` (`FR-01`, `NFR-09`, `NFR-10`). | HTTP `200`, mengembalikan profil admin, dan menyetel cookie `hc_admin_session` (`HttpOnly`, `SameSite=Lax`). | HTTP `200` + cookie `hc_admin_session` aktif. | ✅ Lulus |
+| **TC-104** | Akses `GET /api/admin/me` dan `GET /admin` dengan cookie sesi valid (`NFR-11`). | HTTP `200` dengan data admin yang sedang login dan *sliding expiration* 60 menit diperbarui. | HTTP `200` pada kedua endpoint. | ✅ Lulus |
+| **TC-105** | Logout via `POST /api/auth/logout` lalu akses ulang `GET /api/admin/me` (`FR-03`). | Logout mengembalikan `200` & menghapus cookie; akses ulang `/api/admin/me` kembali `401`. | Logout `200`, akses ulang `401`. | ✅ Lulus |
+| **TC-106** | Uji *rate limiting* login (`NFR-12`): kirim 5x password salah berturut-turut pada username yang sama. | Percobaan 1–4 mengembalikan `401` (*"Username atau kata sandi salah"*); percobaan ke-5 mengembalikan `429 Too Many Requests` (blokir 5 menit). | Percobaan 1–4: `401`; percobaan ke-5: `429`. | ✅ Lulus |
+
+---
+
+## 3. Rencana Pengujian Fase 2 — Katalog & Cek Ketersediaan (`FR-09`, `FR-10`, `NFR-01`, `NFR-02`, `NFR-14`)
+
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
+| :--- | :--- | :--- | :---: |
+| **TC-201** | Buka beranda & katalog kamar pada layar `360px` (mobile) dan `1440px` (desktop). | Tata letak rapi, tidak ada *horizontal overflow*, waktu muat $\le 3$ detik. | ⏳ |
+| **TC-202** | Cari ketersediaan kamar pada rentang tanggal yang memiliki reservasi aktif (`MENUNGGU_DP`, `DIKONFIRMASI`, `CHECK_IN`) atau `BLOKIR_TANGGAL`. | Kamar yang bertabrakan tidak muncul / ditandai tidak tersedia (`FR-10`). | ⏳ |
+| **TC-203** | Kamar dengan `status_aktif = false` (*soft delete*). | Tidak ditampilkan di katalog publik maupun hasil pencarian (`FR-08`). | ⏳ |
+
+---
+
+## 4. Rencana Pengujian Fase 3 — Guest Checkout, Room Locking & Upload DP (`FR-11..14`, `FR-27`, `NFR-05`, `NFR-13`)
+
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
+| :--- | :--- | :--- | :---: |
+| **TC-301** | Submit reservasi tamu baru dengan nomor WA format `0812...`. | Nomor dinormalisasi ke `62812...`, `kode_pesanan` unik terbuat, status `MENUNGGU_DP`, `batas_bayar_dp = +5 jam`. | ⏳ |
+| **TC-302** | Unggah file bukti transfer berformat `.exe`/`.txt` atau ukuran $> 2$ MB. | Ditolak server dengan HTTP `400` (`FR-14`, `NFR-13`). | ⏳ |
+| **TC-303** | Unggah bukti transfer valid (`.jpg`/`.png`/`.pdf` $\le 2$ MB). | File disimpan dengan nama acak UUID, status berubah ke `MENUNGGU_VERIFIKASI`. | ⏳ |
+| **TC-304** | Lacak reservasi di `/lacak` menggunakan `kode_pesanan` + `no_whatsapp`. | Menampilkan status terkini, nominal DP, dan sisa tagihan (`FR-27`). | ⏳ |
+
+---
+
+## 5. Rencana Pengujian Fase 4 — Dasbor Admin, Kalender & Verifikasi DP (`FR-04..06`, `FR-15..18`)
+
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
+| :--- | :--- | :--- | :---: |
+| **TC-401** | Buka `/admin` setelah login. | Menampilkan metrik bulanan, jadwal check-in/out hari ini, kalender okupansi, dan alert batas DP. | ⏳ |
+| **TC-402** | Admin konfirmasi bukti DP valid (`FR-16`). | Status reservasi menjadi `DIKONFIRMASI`, `sisa_tagihan` terhitung benar. | ⏳ |
+| **TC-403** | Admin tolak bukti DP tanpa alasan vs dengan alasan wajib (`FR-17`), serta catat pelunasan (`FR-18`). | Tolak tanpa alasan ditolak (`400`); dengan alasan $\rightarrow$ `DP_DITOLAK`. Pelunasan $\rightarrow$ `LUNAS`, `sisa_tagihan = 0`. | ⏳ |
+
+---
+
+## 6. Rencana Pengujian Fase 5 — Operasional Kamar, Manual Booking, Blokir & Pembatalan (`FR-07..08`, `FR-20..24`)
+
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
+| :--- | :--- | :--- | :---: |
+| **TC-501** | Nonaktifkan kamar yang sudah memiliki riwayat reservasi (`FR-08`, `NFR-06`). | `status_aktif = false`, data reservasi historis tetap utuh. | ⏳ |
+| **TC-502** | Input reservasi manual (Walk-in/WA/OTA) pada tanggal yang sudah terisi (`FR-22`). | Ditolak dengan pesan konflik jadwal (*anti double-booking*). | ⏳ |
+| **TC-503** | Buat `BLOKIR_TANGGAL` pada tanggal yang bertabrakan dengan reservasi terkonfirmasi (`FR-24`). | Ditolak server dengan notifikasi konflik jadwal. | ⏳ |
+| **TC-504** | Tamu ajukan pembatalan sebelum check-in (`FR-20`) dan Admin menyetujui (`FR-21`). | Status berubah `DIAJUKAN_BATAL` $\rightarrow$ `DIBATALKAN`, kunci kamar dilepas kembali. | ⏳ |
+
+---
+
+## 7. Rencana Pengujian Fase 6 & 7 — Otomasi, WhatsApp, Laporan & Concurrency (`FR-19`, `FR-25..30`, `NFR-05`, `NFR-18`)
+
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
+| :--- | :--- | :--- | :---: |
+| **TC-601** | Panggil `/api/cron/auto-cancel` untuk reservasi `MENUNGGU_DP` yang melewati 5 jam (`FR-19`). | Status berubah ke `DIBATALKAN` dan kamar kembali tersedia. | ⏳ |
+| **TC-602** | Simulasikan error/timeout pada WhatsApp Gateway saat membuat reservasi (`NFR-18`). | Reservasi tetap berhasil tersimpan di PostgreSQL dan status gagal kirim tercatat di tabel `notifikasi`. | ⏳ |
+| **TC-603** | Ekspor laporan reservasi & pendapatan ke PDF dan Excel (`.xlsx`) (`FR-28`, `FR-29`). | File terunduh valid sesuai filter tanggal dan tidak menghitung reservasi `DIBATALKAN`. | ⏳ |
+| **TC-701** | Kirim 2 request booking bersamaan (*concurrent*) untuk kamar & tanggal yang sama (`NFR-05`). | Tepat 1 request berhasil (`201`) dan 1 request ditolak (`409 Conflict`) berkat `SELECT ... FOR UPDATE`. | ⏳ |
