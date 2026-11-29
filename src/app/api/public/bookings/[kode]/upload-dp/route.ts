@@ -2,8 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { savePaymentProofFile, UploadValidationError } from "@/lib/upload";
 import {
   BookingValidationError,
+  getBookingDetailByCode,
   submitDpPaymentProof,
 } from "@/services/booking";
+import {
+  getAdminWhatsapp,
+  triggerAsyncNotification,
+} from "@/services/whatsapp";
 
 export async function POST(
   req: NextRequest,
@@ -31,6 +36,18 @@ export async function POST(
       metode,
       jumlah,
       buktiPath,
+    });
+
+    void getBookingDetailByCode(kode).then(async (detail) => {
+      if (detail) {
+        const adminWa = await getAdminWhatsapp();
+        triggerAsyncNotification({
+          idReservasi: detail.idReservasi,
+          penerima: adminWa,
+          jenis: "DP_UPLOADED_ADMIN",
+          pesan: `Bukti transfer DP untuk ${detail.kodePesanan} (${detail.tamu.namaLengkap}) telah diunggah. Silakan verifikasi di dasbor.`,
+        });
+      }
     });
 
     return NextResponse.json({

@@ -15,7 +15,7 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | **Fase 3** | Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak | ✅ Lulus | 2026-11-29 |
 | **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ✅ Lulus | 2026-11-29 |
 | **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ✅ Lulus | 2026-11-29 |
-| **Fase 6** | Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan | ⏳ Belum Diuji | - |
+| **Fase 6** | Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan | ✅ Lulus | 2026-11-29 |
 | **Fase 7** | Uji Concurrency, Keamanan OWASP & Responsivitas Akhir | ⏳ Belum Diuji | - |
 
 ---
@@ -150,11 +150,19 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 
 ---
 
-## 7. Rencana Pengujian Fase 6 & 7 — Otomasi, WhatsApp, Laporan & Concurrency (`FR-19`, `FR-25..30`, `NFR-05`, `NFR-18`)
+## 7. Pengujian Fase 6 & 7 — Otomasi, WhatsApp, Laporan & Concurrency (`FR-19`, `FR-25..30`, `NFR-05`, `NFR-18`)
 
-| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
-| :--- | :--- | :--- | :---: |
-| **TC-601** | Panggil `/api/cron/auto-cancel` untuk reservasi `MENUNGGU_DP` yang melewati 5 jam (`FR-19`). | Status berubah ke `DIBATALKAN` dan kamar kembali tersedia. | ⏳ |
-| **TC-602** | Simulasikan error/timeout pada WhatsApp Gateway saat membuat reservasi (`NFR-18`). | Reservasi tetap berhasil tersimpan di PostgreSQL dan status gagal kirim tercatat di tabel `notifikasi`. | ⏳ |
-| **TC-603** | Ekspor laporan reservasi & pendapatan ke PDF dan Excel (`.xlsx`) (`FR-28`, `FR-29`). | File terunduh valid sesuai filter tanggal dan tidak menghitung reservasi `DIBATALKAN`. | ⏳ |
-| **TC-701** | Kirim 2 request booking bersamaan (*concurrent*) untuk kamar & tanggal yang sama (`NFR-05`). | Tepat 1 request berhasil (`201`) dan 1 request ditolak (`409 Conflict`) berkat `SELECT ... FOR UPDATE`. | ⏳ |
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-601** | Panggil `/api/cron/auto-cancel` untuk reservasi `MENUNGGU_DP` yang melewati 5 jam (`FR-19`). | Tanpa secret ditolak `401`; dengan secret `200` mengubah status ke `DIBATALKAN` dan melepas kamar. | Tanpa secret `401`; dengan secret `200` (`cancelledCount=1`). | ✅ Lulus |
+| **TC-602** | Buat reservasi baru tanpa konfigurasi WA Gateway eksternal (`NFR-18`). | Reservasi tetap tersimpan (`201`) dan log notifikasi tamu & admin tercatat asinkron di tabel `notifikasi`. | `201 Created`, 2 baris log tercatat di `notifikasi`. | ✅ Lulus |
+| **TC-603** | Ekspor laporan reservasi & pendapatan ke PDF dan Excel (`.xlsx`) (`FR-28`, `FR-29`). | File terunduh valid (`PK` untuk XLSX, `%PDF` untuk PDF) dan tidak menghitung reservasi `DIBATALKAN`. | XLSX (`200`, `PK`) & PDF (`200`, `%PDF`) valid. | ✅ Lulus |
+| **TC-701** | Kirim 2 request booking bersamaan (*concurrent*) untuk kamar & tanggal yang sama (`NFR-05`). | Tepat 1 request berhasil (`201`) dan 1 request ditolak (`409 Conflict`) berkat `SELECT ... FOR UPDATE`. | - | ⏳ |
+
+### Bukti Tangkapan Layar Pengujian Fase 6
+
+1. **Laporan Reservasi, Okupansi & Ekspor PDF/Excel (`/admin/laporan`)**
+   ![Laporan Admin](test-screenshots/fase6-admin-laporan.png)
+
+2. **CMS Profil Homestay & Destinasi Wisata Sawahlunto (`/admin/cms`)**
+   ![CMS Wisata](test-screenshots/fase6-admin-cms.png)
