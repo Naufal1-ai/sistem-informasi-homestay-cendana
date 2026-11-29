@@ -51,11 +51,10 @@ export function AdminNav({ namaLengkap, username }: AdminNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                  active
-                    ? "bg-emerald-700 text-white"
-                    : "border border-slate-200 text-slate-700 hover:bg-slate-50"
-                }`}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${active
+                  ? "bg-emerald-700 text-white"
+                  : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
               >
                 <Icon className="h-4 w-4" />
                 {item.label}
