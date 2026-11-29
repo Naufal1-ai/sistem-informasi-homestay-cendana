@@ -36,6 +36,7 @@ export interface CreateBookingInput {
   catatan?: string;
   sumberReservasi?: "ONLINE" | "WHATSAPP" | "WALK_IN" | "TELEPON" | "TRAVELOKA" | "TIKET_COM";
   idAdmin?: number;
+  statusAwal?: "MENUNGGU_DP" | "DIKONFIRMASI";
 }
 
 export async function createReservationWithLock(input: CreateBookingInput) {
@@ -135,7 +136,7 @@ export async function createReservationWithLock(input: CreateBookingInput) {
         totalHarga,
         totalDibayar: 0,
         sisaTagihan: totalHarga,
-        statusReservasi: "MENUNGGU_DP",
+        statusReservasi: input.statusAwal ?? "MENUNGGU_DP",
         sumberReservasi: input.sumberReservasi ?? "ONLINE",
         catatan: input.catatan?.trim() || null,
         batasBayarDp,

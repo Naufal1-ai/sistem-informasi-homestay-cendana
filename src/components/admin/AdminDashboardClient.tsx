@@ -241,50 +241,50 @@ export function AdminDashboardClient({
       {/* Alerts (FR-06) */}
       {(data.alerts.pendingVerification.length > 0 ||
         data.alerts.expiringSoon.length > 0) && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {data.alerts.pendingVerification.length > 0 && (
-            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-1.5 text-sm font-bold text-blue-900">
-                  <AlertTriangle className="h-4 w-4" />
-                  Bukti DP Menunggu Verifikasi
-                </h2>
-                <Link
-                  href="/admin/verifikasi-dp"
-                  className="text-xs font-semibold text-blue-700 underline"
-                >
-                  Verifikasi Sekarang
-                </Link>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {data.alerts.pendingVerification.length > 0 && (
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="flex items-center gap-1.5 text-sm font-bold text-blue-900">
+                    <AlertTriangle className="h-4 w-4" />
+                    Bukti DP Menunggu Verifikasi
+                  </h2>
+                  <Link
+                    href="/admin/verifikasi-dp"
+                    className="text-xs font-semibold text-blue-700 underline"
+                  >
+                    Verifikasi Sekarang
+                  </Link>
+                </div>
+                <ul className="mt-2 space-y-1 text-xs text-blue-800">
+                  {data.alerts.pendingVerification.map((item) => (
+                    <li key={item.idReservasi}>
+                      <strong>{item.kodePesanan}</strong> — {item.namaTamu} (
+                      {item.namaKamar})
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-2 space-y-1 text-xs text-blue-800">
-                {data.alerts.pendingVerification.map((item) => (
-                  <li key={item.idReservasi}>
-                    <strong>{item.kodePesanan}</strong> — {item.namaTamu} (
-                    {item.namaKamar})
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            )}
 
-          {data.alerts.expiringSoon.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <h2 className="flex items-center gap-1.5 text-sm font-bold text-amber-900">
-                <Clock className="h-4 w-4" />
-                Mendekati / Lewat Batas DP 5 Jam
-              </h2>
-              <ul className="mt-2 space-y-1 text-xs text-amber-800">
-                {data.alerts.expiringSoon.map((item) => (
-                  <li key={item.idReservasi}>
-                    <strong>{item.kodePesanan}</strong> — {item.namaTamu} (
-                    {item.namaKamar})
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
+            {data.alerts.expiringSoon.length > 0 && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <h2 className="flex items-center gap-1.5 text-sm font-bold text-amber-900">
+                  <Clock className="h-4 w-4" />
+                  Mendekati / Lewat Batas DP 5 Jam
+                </h2>
+                <ul className="mt-2 space-y-1 text-xs text-amber-800">
+                  {data.alerts.expiringSoon.map((item) => (
+                    <li key={item.idReservasi}>
+                      <strong>{item.kodePesanan}</strong> — {item.namaTamu} (
+                      {item.namaKamar})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
 
       {/* Interactive Occupancy Calendar (FR-05) */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -338,11 +338,10 @@ export function AdminDashboardClient({
                 {dayBookings.slice(0, 2).map((b) => (
                   <div
                     key={b.idReservasi}
-                    className={`truncate rounded px-1 py-0.5 text-xs font-medium ${
-                      b.statusReservasi === "MENUNGGU_DP"
-                        ? "bg-amber-100 text-amber-900"
-                        : "bg-emerald-100 text-emerald-900"
-                    }`}
+                    className={`truncate rounded px-1 py-0.5 text-xs font-medium ${b.statusReservasi === "MENUNGGU_DP"
+                      ? "bg-amber-100 text-amber-900"
+                      : "bg-emerald-100 text-emerald-900"
+                      }`}
                     title={`${b.kodePesanan} - ${b.namaKamar} (${b.statusReservasi})`}
                   >
                     {b.namaKamar}

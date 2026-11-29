@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, CheckSquare } from "lucide-react";
+import {
+  LayoutDashboard,
+  CheckSquare,
+  BedDouble,
+  CalendarPlus,
+  Ban,
+} from "lucide-react";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 
 interface AdminNavProps {
@@ -11,8 +17,11 @@ interface AdminNavProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Dasbor & Kalender", icon: LayoutDashboard },
+  { href: "/admin", label: "Dasbor", icon: LayoutDashboard },
   { href: "/admin/verifikasi-dp", label: "Verifikasi DP", icon: CheckSquare },
+  { href: "/admin/kamar", label: "Kamar", icon: BedDouble },
+  { href: "/admin/reservasi-manual", label: "Manual & Blokir", icon: CalendarPlus },
+  { href: "/admin/pembatalan", label: "Pembatalan", icon: Ban },
 ];
 
 export function AdminNav({ namaLengkap, username }: AdminNavProps) {

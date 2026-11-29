@@ -14,7 +14,7 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | **Fase 2** | Halaman Publik, Katalog Kamar & Cek Ketersediaan | ✅ Lulus | 2026-11-29 |
 | **Fase 3** | Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak | ✅ Lulus | 2026-11-29 |
 | **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ✅ Lulus | 2026-11-29 |
-| **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ⏳ Belum Diuji | - |
+| **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ✅ Lulus | 2026-11-29 |
 | **Fase 6** | Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan | ⏳ Belum Diuji | - |
 | **Fase 7** | Uji Concurrency, Keamanan OWASP & Responsivitas Akhir | ⏳ Belum Diuji | - |
 
@@ -128,14 +128,25 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 
 ---
 
-## 6. Rencana Pengujian Fase 5 — Operasional Kamar, Manual Booking, Blokir & Pembatalan (`FR-07..08`, `FR-20..24`)
+## 6. Pengujian Fase 5 — Operasional Kamar, Manual Booking, Blokir & Pembatalan (`FR-07..08`, `FR-20..24`)
 
-| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
-| :--- | :--- | :--- | :---: |
-| **TC-501** | Nonaktifkan kamar yang sudah memiliki riwayat reservasi (`FR-08`, `NFR-06`). | `status_aktif = false`, data reservasi historis tetap utuh. | ⏳ |
-| **TC-502** | Input reservasi manual (Walk-in/WA/OTA) pada tanggal yang sudah terisi (`FR-22`). | Ditolak dengan pesan konflik jadwal (*anti double-booking*). | ⏳ |
-| **TC-503** | Buat `BLOKIR_TANGGAL` pada tanggal yang bertabrakan dengan reservasi terkonfirmasi (`FR-24`). | Ditolak server dengan notifikasi konflik jadwal. | ⏳ |
-| **TC-504** | Tamu ajukan pembatalan sebelum check-in (`FR-20`) dan Admin menyetujui (`FR-21`). | Status berubah `DIAJUKAN_BATAL` $\rightarrow$ `DIBATALKAN`, kunci kamar dilepas kembali. | ⏳ |
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-501** | Tambah kamar baru & nonaktifkan (*soft delete* `status_aktif = false`). | Kamar nonaktif disembunyikan dari publik (`404`), data historis tetap aman. | `POST` `201`, *soft delete* `200`, publik `404`. | ✅ Lulus |
+| **TC-502** | Input reservasi manual (`WHATSAPP`) & uji input bentrok ulang (`WALK_IN`). | Pesanan manual sukses (`201`), jadwal bentrok ditolak (`409`). | `201` (`HSC-2026-1CC21B`), bentrok `409`. | ✅ Lulus |
+| **TC-503** | Buat `BLOKIR_TANGGAL` pada tanggal bentrok vs tanggal kosong. | Tanggal bentrok ditolak (`409`); tanggal kosong sukses (`201`). | Bentrok `409`, kosong `201`. | ✅ Lulus |
+| **TC-504** | Tamu ajukan pembatalan (`DIKONFIRMASI`) lalu Admin menyetujui (`APPROVE`). | Status berubah `DIAJUKAN_BATAL` $\rightarrow$ `DIBATALKAN`, kunci kamar dilepas kembali. | `200`, kamar kembali tersedia (`available=True`). | ✅ Lulus |
+
+### Bukti Tangkapan Layar Pengujian Fase 5
+
+1. **Manajemen Data Kamar CRUD & Soft Delete (`/admin/kamar`)**
+   ![Manajemen Kamar](test-screenshots/fase5-admin-kamar.png)
+
+2. **Input Reservasi Manual & Blokir Tanggal (`/admin/reservasi-manual`)**
+   ![Manual & Blokir](test-screenshots/fase5-manual-blokir.png)
+
+3. **Kelola Pengajuan Pembatalan (`/admin/pembatalan`)**
+   ![Kelola Pembatalan](test-screenshots/fase5-pembatalan.png)
 
 ---
 

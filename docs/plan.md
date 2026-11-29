@@ -111,14 +111,14 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Referensi Wireframe**: `WF06-manajemen-kamar.png`, `WF08-reservasi-manual-dan-blokir.png`, `WF10-kelola-pembatalan.png`
 
 ### Checklist Pekerjaan:
-- [ ] Bangun modul CRUD Kamar (`/admin/kamar` sesuai `WF06`):
+- [x] Bangun modul CRUD Kamar (`/admin/kamar` sesuai `WF06`):
   - Tambah, lihat, ubah data kamar, harga, fasilitas, dan galeri foto (`FR-07`).
   - Nonaktifkan kamar menggunakan *soft delete* `status_aktif = false` (`FR-08`, `NFR-06`).
-- [ ] Bangun modul Input Reservasi Manual (`/admin/reservasi-manual` sesuai `WF08` — `FR-22`):
+- [x] Bangun modul Input Reservasi Manual (`/admin/reservasi-manual` sesuai `WF08` — `FR-22`):
   - Mendukung sumber `WALK_IN`, `WHATSAPP`, `TELEPON`, `TRAVELOKA`, `TIKET_COM` dengan transaksi *row-locking* anti bentrok yang sama persis dengan alur publik.
-- [ ] Bangun modul Blokir Tanggal Kamar (`WF08` — `FR-23`, `FR-24`):
+- [x] Bangun modul Blokir Tanggal Kamar (`WF08` — `FR-23`, `FR-24`):
   - Form blokir rentang tanggal + alasan *maintenance*/pribadi; **wajib menolak** jika bertabrakan dengan reservasi aktif/terkonfirmasi.
-- [ ] Bangun alur Pembatalan Reservasi (`WF09` & `WF10` — `FR-20`, `FR-21`):
+- [x] Bangun alur Pembatalan Reservasi (`WF09` & `WF10` — `FR-20`, `FR-21`):
   - Tamu dapat mengajukan batal jika status `DIKONFIRMASI` dan sebelum tanggal *check-in* $\rightarrow$ `DIAJUKAN_BATAL`.
   - Admin dapat menyetujui (`DIBATALKAN`, kunci kamar dilepas) atau menolak (kembali ke `DIKONFIRMASI` + alasan penolakan).
 
