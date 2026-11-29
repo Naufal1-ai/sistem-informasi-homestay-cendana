@@ -150,7 +150,7 @@ export default async function HomePage() {
                     key={d.idDestinasi}
                     className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                   >
-                    <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                       {Number(d.jarakDariHomestay)} km dari homestay
                     </span>
                     <h3 className="mt-2.5 text-sm font-bold text-slate-900">

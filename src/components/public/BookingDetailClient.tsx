@@ -10,6 +10,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { formatRupiah } from "@/components/public/RoomCard";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
 export interface BookingDetailView {
   idReservasi: number;
@@ -54,17 +55,6 @@ function formatCountdown(ms: number): string {
   const s = totalSec % 60;
   return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
 }
-
-const STATUS_BADGE: Record<string, string> = {
-  MENUNGGU_DP: "bg-amber-100 text-amber-800",
-  MENUNGGU_VERIFIKASI: "bg-blue-100 text-blue-800",
-  DIKONFIRMASI: "bg-emerald-100 text-emerald-800",
-  CHECK_IN: "bg-teal-100 text-teal-800",
-  SELESAI: "bg-slate-200 text-slate-800",
-  DIBATALKAN: "bg-red-100 text-red-800",
-  DP_DITOLAK: "bg-rose-100 text-rose-800",
-  DIAJUKAN_BATAL: "bg-orange-100 text-orange-800",
-};
 
 export function BookingDetailClient({
   booking,
@@ -149,14 +139,7 @@ export function BookingDetailClient({
               {booking.kodePesanan}
             </h1>
           </div>
-          <span
-            className={`rounded-full px-3.5 py-1 text-xs font-bold ${
-              STATUS_BADGE[booking.statusReservasi] ??
-              "bg-slate-100 text-slate-800"
-            }`}
-          >
-            {booking.statusReservasi}
-          </span>
+          <StatusBadge status={booking.statusReservasi} />
         </div>
 
         {booking.statusReservasi === "MENUNGGU_DP" && (
@@ -167,13 +150,13 @@ export function BookingDetailClient({
                 <p className="text-xs font-semibold">
                   Batas Waktu Pembayaran DP (Kunci Kamar 5 Jam)
                 </p>
-                <p className="text-xs text-amber-700">
+                <p className="text-xs text-amber-800">
                   Unggah bukti bayar sebelum timer habis agar pesanan tidak
                   batal otomatis.
                 </p>
               </div>
             </div>
-            <span className="font-mono text-xl font-bold text-amber-900">
+            <span className="font-mono text-xl font-bold tabular-nums text-amber-900">
               {formatCountdown(remainingMs)}
             </span>
           </div>
