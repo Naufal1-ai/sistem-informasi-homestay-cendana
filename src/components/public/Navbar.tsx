@@ -18,7 +18,7 @@ export function Navbar() {
             <span className="block text-base font-bold leading-tight text-slate-900">
               Homestay Cendana
             </span>
-            <span className="block text-[11px] font-medium text-emerald-700">
+            <span className="block text-xs font-medium text-emerald-700">
               Kota Sawahlunto
             </span>
           </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, AlertCircle, ArrowRight } from "lucide-react";
 import type { BookingDetailView } from "@/components/public/BookingDetailClient";
 import { formatRupiah } from "@/components/public/RoomCard";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
 export function TrackBookingClient() {
   const [kode, setKode] = useState("");
@@ -112,9 +113,7 @@ export function TrackBookingClient() {
                 {booking.kodePesanan}
               </h2>
             </div>
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-              {booking.statusReservasi}
-            </span>
+            <StatusBadge status={booking.statusReservasi} />
           </div>
 
           <dl className="mt-4 space-y-2 text-sm">

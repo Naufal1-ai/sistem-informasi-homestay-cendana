@@ -12,6 +12,7 @@ import {
   DollarSign,
 } from "lucide-react";
 import { formatRupiah } from "@/components/public/RoomCard";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
 export interface DashboardData {
   period: { year: number; month: number };
@@ -330,14 +331,14 @@ export function AdminDashboardClient({
               key={day}
               className="min-h-16 rounded-lg border border-slate-100 bg-white p-1.5 text-left"
             >
-              <span className="text-[11px] font-bold text-slate-700">
+              <span className="text-xs font-bold tabular-nums text-slate-700">
                 {day}
               </span>
               <div className="mt-1 space-y-0.5">
                 {dayBookings.slice(0, 2).map((b) => (
                   <div
                     key={b.idReservasi}
-                    className={`truncate rounded px-1 py-0.5 text-[10px] font-medium ${
+                    className={`truncate rounded px-1 py-0.5 text-xs font-medium ${
                       b.statusReservasi === "MENUNGGU_DP"
                         ? "bg-amber-100 text-amber-900"
                         : "bg-emerald-100 text-emerald-900"
@@ -350,7 +351,7 @@ export function AdminDashboardClient({
                 {dayBlocks.slice(0, 1).map((bl) => (
                   <div
                     key={bl.idBlokir}
-                    className="truncate rounded bg-rose-100 px-1 py-0.5 text-[10px] font-medium text-rose-900"
+                    className="truncate rounded bg-rose-100 px-1 py-0.5 text-xs font-medium text-rose-900"
                     title={`Blokir: ${bl.alasan}`}
                   >
                     Blokir: {bl.namaKamar}
@@ -400,20 +401,18 @@ export function AdminDashboardClient({
                       <div className="font-medium text-slate-900">
                         {b.namaTamu}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         +{b.noWhatsapp}
                       </div>
                     </td>
                     <td className="px-3 py-2.5 text-slate-700">{b.namaKamar}</td>
-                    <td className="px-3 py-2.5 text-slate-700">
+                    <td className="px-3 py-2.5 text-slate-700 tabular-nums">
                       {b.tanggalCheckIn} s/d {b.tanggalCheckOut}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-800">
-                        {b.statusReservasi}
-                      </span>
+                      <StatusBadge status={b.statusReservasi} />
                     </td>
-                    <td className="px-3 py-2.5 font-semibold text-slate-900">
+                    <td className="px-3 py-2.5 font-semibold tabular-nums text-slate-900">
                       {formatRupiah(b.sisaTagihan)}
                     </td>
                     <td className="px-3 py-2.5">
@@ -424,7 +423,7 @@ export function AdminDashboardClient({
                               type="button"
                               disabled={busyId === b.idReservasi}
                               onClick={() => handleSettle(b.idReservasi)}
-                              className="rounded bg-emerald-700 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                              className="rounded bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                             >
                               Lunasi
                             </button>
@@ -436,7 +435,7 @@ export function AdminDashboardClient({
                             onClick={() =>
                               handleStatusChange(b.idReservasi, "CHECK_IN")
                             }
-                            className="rounded border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                            className="rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                           >
                             Check-In
                           </button>
@@ -448,7 +447,7 @@ export function AdminDashboardClient({
                             onClick={() =>
                               handleStatusChange(b.idReservasi, "SELESAI")
                             }
-                            className="rounded border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                            className="rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                           >
                             Check-Out
                           </button>
