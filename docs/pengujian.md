@@ -42,6 +42,20 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | **TC-105** | Logout via `POST /api/auth/logout` lalu akses ulang `GET /api/admin/me` (`FR-03`). | Logout mengembalikan `200` & menghapus cookie; akses ulang `/api/admin/me` kembali `401`. | Logout `200`, akses ulang `401`. | ✅ Lulus |
 | **TC-106** | Uji *rate limiting* login (`NFR-12`): kirim 5x password salah berturut-turut pada username yang sama. | Percobaan 1–4 mengembalikan `401` (*"Username atau kata sandi salah"*); percobaan ke-5 mengembalikan `429 Too Many Requests` (blokir 5 menit). | Percobaan 1–4: `401`; percobaan ke-5: `429`. | ✅ Lulus |
 
+### Bukti Tangkapan Layar Pengujian Fase 1
+
+1. **Halaman Login Admin — Desktop (`1280x800`)**
+   ![Login Admin Desktop](test-screenshots/fase1-login-desktop.png)
+
+2. **Pesan Galat Login Gagal (`Username atau kata sandi salah`)**
+   ![Login Error](test-screenshots/fase1-login-error.png)
+
+3. **Dasbor Admin Setelah Login Valid**
+   ![Admin Dashboard](test-screenshots/fase1-admin-dashboard.png)
+
+4. **Tampilan Responsif Halaman Login — Mobile (`360x740`)**
+   ![Login Admin Mobile](test-screenshots/fase1-login-mobile.png)
+
 ---
 
 ## 3. Rencana Pengujian Fase 2 — Katalog & Cek Ketersediaan (`FR-09`, `FR-10`, `NFR-01`, `NFR-02`, `NFR-14`)
