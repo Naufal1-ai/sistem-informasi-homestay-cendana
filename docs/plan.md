@@ -70,14 +70,14 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Referensi Wireframe**: `WF03-booking-dan-upload-bukti-transfer.png`, `WF09-lacak-status-reservasi.png`
 
 ### Checklist Pekerjaan:
-- [ ] Implementasi normalisasi nomor WhatsApp ke format `628xxxxxxxxxx` (`NFR-07`) dan generator `kode_pesanan` unik (contoh: `HSC-YYYY-XXXX`).
-- [ ] Buat API `POST /api/public/bookings` dengan transaksi ACID + *row-locking* (`SELECT ... FOR UPDATE` — `NFR-05`):
+- [x] Implementasi normalisasi nomor WhatsApp ke format `628xxxxxxxxxx` (`NFR-07`) dan generator `kode_pesanan` unik (contoh: `HSC-YYYY-XXXX`).
+- [x] Buat API `POST /api/public/bookings` dengan transaksi ACID + *row-locking* (`SELECT ... FOR UPDATE` — `NFR-05`):
   - Validasi ulang ketersediaan kamar di dalam transaksi agar bebas *double-booking*.
   - Hitung total biaya & nominal DP, set `status_reservasi = 'MENUNGGU_DP'`, dan `batas_bayar_dp = now + 5 jam` (`FR-12`).
-- [ ] Bangun halaman detail pemesanan & upload DP (`/reservasi/[kode]`) sesuai `WF03`:
+- [x] Bangun halaman detail pemesanan & upload DP (`/reservasi/[kode]`) sesuai `WF03`:
   - Tampilkan rekening bank & QRIS statis, nominal DP, dan *countdown timer* 5 jam secara *real-time* (`FR-13`).
   - Sediakan form upload bukti transfer (validasi ekstensi/MIME JPG, JPEG, PNG, PDF maks. 2 MB, simpan dengan nama UUID — `FR-14`, `NFR-13`).
-- [ ] Bangun halaman Lacak Status Reservasi Mandiri (`/lacak`) sesuai `WF09` menggunakan `kode_pesanan` + `no_whatsapp` (`FR-27`).
+- [x] Bangun halaman Lacak Status Reservasi Mandiri (`/lacak`) sesuai `WF09` menggunakan `kode_pesanan` + `no_whatsapp` (`FR-27`).
 
 ### Verifikasi & Git Milestone:
 - Uji pembuatan reservasi mengunci kamar selama 5 jam, upload file > 2MB atau non-gambar/PDF ditolak, pelacakan dengan kode + WA menampilkan status & sisa tagihan dengan benar.
