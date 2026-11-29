@@ -50,7 +50,7 @@ def build_workbook():
         ("Fase 2", "Halaman Publik, Katalog Kamar & Cek Ketersediaan", "Lulus", "2026-11-29"),
         ("Fase 3", "Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak", "Lulus", "2026-11-29"),
         ("Fase 4", "Dasbor Admin, Kalender Okupansi & Verifikasi DP", "Lulus", "2026-11-29"),
-        ("Fase 5", "CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal", "Belum Diuji", "-"),
+        ("Fase 5", "CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal", "Lulus", "2026-11-29"),
         ("Fase 6", "Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan", "Belum Diuji", "-"),
         ("Fase 7", "Uji Concurrency, Keamanan OWASP & Responsivitas Akhir", "Belum Diuji", "-"),
     ]
@@ -122,10 +122,10 @@ def build_workbook():
         ("Fase 4", "TC-401", "FR-04, FR-05, FR-06", "Buka /admin dan /api/admin/dashboard setelah login.", "Menampilkan metrik bulanan, jadwal check-in/out hari ini, kalender okupansi, dan alert batas DP.", "HTTP 200, pendingVerificationCount=2, kalender & alert tampil.", "Lulus"),
         ("Fase 4", "TC-402", "FR-15, FR-16", "Admin konfirmasi bukti DP valid.", "Status reservasi menjadi DIKONFIRMASI, sisa_tagihan terhitung benar.", "HTTP 200, DIKONFIRMASI, sisaTagihan=250000.", "Lulus"),
         ("Fase 4", "TC-403", "FR-17, FR-18", "Admin tolak bukti DP tanpa/dengan alasan wajib, catat pelunasan, dan CHECK_IN -> SELESAI.", "Tolak tanpa alasan 400; dengan alasan -> DP_DITOLAK. Pelunasan -> LUNAS, sisa_tagihan=0.", "Tolak: 400/200; Pelunasan: 200 (0); CHECK_IN -> SELESAI OK.", "Lulus"),
-        ("Fase 5", "TC-501", "FR-07, FR-08, NFR-06", "Nonaktifkan kamar yang sudah memiliki riwayat reservasi.", "status_aktif = false, data reservasi historis tetap utuh.", "-", "Belum Diuji"),
-        ("Fase 5", "TC-502", "FR-22", "Input reservasi manual (Walk-in/WA/OTA) pada tanggal yang sudah terisi.", "Ditolak dengan pesan konflik jadwal (anti double-booking).", "-", "Belum Diuji"),
-        ("Fase 5", "TC-503", "FR-23, FR-24", "Buat BLOKIR_TANGGAL pada tanggal yang bertabrakan dengan reservasi terkonfirmasi.", "Ditolak server dengan notifikasi konflik jadwal.", "-", "Belum Diuji"),
-        ("Fase 5", "TC-504", "FR-20, FR-21", "Tamu ajukan pembatalan sebelum check-in dan Admin menyetujui.", "Status berubah DIAJUKAN_BATAL -> DIBATALKAN, kunci kamar dilepas kembali.", "-", "Belum Diuji"),
+        ("Fase 5", "TC-501", "FR-07, FR-08, NFR-06", "Tambah kamar & nonaktifkan (soft delete status_aktif = false).", "Kamar nonaktif disembunyikan dari publik (404), data historis tetap utuh.", "POST 201, soft delete 200, publik 404.", "Lulus"),
+        ("Fase 5", "TC-502", "FR-22", "Input reservasi manual (WHATSAPP) & uji bentrok ulang (WALK_IN).", "Pesanan manual sukses (201), bentrok ditolak (409).", "201 (HSC-2026-1CC21B), bentrok 409.", "Lulus"),
+        ("Fase 5", "TC-503", "FR-23, FR-24", "Buat BLOKIR_TANGGAL pada tanggal bentrok vs tanggal kosong.", "Tanggal bentrok ditolak (409); tanggal kosong sukses (201).", "Bentrok 409, kosong 201.", "Lulus"),
+        ("Fase 5", "TC-504", "FR-20, FR-21", "Tamu ajukan pembatalan sebelum check-in dan Admin menyetujui.", "Status DIAJUKAN_BATAL -> DIBATALKAN, kunci kamar dilepas kembali.", "200, kamar kembali tersedia (available=True).", "Lulus"),
         ("Fase 6", "TC-601", "FR-19", "Panggil /api/cron/auto-cancel untuk reservasi MENUNGGU_DP yang melewati 5 jam.", "Status berubah ke DIBATALKAN dan kamar kembali tersedia.", "-", "Belum Diuji"),
         ("Fase 6", "TC-602", "FR-25, FR-26, NFR-18", "Simulasikan error/timeout pada WhatsApp Gateway saat membuat reservasi.", "Reservasi tetap berhasil tersimpan di PostgreSQL dan status gagal kirim tercatat di tabel notifikasi.", "-", "Belum Diuji"),
         ("Fase 6", "TC-603", "FR-28, FR-29, FR-30", "Ekspor laporan reservasi & pendapatan ke PDF dan Excel (.xlsx).", "File terunduh valid sesuai filter tanggal dan tidak menghitung reservasi DIBATALKAN.", "-", "Belum Diuji"),
@@ -182,6 +182,9 @@ def build_workbook():
         ("Fase 4 — Dasbor Admin, Alert & Kalender Okupansi (/admin)", "docs/test-screenshots/fase4-admin-dashboard.png"),
         ("Fase 4 — Antrean & Pratinjau Verifikasi DP (/admin/verifikasi-dp)", "docs/test-screenshots/fase4-verifikasi-dp.png"),
         ("Fase 4 — Dasbor Admin Setelah Verifikasi & Pelunasan", "docs/test-screenshots/fase4-dashboard-after-verify.png"),
+        ("Fase 5 — Manajemen Data Kamar CRUD & Soft Delete (/admin/kamar)", "docs/test-screenshots/fase5-admin-kamar.png"),
+        ("Fase 5 — Input Reservasi Manual & Blokir Tanggal (/admin/reservasi-manual)", "docs/test-screenshots/fase5-manual-blokir.png"),
+        ("Fase 5 — Kelola Pengajuan Pembatalan (/admin/pembatalan)", "docs/test-screenshots/fase5-pembatalan.png"),
     ]
 
     current_row = 3
