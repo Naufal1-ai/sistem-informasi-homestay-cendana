@@ -1,4 +1,5 @@
 import os
+import subprocess
 import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -38,19 +39,19 @@ def create_srs_document():
 
     def add_heading_1(text):
         p = doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(16)
+        p.paragraph_format.space_before = Pt(18)
         p.paragraph_format.space_after = Pt(6)
         p.paragraph_format.keep_with_next = True
         run = p.add_run(text)
         run.font.name = 'Times New Roman'
         run.font.size = Pt(14)
         run.font.bold = True
-        run.font.color.rgb = RGBColor(0, 51, 102) # Formal Navy Accent
+        run.font.color.rgb = RGBColor(0, 51, 102) # Formal Navy
         return p
 
     def add_heading_2(text):
         p = doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(12)
+        p.paragraph_format.space_before = Pt(14)
         p.paragraph_format.space_after = Pt(4)
         p.paragraph_format.keep_with_next = True
         run = p.add_run(text)
@@ -62,7 +63,7 @@ def create_srs_document():
 
     def add_heading_3(text):
         p = doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(8)
+        p.paragraph_format.space_before = Pt(10)
         p.paragraph_format.space_after = Pt(2)
         p.paragraph_format.keep_with_next = True
         run = p.add_run(text)
@@ -108,7 +109,7 @@ def create_srs_document():
         r_t.font.size = Pt(12)
         return p
 
-    def add_image_figure(img_path, caption, max_width_in=5.8):
+    def add_image_figure(img_path, caption, max_width_in=5.6):
         if os.path.exists(img_path):
             p_img = doc.add_paragraph()
             p_img.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -163,7 +164,7 @@ def create_srs_document():
     p_ver = doc.add_paragraph()
     p_ver.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_ver.paragraph_format.space_after = Pt(48)
-    r = p_ver.add_run("Version 1.0 approved")
+    r = p_ver.add_run("Version 1.1 approved (Revisi Lengkap)")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
     r.font.bold = True
@@ -177,7 +178,7 @@ def create_srs_document():
     r = p_by.add_run("Naufal\n")
     r.font.bold = True
     r.font.size = Pt(13)
-    r = p_by.add_run("NIM: [Isi NIM Mahasiswa]\n\n")
+    r = p_by.add_run("NIM: 2411083014\n\n")
     r.font.size = Pt(12)
     r = p_by.add_run("Program Studi D-4 Teknologi Rekayasa Perangkat Lunak\n")
     r.font.bold = True
@@ -214,28 +215,30 @@ def create_srs_document():
         ("   2.6 Assumptions and Dependencies", "7"),
         ("3. External Interface Requirements", "8"),
         ("   3.1 User Interfaces", "8"),
-        ("   3.2 Software Interface", "8"),
-        ("4. System Features", "9"),
-        ("5. Other Nonfunctional Requirements", "12"),
-        ("   5.1 Performance Requirements", "12"),
-        ("   5.2 Safety Requirement", "12"),
-        ("   5.3 Security Requirements", "12"),
-        ("   5.4 Software Quality Attributes", "13"),
-        ("   5.5 Business Rules", "13"),
-        ("   5.6 Other Requirements", "14"),
-        ("Appendix A: Glossary", "15"),
-        ("Appendix B: Analysis Models", "16"),
-        ("   B.1 Daftar Use Case", "16"),
-        ("   B.2 Prioritas Kebutuhan", "17"),
-        ("   B.3 Use Case Diagram", "18"),
-        ("   B.4 BPMN As-Is", "19"),
-        ("   B.5 BPMN To-Be", "20"),
-        ("   B.6 Activity Diagram", "21"),
-        ("   B.7 Tabel Relasi (Physical Data Model)", "24"),
-        ("   B.8 Class Diagram", "26"),
-        ("   B.9 Sequence Diagram", "28"),
-        ("   B.10 Wireframe", "32"),
-        ("Appendix C: To Be Determined List", "34")
+        ("   3.2 Hardware Interfaces", "8"),
+        ("   3.3 Software Interface", "8"),
+        ("   3.4 Communications Interfaces", "8"),
+        ("4. System Features (Kebutuhan Fungsional FR-01 s.d. FR-30)", "9"),
+        ("5. Other Nonfunctional Requirements (NFR-01 s.d. NFR-18)", "14"),
+        ("   5.1 Performance Requirements", "14"),
+        ("   5.2 Safety & Data Integrity Requirements", "14"),
+        ("   5.3 Security Requirements", "15"),
+        ("   5.4 Software Quality Attributes", "15"),
+        ("   5.5 Business Rules", "16"),
+        ("   5.6 Other Requirements", "17"),
+        ("Appendix A: Glossary", "18"),
+        ("Appendix B: Analysis Models", "19"),
+        ("   B.1 Daftar Use Case Terstruktur", "19"),
+        ("   B.2 Prioritas Kebutuhan (MoSCoW)", "20"),
+        ("   B.3 Use Case Diagram (Revisi)", "21"),
+        ("   B.4 BPMN As-Is (2 Swimlane)", "22"),
+        ("   B.5 BPMN To-Be (3 Swimlane)", "23"),
+        ("   B.6 Activity Diagram (AD-01 s.d. AD-04)", "24"),
+        ("   B.7 Tabel Relasi (Physical Data Model) & ERD", "27"),
+        ("   B.8 Class Diagram (Public +)", "29"),
+        ("   B.9 Sequence Diagram (SQ-01 s.d. SQ-08)", "30"),
+        ("   B.10 Wireframe Antarmuka Sistem (WF01 s.d. WF12)", "35"),
+        ("Appendix C: To Be Determined List", "41")
     ]
 
     for title, pg in toc_items:
@@ -248,7 +251,6 @@ def create_srs_document():
         if not title.startswith("   "):
             r1.font.bold = True
         
-        # Dots leader simulation
         dots_len = max(3, 85 - len(title) * 2)
         r_dots = p_t.add_run(" " + ". " * dots_len + " ")
         r_dots.font.name = 'Times New Roman'
@@ -271,46 +273,46 @@ def create_srs_document():
     add_heading_2("1.1 Purpose")
     add_body_p(
         "Dokumen Software Requirements Specification (SRS) ini disusun untuk merumuskan secara terperinci "
-        "seluruh kebutuhan fungsional, kebutuhan non-fungsional, batasan perancangan arsitektur, dan model analisis sistem "
-        "untuk pengembangan Sistem Informasi Reservasi dan Manajemen Homestay Cendana Kota Sawahlunto Berbasis Web. "
-        "Dokumen ini dirancang sebagai acuan tunggal yang komprehensif bagi pihak pengembang dalam mengimplementasikan sistem, "
-        "bagi pemilik penginapan (Homestay Cendana) dalam proses verifikasi kesesuaian operasional, serta sebagai instrumen "
-        "evaluasi akademik dalam mata kuliah Proyek Rekayasa Perangkat Lunak pada Program Studi D-4 Teknologi Rekayasa Perangkat Lunak, "
-        "Politeknik Negeri Padang."
+        "seluruh kebutuhan fungsional (FR-01 s.d. FR-30), kebutuhan non-fungsional (NFR-01 s.d. NFR-18), batasan perancangan arsitektur, "
+        "dan model analisis berorientasi objek untuk pengembangan Sistem Informasi Reservasi dan Manajemen Homestay Cendana "
+        "Kota Sawahlunto Berbasis Web. Dokumen ini menjadi acuan tunggal yang komprehensif bagi tim pengembang dalam "
+        "mengimplementasikan sistem, bagi pemilik penginapan (Homestay Cendana) dalam proses verifikasi operasional harian, "
+        "serta sebagai instrumen evaluasi akademik utama dalam mata kuliah Proyek Rekayasa Perangkat Lunak pada Program Studi "
+        "D-4 Teknologi Rekayasa Perangkat Lunak, Jurusan Teknologi Informasi, Politeknik Negeri Padang."
     )
 
     add_heading_2("1.2 Document Conventions")
     add_body_p("Konvensi penulisan dan penomoran dalam dokumen spesifikasi kebutuhan ini diatur sebagai berikut:")
-    add_bullet_p(" menggunakan format FR-XX, di mana XX merepresentasikan nomor urut dua digit (misalnya: FR-01, FR-02).", bold_prefix="Penomoran Kebutuhan Fungsional (Functional Requirements):")
-    add_bullet_p(" menggunakan format NFR-XX, di mana XX merepresentasikan nomor urut dua digit (misalnya: NFR-01, NFR-02).", bold_prefix="Penomoran Kebutuhan Non-Fungsional (Non-Functional Requirements):")
-    add_bullet_p(" menggunakan format BR-XX, merepresentasikan aturan dan batasan operasional bisnis homestay.", bold_prefix="Penomoran Aturan Bisnis (Business Rules):")
-    add_bullet_p(" menggunakan kode UC-XX (Use Case), AD-XX (Activity Diagram), dan SQ-XX (Sequence Diagram).", bold_prefix="Penomoran Diagram Pemodelan UML:")
-    add_bullet_p(" mengadopsi standar MoSCoW: Must Have (kebutuhan esensial mutlak), Should Have (kebutuhan penting dengan solusi alternatif sementara), Could Have (kebutuhan pelengkap bernilai tambah), dan Won't Have (kebutuhan yang ditunda untuk rilis berikutnya).", bold_prefix="Penetapan Skala Prioritas:")
+    add_bullet_p("Menggunakan format FR-XX (FR-01 s.d. FR-30), merepresentasikan kebutuhan fungsional spesifik sistem.", bold_prefix="Penomoran Kebutuhan Fungsional (Functional Requirements): ")
+    add_bullet_p("Menggunakan format NFR-XX (NFR-01 s.d. NFR-18), merepresentasikan tolok ukur kualitas teknis, kinerja, integritas data, dan keamanan.", bold_prefix="Penomoran Kebutuhan Non-Fungsional (Non-Functional Requirements): ")
+    add_bullet_p("Menggunakan format BR-XX, merepresentasikan aturan dan kebijakan operasional bisnis Homestay Cendana.", bold_prefix="Penomoran Aturan Bisnis (Business Rules): ")
+    add_bullet_p("Menggunakan kode UC-XX (Use Case), AD-XX (Activity Diagram), SQ-XX (Sequence Diagram), dan WF-XX (Wireframe).", bold_prefix="Penomoran Diagram Pemodelan UML & Antarmuka: ")
+    add_bullet_p("Mengadopsi standar MoSCoW: High / Must Have (esensial mutlak), Medium / Should Have (penting dengan nilai tambah tinggi), Low / Could Have (pelengkap), dan Won't Have (tahap lanjutan).", bold_prefix="Penetapan Skala Prioritas: ")
 
     add_heading_2("1.3 Product Scope")
     add_body_p(
         "Sistem Informasi Homestay Cendana merupakan perangkat lunak berbasis web yang mengotomasi dan mengintegrasikan "
         "seluruh proses bisnis pemesanan kamar dan manajemen operasional penginapan. Ruang lingkup fungsional sistem meliputi:"
     )
-    add_bullet_p("Penyajian informasi profil penginapan, galeri foto representatif, katalog kamar (AC & Non-AC), daftar fasilitas, tarif per malam, serta artikel rekomendasi destinasi wisata unggulan di Kota Sawahlunto.", bold_prefix="Katalog & Informasi Homestay: ")
-    add_bullet_p("Fasilitas pemesanan mandiri oleh calon tamu dengan alur Guest Checkout (tanpa mewajibkan pembuatan akun kata sandi) yang terintegrasi pengecekan ketersediaan kamar secara real-time.", bold_prefix="Reservasi Tamu Online: ")
-    add_bullet_p("Mekanisme penguncian kamar otomatis selama 5 (lima) jam sejak formulir disubmit guna memberikan toleransi waktu bagi tamu untuk melakukan pembayaran Down Payment (DP) tanpa risiko diserobot pemesan lain.", bold_prefix="Mekanisme Room Locking (5 Jam): ")
-    add_bullet_p("Penerbitan nomor identifikasi pemesanan unik (misal: HSC-2026-XXXX) yang digunakan untuk instruksi transfer bank/QRIS, pelacakan status pesanan secara transparan, dan validasi check-in.", bold_prefix="Penerbitan Kode Pesanan Unik: ")
-    add_bullet_p("Fasilitas pengunggahan berkas bukti transfer DP/QRIS secara mandiri oleh tamu melalui antarmuka web yang dapat diakses langsung menggunakan kode pesanan.", bold_prefix="Unggah Bukti Pembayaran DP: ")
-    add_bullet_p("Penjadwalan otomatis di sisi server (cron job) yang mengeksekusi pembatalan reservasi dan membuka kembali ketersediaan kamar secara instan jika batas waktu 5 jam terlewati tanpa unggahan bukti bayar.", bold_prefix="Pembatalan Otomatis (Auto-Cancel): ")
-    add_bullet_p("Antarmuka manajemen khusus admin pemilik homestay untuk memvalidasi keabsahan bukti transfer DP (konfirmasi diterima atau tolak dengan alasan), memantau status pesanan, dan mencatat pelunasan tunai/transfer saat check-in.", bold_prefix="Verifikasi Pembayaran Admin: ")
-    add_bullet_p("Fasilitas bagi admin untuk memasukkan data pesanan yang datang melalui saluran luar seperti percakapan WhatsApp, platform Online Travel Agent (OTA Traveloka/Tiket.com), maupun tamu langsung (walk-in) dengan validasi pencegahan jadwal bentrok.", bold_prefix="Input Reservasi Manual Multi-Channel: ")
-    add_bullet_p("Penyajian visualisasi jadwal kedatangan (check-in) dan kepulangan (check-out) tamu dalam format kalender interaktif untuk memudahkan koordinasi kesiapan dan pembersihan kamar harian.", bold_prefix="Kalender Okupansi Interaktif: ")
-    add_bullet_p("Modul untuk mengelola data kamar (tambah, edit, perbarui tarif) serta fitur blokir tanggal kamar tertentu saat kamar memerlukan perbaikan fisik (maintenance) atau dialokasikan offline.", bold_prefix="Manajemen Kamar & Blokir Tanggal: ")
-    add_bullet_p("Fasilitas pengajuan pembatalan mandiri oleh tamu yang belum check-in disertai alasan, yang memerlukan keputusan persetujuan atau penolakan dari admin pemilik.", bold_prefix="Manajemen Pembatalan Reservasi: ")
-    add_bullet_p("Integrasi layanan WhatsApp Gateway berbasis REST API untuk mendistribusikan notifikasi rincian pesanan, instruksi pembayaran DP, pengingat batas waktu, status verifikasi, dan pembatalan otomatis secara instan.", bold_prefix="Notifikasi Otomatis WhatsApp Gateway: ")
-    add_bullet_p("Fasilitas penulisan dan pembaruan artikel panduan destinasi wisata bersejarah Sawahlunto, fasilitas publik, dan berita penginapan secara dinamis.", bold_prefix="Content Management System (CMS): ")
-    add_bullet_p("Penyusunan laporan riwayat transaksi dan okupansi kamar yang telah terkonfirmasi dan selesai menginap.", bold_prefix="Rekapitulasi Laporan: ")
+    add_bullet_p("Penyajian profil penginapan, katalog tipe kamar (AC & Non-AC), tarif sewa, fasilitas, lokasi peta, dan artikel wisata Kota Sawahlunto.", bold_prefix="Katalog & Informasi Homestay: ")
+    add_bullet_p("Pemesanan mandiri oleh calon tamu dengan alur Guest Checkout (tanpa mewajibkan pembuatan akun kata sandi) yang terintegrasi pengecekan ketersediaan kamar secara real-time bebas bentrok jadwal.", bold_prefix="Reservasi Online Bebas Akun: ")
+    add_bullet_p("Penguncian kamar otomatis selama 5 (lima) jam sejak formulir diajukan untuk memberi kesempatan tamu mentransfer uang muka (DP) tanpa risiko diserobot orang lain.", bold_prefix="Mekanisme Room Locking (5 Jam): ")
+    add_bullet_p("Penerbitan kode pesanan unik (misal: HSC-2026-XXXX) untuk instruksi transfer bank/QRIS, pelacakan status pesanan secara mandiri, dan validasi check-in.", bold_prefix="Penerbitan Kode Pesanan Unik: ")
+    add_bullet_p("Fasilitas pengunggahan berkas bukti transfer DP/QRIS secara mandiri oleh tamu melalui halaman pelacakan pesanan.", bold_prefix="Unggah Bukti Pembayaran DP: ")
+    add_bullet_p("Penjadwal server (scheduled background cron job) yang otomatis membatalkan reservasi dan melepas kunci kamar jika batas toleransi 5 jam terlewati tanpa unggahan bukti bayar.", bold_prefix="Pembatalan Otomatis (Auto-Cancel 5 Jam): ")
+    add_bullet_p("Antarmuka admin untuk memvalidasi bukti pembayaran (konfirmasi DP diterima atau tolak bukti dengan alasan penolakan wajib) dan mencatat pelunasan saat check-in.", bold_prefix="Verifikasi Pembayaran Admin: ")
+    add_bullet_p("Fasilitas admin untuk memasukkan data tamu yang datang melalui WhatsApp, telepon, OTA (Traveloka/Tiket.com), maupun walk-in dengan pencegahan bentrok kalender.", bold_prefix="Input Reservasi Manual Multi-Channel: ")
+    add_bullet_p("Penyajian visualisasi jadwal kedatangan (check-in) dan kepulangan (check-out) dalam kalender interaktif untuk kesiapan kamar harian.", bold_prefix="Kalender Okupansi Interaktif: ")
+    add_bullet_p("Modul kelola data kamar (tambah/edit/nonaktifkan) dan fitur blokir tanggal kamar tertentu untuk renovasi/pemeliharaan.", bold_prefix="Manajemen Kamar & Blokir Tanggal: ")
+    add_bullet_p("Fasilitas tamu untuk mengajukan pembatalan sebelum jadwal check-in disertai alasan, yang memerlukan keputusan persetujuan dari admin.", bold_prefix="Kelola Pengajuan Pembatalan: ")
+    add_bullet_p("Integrasi WhatsApp Gateway API untuk mendistribusikan notifikasi rincian pesanan, instruksi DP, verifikasi pembayaran, dan pembatalan otomatis secara instan.", bold_prefix="Notifikasi Otomatis WhatsApp Gateway: ")
+    add_bullet_p("Fasilitas pengelolaan artikel informasi wisata Sawahlunto dan profil penginapan secara dinamis.", bold_prefix="Content Management System (CMS): ")
+    add_bullet_p("Penyusunan laporan rekap transaksi dan pendapatan bersih terfilter periode tanggal yang dapat dicetak atau diekspor ke PDF/Excel.", bold_prefix="Rekapitulasi Laporan: ")
 
     add_heading_2("1.4 Referensi")
     add_bullet_p("IEEE Std 830-1998: IEEE Recommended Practice for Software Requirements Specifications.")
-    add_bullet_p("Panduan Proyek Rekayasa Perangkat Lunak (2026), Program Studi D-4 Teknologi Rekayasa Perangkat Lunak, Jurusan Teknologi Informasi, Politeknik Negeri Padang.")
-    add_bullet_p("Hasil observasi dan wawancara mendalam bersama Pemilik dan Pengelola Homestay Cendana Kota Sawahlunto mengenai alur operasional, kendala pencatatan manual, dan aturan pemesanan kamar.")
+    add_bullet_p("Buku Pedoman Penyusunan Dokumen Tugas Akhir / Proyek Rekayasa Perangkat Lunak 2026, Program Studi D-4 Teknologi Rekayasa Perangkat Lunak, Jurusan Teknologi Informasi, Politeknik Negeri Padang.")
+    add_bullet_p("Dokumen Hasil Observasi dan Wawancara Pemilik Homestay Cendana Kota Sawahlunto (Oktober - November 2026).")
 
     # ==========================================
     # 2. OVERALL DESCRIPTION
@@ -320,48 +322,42 @@ def create_srs_document():
     add_heading_2("2.1 Product Perspective")
     add_body_p(
         "Homestay Cendana merupakan salah satu akomodasi penginapan yang terletak strategis di Kota Sawahlunto, "
-        "sebuah kota warisan dunia UNESCO yang kaya akan sejarah pertambangan batu bara Ombilin. Selama ini, operasional "
-        "pemesanan kamar pada Homestay Cendana masih mengandalkan pencatatan manual di buku agenda fisik serta komunikasi "
-        "percakapan melalui aplikasi pesan instan WhatsApp pribadi milik pemilik."
+        "sebuah kota warisan dunia UNESCO. Selama ini, operasional pemesanan kamar masih mengandalkan pencatatan "
+        "manual di buku agenda fisik serta komunikasi percakapan WhatsApp pribadi pemilik."
     )
     add_body_p(
-        "Pola operasional manual tersebut memiliki berbagai kelemahan mendasar: (1) Risiko terjadinya double-booking atau "
-        "tumpang tindih jadwal pemesanan sangat tinggi saat pesanan datang bersamaan dari calon tamu WhatsApp, platform OTA, "
-        "dan tamu langsung (walk-in); (2) Berkas bukti transfer pembayaran DP yang dikirimkan via chat sering kali tertimbun, "
-        "hilang, atau terlambat diverifikasi; (3) Tidak adanya mekanisme batas waktu pembayaran yang pasti membuat kamar "
-        "sering menggantung tanpa kejelasan apakah tamu jadi menginap atau batal; (4) Tidak adanya kalender visual terpusat "
-        "yang menyulitkan pengelola dalam mengatur jadwal pembersihan dan kesiapan kamar sebelum tamu tiba; serta (5) Calon "
-        "tamu sering mengirimkan chat berulang kali hanya untuk menanyakan ketersediaan kamar, tarif, dan lokasi wisata sekitar."
+        "Kondisi manual tersebut menimbulkan berbagai permasalahan: (1) Risiko tinggi terjadinya double-booking jadwal "
+        "kamar saat pesanan datang bersamaan dari berbagai saluran; (2) Bukti transfer DP via chat WhatsApp rentan tertimbun "
+        "atau terlambat dicek; (3) Tidak adanya batas waktu pembayaran membuat status kamar menggantung tanpa kepastian; "
+        "(4) Tidak adanya kalender visual terpusat menyulitkan koordinasi pembersihan kamar; dan (5) Calon tamu harus berkali-kali "
+        "bertanya via chat hanya untuk mengetahui ketersediaan kamar dan harga."
     )
     add_body_p(
-        "Sistem Informasi Homestay Cendana hadir sebagai solusi terpusat yang menggantikan proses manual tersebut dengan sistem web "
-        "yang cerdas, transparan, dan otomatis. Sistem menyediakan mekanisme pengecekan ketersediaan kamar real-time, penguncian "
-        "kamar 5 jam dengan auto-cancel, verifikasi pembayaran terstruktur, kalender check-in/out digital, serta pengiriman "
-        "notifikasi otomatis ke nomor WhatsApp tamu."
+        "Sistem Informasi Homestay Cendana hadir sebagai solusi komprehensif berbasis web untuk mengotomasi seluruh tahapan "
+        "operasional: pengecekan ketersediaan kamar real-time, penguncian kamar 5 jam, verifikasi pembayaran terstruktur, "
+        "kalender okupansi visual, serta notifikasi otomatis WhatsApp Gateway."
     )
 
     add_heading_2("2.2 Product Function")
-    add_body_p("Fungsi-fungsi utama yang disediakan oleh Sistem Informasi Homestay Cendana meliputi:")
-    add_bullet_p("Menampilkan informasi profil lengkap, pilihan kamar (AC/Non-AC), galeri foto, fasilitas, lokasi peta, dan artikel destinasi wisata Sawahlunto.")
-    add_bullet_p("Memfasilitasi pengecekan ketersediaan kamar secara instan berdasarkan tanggal check-in dan check-out yang dipilih.")
-    add_bullet_p("Menyediakan formulir pemesanan kamar online dengan konsep Guest Checkout yang cepat dan mudah tanpa perlu mendaftar akun.")
-    add_bullet_p("Mengunci kamar sementara selama 5 jam sejak pesanan disubmit dan menghitung nominal kewajiban DP secara otomatis.")
-    add_bullet_p("Menerbitkan Kode Pesanan unik (misal: HSC-2026-001) dan halaman pelacakan status pesanan bagi tamu.")
-    add_bullet_p("Menyediakan fitur unggah foto/dokumen bukti transfer DP atau QRIS oleh tamu langsung di halaman web.")
-    add_bullet_p("Membatalkan reservasi secara otomatis dan melepaskan status kunci kamar jika tamu tidak mengunggah bukti bayar dalam batas waktu 5 jam.")
-    add_bullet_p("Mengirimkan notifikasi WhatsApp otomatis kepada tamu dan admin untuk setiap pembaruan status reservasi.")
-    add_bullet_p("Menyediakan antarmuka bagi admin untuk memvalidasi bukti pembayaran DP (konfirmasi valid atau tolak dengan alasan).")
-    add_bullet_p("Menyediakan formulir input reservasi manual bagi admin untuk memasukkan tamu dari sumber WhatsApp, OTA, atau walk-in dengan pencegahan bentrok tanggal.")
-    add_bullet_p("Menyajikan kalender interaktif kedatangan (check-in) dan kepulangan (check-out) tamu harian.")
-    add_bullet_p("Menyediakan fitur blokir tanggal kamar tertentu untuk keperluan pemeliharaan (maintenance) atau renovasi.")
+    add_body_p("Fungsi-fungsi utama sistem diringkas sebagai berikut:")
+    add_bullet_p("Menampilkan katalog kamar, foto, fasilitas, harga, dan artikel wisata Kota Sawahlunto.")
+    add_bullet_p("Memvalidasi ketersediaan kamar secara instan berdasarkan tanggal masuk dan keluar.")
+    add_bullet_p("Menyediakan pemesanan kamar mandiri (Guest Checkout) dan mengunci kamar selama 5 jam.")
+    add_bullet_p("Menerbitkan Kode Pesanan unik dan instruksi pembayaran DP.")
+    add_bullet_p("Menyediakan formulir unggah bukti transfer DP atau QRIS bagi tamu.")
+    add_bullet_p("Membatalkan pesanan dan melepas kunci kamar secara otomatis jika melewati batas 5 jam.")
+    add_bullet_p("Mengirim notifikasi resmi via WhatsApp Gateway secara otomatis kepada tamu dan admin.")
+    add_bullet_p("Menyediakan antarmuka admin untuk memverifikasi pembayaran (konfirmasi valid atau tolak bukti).")
+    add_bullet_p("Menyediakan form reservasi manual bagi admin untuk tamu walk-in/WhatsApp/OTA.")
+    add_bullet_p("Menyajikan kalender interaktif jadwal masuk dan keluar tamu harian.")
+    add_bullet_p("Menyediakan fitur blokir tanggal kamar tertentu untuk keperluan renovasi/pemeliharaan.")
     add_bullet_p("Mengelola pengajuan pembatalan reservasi oleh tamu yang belum check-in.")
-    add_bullet_p("Mengelola konten promosi dan artikel wisata Sawahlunto melalui modul CMS sederhana.")
-    add_bullet_p("Menyajikan rekapitulasi data reservasi terkonfirmasi dan selesai untuk bahan evaluasi bisnis pemilik.")
+    add_bullet_p("Mengelola artikel wisata dan profil homestay melalui modul CMS.")
+    add_bullet_p("Menyajikan rekapitulasi data reservasi dan laporan keuangan pendapatan bersih.")
 
     add_heading_2("2.3 User Classes and Characteristics")
     add_body_p("Pengguna sistem dikelompokkan ke dalam 3 kelas pengguna sebagaimana dirinci pada Tabel 2.1:")
 
-    # Table 2.1: User Classes
     table_uc = doc.add_table(rows=4, cols=3)
     table_uc.style = 'Table Grid'
     table_uc.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -379,14 +375,14 @@ def create_srs_document():
 
     uc_data = [
         ("Pengunjung / Calon Tamu",
-         "Wisatawan, pelancong keluarga, atau tamu instansi yang membutuhkan penginapan di Kota Sawahlunto. Mengakses sistem menggunakan smartphone atau laptop tanpa perlu mendaftar akun kata sandi.",
-         "Melihat informasi homestay, mengecek ketersediaan kamar, melakukan reservasi online, mengunggah bukti transfer DP, melacak status pesanan menggunakan Kode Pesanan unik, serta mengajukan permohonan pembatalan reservasi."),
+         "Wisatawan dan pelancong yang membutuhkan akomodasi di Sawahlunto. Mengakses sistem menggunakan smartphone atau laptop tanpa perlu mendaftar akun kata sandi.",
+         "Melihat informasi homestay, mengecek ketersediaan kamar, melakukan reservasi online, mengunggah bukti transfer DP, melacak status pesanan menggunakan Kode Pesanan unik, serta mengajukan pembatalan reservasi."),
         ("Admin / Pemilik Homestay",
-         "Pemilik dan pengelola operasional harian Homestay Cendana. Memiliki tingkat literasi teknologi informasi tingkat menengah.",
-         "Login akun admin, mengakses dashboard analitik, memverifikasi bukti transfer DP, mengonfirmasi check-in dan check-out tamu, menginput reservasi manual (WA/OTA/Walk-in), melihat kalender okupansi, mengelola kamar & blokir tanggal, mengelola pengajuan batal, mengelola CMS wisata, dan mengunduh laporan."),
+         "Pengelola operasional harian Homestay Cendana dengan literasi teknologi menengah.",
+         "Login admin, mengakses dashboard analitik, memverifikasi bukti pembayaran DP, mencatat pelunasan saat check-in, menginput reservasi manual, melihat kalender okupansi, mengelola data kamar & blokir tanggal, mengelola pembatalan, mengelola CMS, dan mencetak laporan keuangan."),
         ("Penjadwal Sistem (Background Scheduler / Cron Job)",
-         "Proses komputasi otomatis di sisi server yang berjalan secara berkala setiap menit.",
-         "Mendeteksi reservasi berstatus 'Menunggu DP' yang telah melewati batas toleransi 5 jam, mengeksekusi pembatalan otomatis, melepaskan kunci kamar, dan memicu WhatsApp Gateway untuk mengirim notifikasi pembatalan.")
+         "Layanan proses komputasi otomatis di latar belakang server yang berjalan secara berkala.",
+         "Mendeteksi reservasi berstatus MENUNGGU_DP yang melewati batas waktu 5 jam, mengeksekusi pembatalan otomatis, melepaskan kunci kamar ke ketersediaan publik, dan memicu notifikasi pembatalan via WhatsApp.")
     ]
 
     for row_idx, data in enumerate(uc_data, start=1):
@@ -402,25 +398,22 @@ def create_srs_document():
     doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
     add_heading_2("2.4 Design and Implementation Constraints")
-    add_bullet_p(" dikembangkan menggunakan arsitektur Model-View-Controller (MVC) berbasis bahasa pemrograman PHP modern (Framework CodeIgniter 4 / Laravel) untuk menjamin kerapian struktur kode, pemisahan tugas logika bisnis, dan kemudahan perawatan sistem.", bold_prefix="Arsitektur Aplikasi: Sistem")
-    add_bullet_p(" menggunakan sistem manajemen basis data relasional MySQL dengan relasi tabel yang terindeks dan terintegritas secara referensial (foreign keys dan ACID transaction locking).", bold_prefix="Basis Data Persisten: Penyimpanan data")
-    add_bullet_p(" mengadopsi prinsip Responsive Web Design (Mobile-First) dengan Vanilla CSS / CSS modern tanpa framework CSS berat yang tidak perlu, memastikan waktu rendering cepat pada layar ponsel 360px hingga layar desktop 1920px.", bold_prefix="Desain Antarmuka: Tampilan antarmuka")
-    add_bullet_p(" menggunakan layanan pihak ketiga berbasis RESTful API (seperti Fonnte atau WhatsApp Cloud API) yang berkomunikasi melalui protokol aman HTTPS.", bold_prefix="Komunikasi Notifikasi: Pengiriman notifikasi WhatsApp")
-    add_bullet_p(" dijalankan pada sistem operasi server berbasis Linux (Ubuntu Server) dengan web server Apache atau Nginx, PHP versi 8.1+, dan ekstensi CURL, OpenSSL, GD/Imagick aktif.", bold_prefix="Lingkungan Server: Aplikasi")
+    add_bullet_p("Menggunakan arsitektur aplikasi web modern berbasis framework Next.js / TypeScript atau PHP MVC modern yang memisahkan lapisan antarmuka, rute logika kontrol, dan model data.", bold_prefix="Arsitektur Aplikasi: ")
+    add_bullet_p("Menggunakan basis data relasional PostgreSQL dengan integritas referensial kuat (Foreign Keys, Triggers, ACID Transactions, dan Row-Locking concurrency).", bold_prefix="Basis Data Persisten: ")
+    add_bullet_p("Antarmuka menerapkan Mobile-First Responsive Web Design dengan Tailwind CSS / CSS modern, optimal pada layar 360px hingga 1920px.", bold_prefix="Desain Antarmuka: ")
+    add_bullet_p("Komunikasi pengiriman pesan menggunakan WhatsApp Gateway API berbasis protokol HTTPS terenkripsi.", bold_prefix="Layanan Notifikasi: ")
 
     add_heading_2("2.5 User Documentation")
     add_body_p(
-        "Sistem dilengkapi dengan panduan visual dan petunjuk langkah demi langkah yang ditempatkan secara kontekstual "
-        "pada antarmuka pemesanan web. Petunjuk ini memandu tamu dalam memilih tanggal, menghitung batas toleransi pembayaran DP 5 jam, "
-        "dan mengunggah bukti transfer. Selain itu, disediakan modul panduan penggunaan ringkas di dalam dashboard admin "
-        "untuk membantu staf pengelola dalam mengoperasikan fitur kalender, verifikasi pembayaran, dan input reservasi manual."
+        "Sistem dilengkapi petunjuk panduan kontekstual pada antarmuka web bagi tamu saat melakukan reservasi, "
+        "menghitung sisa waktu transfer DP 5 jam, serta cara melacak status pesanan. Disediakan pula panduan pengoperasian "
+        "dashboard bagi admin dalam memverifikasi bukti bayar dan mencatat tamu manual."
     )
 
     add_heading_2("2.6 Assumptions and Dependencies")
-    add_bullet_p("Calon tamu memiliki nomor telepon seluler dengan akun WhatsApp aktif dan valid untuk menerima kode pesanan dan pesan pembaruan status reservasi.")
-    add_bullet_p("Keberhasilan pengiriman pesan notifikasi otomatis bergantung penuh pada ketersediaan koneksi internet server dan kelancaran layanan API gateway pihak ketiga.")
-    add_bullet_p("Proses pengembalian dana (refund) atas reservasi yang dibatalkan diselesaikan di luar sistem secara manual dan musyawarah antara tamu dan pemilik Homestay Cendana.")
-    add_bullet_p("Pelunasan sisa tagihan sewa kamar (50% atau sesuai kesepakatan) dilakukan saat tamu tiba di lokasi (check-in) baik secara tunai maupun transfer langsung.")
+    add_bullet_p("Calon tamu memiliki nomor WhatsApp yang aktif untuk menerima kode pesanan dan pemberitahuan status.")
+    add_bullet_p("Pengiriman notifikasi otomatis bergantung pada ketersediaan koneksi internet server dan kelancaran layanan API gateway WhatsApp.")
+    add_bullet_p("Kebijakan pengembalian dana (refund) atas reservasi yang dibatalkan diselesaikan di luar sistem secara musyawarah manual langsung antara tamu dan pemilik.")
 
     # ==========================================
     # 3. EXTERNAL INTERFACE REQUIREMENTS
@@ -428,31 +421,35 @@ def create_srs_document():
     add_heading_1("3. External Interface Requirements")
 
     add_heading_2("3.1 User Interfaces")
-    add_body_p("Antarmuka pengguna sistem dirancang bersih, intuitif, dan responsif yang terbagi menjadi dua kelompok:")
-    add_bullet_p("Terdiri dari: (1) Halaman Beranda (profil penginapan, fasilitas unggulan, artikel wisata terdekat Kota Sawahlunto, testimoni, dan kontak); (2) Halaman Katalog Kamar (daftar kamar AC/Non-AC, foto representatif, kapasitas, fasilitas spesifik kamar, dan tarif per malam); (3) Halaman Detail Kamar & Formulir Reservasi (pemilihan tanggal menginap, kalkulator tarif total, input data tamu, catatan khusus); (4) Halaman Bukti Pemesanan Sementara (menampilkan Kode Pesanan unik, rincian biaya, nomor rekening bank/QRIS, serta countdown timer 5 jam batas pembayaran); (5) Halaman Pelacakan Reservasi & Unggah Bukti Bayar (tamu memasukkan kode pesanan, melihat status pengerjaan reservasi, dan mengunggah foto struk transfer); dan (6) Formulir Pengajuan Pembatalan Reservasi.", bold_prefix="Antarmuka Pengunjung / Calon Tamu: ")
-    add_bullet_p("Terdiri dari: (1) Halaman Login Admin yang terproteksi kredensial; (2) Dashboard Ringkasan Okupansi (statistik kamar terisi, reservasi menunggu verifikasi, dan jadwal check-in/out hari ini); (3) Halaman Manajemen Reservasi (tabel seluruh pesanan dengan filter status); (4) Halaman Detail Verifikasi Bukti Pembayaran (pratinjau foto struk transfer, tombol konfirmasi valid, dan form tolak bukti); (5) Kalender Interaktif Kedatangan & Kepulangan Tamu; (6) Formulir Input Reservasi Manual (WhatsApp/OTA/Walk-in); (7) Halaman Manajemen Kamar & Blokir Tanggal; (8) Halaman Manajemen Pengajuan Pembatalan; (9) Halaman CMS Pengelolaan Konten Wisata & Berita; serta (10) Halaman Rekapitulasi Laporan.", bold_prefix="Antarmuka Admin / Pemilik Homestay: ")
+    add_body_p("Antarmuka pengguna sistem dirancang bersih dan responsif, terdiri dari:")
+    add_bullet_p("Halaman Beranda, Katalog Kamar, Detail Kamar & Form Booking, Bukti Pemesanan Sementara (Countdown Timer 5 Jam), Pelacakan Status & Form Upload Bukti DP, serta Form Pengajuan Pembatalan.", bold_prefix="Antarmuka Pengunjung / Calon Tamu: ")
+    add_bullet_p("Halaman Login Admin, Dashboard Ringkasan & Kalender Okupansi, Manajemen Reservasi, Detail Verifikasi Bukti Bayar, Form Reservasi Manual, Manajemen Kamar & Blokir Tanggal, Kelola Pembatalan, CMS Wisata & Profil, serta Rekapitulasi Laporan.", bold_prefix="Antarmuka Admin / Pemilik Homestay: ")
 
-    add_heading_2("3.2 Software Interface")
-    add_bullet_p("Database Driver MySQL: Menggunakan ekstensi PDO (PHP Data Objects) atau MySQLi untuk menjamin keamanan query, pencegahan SQL Injection, serta pengelolaan transaksi data ACID.", bold_prefix="Antarmuka Basis Data: ")
-    add_bullet_p("WhatsApp Gateway API: Layanan RESTful API pihak ketiga (misal: Fonnte / WhatsApp Business API) yang menerima parameter token otorisasi, nomor tujuan, dan teks pesan melalui protokol HTTP POST berbasis JSON.", bold_prefix="Antarmuka Komunikasi Eksternal: ")
-    add_bullet_p("Web Server Environment: Menggunakan web server Apache 2.4 atau Nginx 1.20+ dengan modul rewrite engine aktif untuk mendukung mekanisme routing Pretty URL / RESTful API.", bold_prefix="Antarmuka Web Server: ")
+    add_heading_2("3.2 Hardware Interfaces")
+    add_body_p("Sistem dapat diakses dari berbagai perangkat keras: smartphone (Android/iOS), tablet, laptop, dan komputer desktop yang memiliki peramban web modern.")
+
+    add_heading_2("3.3 Software Interfaces")
+    add_bullet_p("PostgreSQL Database Server: Menangani penyimpanan data persisten dengan transaksi ACID dan row-locking.", bold_prefix="Basis Data: ")
+    add_bullet_p("WhatsApp Gateway API: Mengirimkan pesan notifikasi transaksi secara otomatis melalui endpoint HTTP POST berbasis JSON.", bold_prefix="Layanan Notifikasi: ")
+
+    add_heading_2("3.4 Communications Interfaces")
+    add_body_p("Seluruh pertukaran data antara klien dan server wajib menggunakan protokol HTTPS (TLS 1.2/1.3) guna mencegah penyadapan data identitas dan transaksi tamu.")
 
     # ==========================================
     # 4. SYSTEM FEATURES
     # ==========================================
-    add_heading_1("4. System Features")
+    add_heading_1("4. System Features (Kebutuhan Fungsional FR-01 s.d. FR-30)")
     add_body_p(
-        "Spesifikasi kebutuhan fungsional (Functional Requirements) pada Sistem Informasi Homestay Cendana "
-        "dijabarkan secara sistematis pada Tabel 4.1. Setiap kebutuhan dipetakan berdasarkan modul, deskripsi spesifikasi, "
-        "aktor yang berinteraksi, dan skala prioritas implementasi:"
+        "Kebutuhan fungsional Sistem Informasi Homestay Cendana mencakup 30 butir spesifikasi (FR-01 s.d. FR-30) "
+        "yang telah distandarisasi secara komprehensif pada Tabel 4.1:"
     )
 
-    # Table 4.1: FR Table
-    table_fr = doc.add_table(rows=19, cols=5)
+    # 30 FR Table
+    table_fr = doc.add_table(rows=31, cols=4)
     table_fr.style = 'Table Grid'
     table_fr.alignment = WD_TABLE_ALIGNMENT.CENTER
 
-    headers_fr = ["Kode FR", "Modul Kebutuhan", "Deskripsi Spesifikasi Fungsional", "Aktor", "Prioritas"]
+    headers_fr = ["Kode FR", "Modul", "Deskripsi Spesifikasi Kebutuhan Fungsional", "Prioritas"]
     for col_idx, h in enumerate(headers_fr):
         cell = table_fr.cell(0, col_idx)
         cell.text = h
@@ -461,39 +458,51 @@ def create_srs_document():
         p = cell.paragraphs[0]
         p.runs[0].font.name = 'Times New Roman'
         p.runs[0].font.bold = True
-        p.runs[0].font.size = Pt(10.5)
+        p.runs[0].font.size = Pt(10)
 
     fr_data = [
-        ("FR-01", "Katalog & Profil", "Sistem menyajikan katalog informasi tipe kamar (AC & Non-AC), kapasitas, harga sewa per malam, galeri foto, fasilitas, lokasi peta, serta artikel wisata Kota Sawahlunto.", "Pengunjung", "Must"),
-        ("FR-02", "Ketersediaan Kamar", "Sistem memvalidasi ketersediaan kamar secara instan berdasarkan input tanggal check-in dan tanggal check-out yang dipilih pengguna, menolak rentang tanggal yang telah dipesan atau diblokir.", "Pengunjung, Admin", "Must"),
-        ("FR-03", "Reservasi Online", "Sistem menyediakan formulir pemesanan kamar mandiri (Guest Checkout) yang menampung data nama lengkap, nomor WhatsApp aktif, alamat email, jumlah tamu, dan permintaan khusus.", "Pengunjung", "Must"),
-        ("FR-04", "Penguncian Kamar", "Sistem secara otomatis mengunci kamar yang dipilih selama 5 jam sejak formulir reservasi diajukan agar tidak dapat dipesan oleh pengunjung lain selama menunggu pembayaran DP.", "Sistem", "Must"),
-        ("FR-05", "Penerbitan Kode Pesanan", "Sistem menerbitkan Kode Pesanan unik (contoh: HSC-2026-001) dan menghitung nominal kewajiban Down Payment (DP) serta menampilkan rekening tujuan transfer / QRIS.", "Sistem", "Must"),
-        ("FR-06", "Unggah Bukti Bayar", "Sistem menyediakan form unggah file bukti transfer pembayaran DP atau QRIS bagi tamu melalui halaman detail reservasi.", "Pengunjung", "Must"),
-        ("FR-07", "Pelacakan Status", "Sistem menyediakan fitur pencarian dan pelacakan status reservasi secara transparan (Menunggu DP, Menunggu Verifikasi, Terkonfirmasi, Check-In, Selesai, Dibatalkan) berdasarkan Kode Pesanan.", "Pengunjung", "Must"),
-        ("FR-08", "Pengajuan Pembatalan", "Sistem memfasilitasi tamu untuk mengajukan permohonan pembatalan reservasi yang telah terkonfirmasi sebelum tanggal check-in dengan menyertakan alasan yang sah.", "Pengunjung", "Should"),
-        ("FR-09", "Pembatalan Otomatis (Auto-Cancel)", "Sistem secara otomatis membatalkan pesanan dan membuka kembali ketersediaan kamar apabila tamu tidak mengunggah bukti pembayaran DP dalam batas waktu toleransi 5 jam.", "Sistem", "Must"),
-        ("FR-10", "Notifikasi WhatsApp", "Sistem secara otomatis mengirimkan pesan konfirmasi reservasi baru, instruksi transfer DP, pengingat tenggat waktu, verifikasi pembayaran, dan status pembatalan ke nomor WhatsApp tamu dan admin.", "Sistem", "Should"),
-        ("FR-11", "Autentikasi Admin", "Sistem mengamankan dashboard manajemen operasional melalui form autentikasi login dengan verifikasi username dan password hash yang sah.", "Admin", "Must"),
-        ("FR-12", "Input Reservasi Manual", "Admin dapat menginput data reservasi yang masuk melalui saluran luar (WhatsApp, OTA Traveloka/Tiket.com, maupun walk-in) dengan validasi pencegahan jadwal bentrok.", "Admin", "Must"),
-        ("FR-13", "Verifikasi Pembayaran", "Admin dapat memeriksa pratinjau bukti transfer DP yang diunggah tamu, memvalidasi dana di rekening, serta memutuskan apakah bukti 'Diterima' (status Terkonfirmasi) atau 'Ditolak' dengan alasan.", "Admin", "Must"),
-        ("FR-14", "Kalender Okupansi", "Admin dapat melihat jadwal kedatangan (check-in) dan kepulangan (check-out) seluruh tamu dalam tampilan kalender interaktif untuk kesiapan kamar harian.", "Admin", "Must"),
-        ("FR-15", "Manajemen Kamar & Blokir", "Admin dapat mengelola data kamar (tambah/edit/nonaktifkan) dan memblokir tanggal kamar tertentu pada kalender untuk keperluan pemeliharaan/perbaikan fisik kamar.", "Admin", "Must"),
-        ("FR-16", "Kelola Pembatalan", "Admin dapat meninjau daftar pengajuan pembatalan reservasi dari tamu, kemudian memberikan keputusan 'Setujui' (kamar dilepas kembali) atau 'Tolak' disertai alasan.", "Admin", "Should"),
-        ("FR-17", "Pengelolaan Konten CMS", "Admin dapat mengelola artikel informasi wisata seputar Kota Sawahlunto, destinasi sejarah, kuliner, dan berita/promo homestay secara dinamis.", "Admin", "Should"),
-        ("FR-18", "Laporan Reservasi", "Admin dapat memfilter dan melihat rekapitulasi data reservasi terkonfirmasi/selesai berdasarkan periode tanggal tertentu untuk laporan keuangan dan operasional.", "Admin", "Should")
+        ("FR-01", "Umum", "Sistem menyediakan formulir login (username dan kata sandi) untuk Admin/Pemilik. Jika data valid, sesi disimpan di cookie HttpOnly dan pengguna dialihkan ke dasbor admin; jika salah, tampil pesan galat 'Username atau kata sandi salah'.", "High"),
+        ("FR-02", "Umum", "Sistem memproteksi seluruh rute dan API khusus admin: setiap permintaan tanpa sesi autentikasi valid otomatis dialihkan ke /login dan endpoint API mengembalikan kode HTTP 401 Unauthorized.", "High"),
+        ("FR-03", "Umum", "Sistem menyediakan fitur logout yang menghapus cookie sesi, menghentikan sesi aktif di sisi server, dan mengalihkan pengguna kembali ke halaman login.", "High"),
+        ("FR-04", "Dasbor", "Sistem menampilkan kartu ringkasan metrik utama pada dasbor admin: total reservasi aktif bulan ini, reservasi Menunggu Verifikasi, jadwal Check-in hari ini, jadwal Check-out hari ini, dan total estimasi pendapatan bulan berjalan.", "High"),
+        ("FR-05", "Dasbor", "Sistem menampilkan kalender interaktif jadwal masuk/keluar (check-in/check-out) serta kamar yang sedang diblokir atau terisi pada dasbor admin untuk memudahkan pemantauan harian.", "High"),
+        ("FR-06", "Dasbor", "Sistem menampilkan daftar peringatan (alert) reservasi yang memerlukan tindakan segera: reservasi yang mendekati batas waktu DP (5 jam) dan reservasi dengan bukti pembayaran yang belum diverifikasi.", "Medium"),
+        ("FR-07", "Kamar", "Sistem menyediakan pengelolaan data kamar (tambah, lihat, ubah, nonaktifkan) yang mencakup nama kamar, tipe kamar, kapasitas tamu, harga per malam, deskripsi, fasilitas pendukung, dan galeri foto kamar.", "High"),
+        ("FR-08", "Kamar", "Sistem menerapkan mekanisme soft delete (status_aktif = false) pada kamar yang dinonaktifkan agar data riwayat transaksi dan reservasi lampau tidak hilang. Kamar nonaktif tidak muncul pada katalog publik.", "High"),
+        ("FR-09", "Ketersediaan", "Sistem menyediakan fitur pencarian ketersediaan kamar secara publik berdasarkan input tanggal check-in, check-out, dan jumlah tamu, serta menampilkan daftar kamar yang siap dipesan beserta rincian tarifnya.", "High"),
+        ("FR-10", "Ketersediaan", "Sistem secara otomatis memvalidasi tumpang tindih tanggal: kamar tidak tersedia jika pada rentang tanggal yang dipilih telah terdapat reservasi aktif (Menunggu DP, Menunggu Verifikasi, Dikonfirmasi, Check-in) atau status Blokir Tanggal.", "High"),
+        ("FR-11", "Reservasi Tamu", "Sistem menyediakan formulir pemesanan kamar mandiri bagi calon tamu dengan mengisi data identitas (nama lengkap, nomor WhatsApp, email opsional, catatan khusus) serta memilih satu atau beberapa kamar yang tersedia.", "High"),
+        ("FR-12", "Reservasi Tamu", "Sistem membuat rekaman reservasi baru dengan menghasilkan kode_pesanan unik otomatis, menghitung total biaya sewa, menetapkan status reservasi MENUNGGU_DP, dan mengunci kamar sementara selama 5 jam sejak pemesanan.", "High"),
+        ("FR-13", "Pembayaran", "Sistem menampilkan informasi rekening bank tujuan transfer dan QRIS statis homestay, instruksi transfer, nominal minimal DP (down payment), dan countdown timer batas waktu pembayaran 5 jam pada halaman detail reservasi tamu.", "High"),
+        ("FR-14", "Pembayaran", "Sistem menyediakan antarmuka unggah bukti transfer pembayaran DP dan pelunasan bagi tamu (format: JPG, JPEG, PNG, PDF; maks. 2 MB) dan memperbarui status pembayaran menjadi MENUNGGU_VERIFIKASI.", "High"),
+        ("FR-15", "Verifikasi DP", "Sistem menampilkan daftar reservasi berstatus Menunggu Verifikasi lengkap dengan pratinjau bukti transfer agar Admin dapat memeriksa keabsahan pembayaran berdasarkan mutasi rekening bank.", "High"),
+        ("FR-16", "Verifikasi DP", "Sistem memungkinkan Admin mengonfirmasi pembayaran DP valid: status reservasi diperbarui menjadi DIKONFIRMASI, mencatat pembayaran masuk, menghitung sisa tagihan, dan mengunci tanggal kamar di kalender secara permanen.", "High"),
+        ("FR-17", "Verifikasi DP", "Sistem memungkinkan Admin menolak bukti pembayaran DP yang tidak valid dengan memasukkan alasan penolakan wajib: status pembayaran diubah menjadi DITOLAK, status reservasi menjadi DP_DITOLAK, dan tamu diminta unggah ulang bukti valid.", "High"),
+        ("FR-18", "Pembayaran", "Sistem menyediakan pencatatan pembayaran pelunasan saat tamu check-in atau sebelum check-out (tunai maupun transfer), mengubah status pembayaran menjadi LUNAS, dan memperbarui sisa tagihan menjadi Rp 0.", "High"),
+        ("FR-19", "Otomasi Batal", "Sistem menjalankan proses terjadwal (scheduled background job) setiap 5–10 menit untuk membatalkan otomatis reservasi MENUNGGU_DP yang melewati batas 5 jam tanpa bukti bayar, melepas kunci kamar ke status tersedia, dan mengubah status menjadi DIBATALKAN.", "High"),
+        ("FR-20", "Pembatalan", "Sistem menyediakan formulir pengajuan pembatalan reservasi oleh tamu dengan memasukkan kode pesanan, nomor WhatsApp, dan alasan pembatalan (hanya berlaku jika status masih DIKONFIRMASI dan sebelum check-in), mengubah status menjadi DIAJUKAN_BATAL.", "Medium"),
+        ("FR-21", "Pembatalan", "Sistem menyediakan antarmuka bagi Admin untuk menyetujui atau menolak pengajuan pembatalan tamu. Jika disetujui, status menjadi DIBATALKAN dan jadwal kamar dilepas; jika ditolak, status kembali ke DIKONFIRMASI beserta alasan penolakan.", "Medium"),
+        ("FR-22", "Reservasi Manual", "Sistem menyediakan fitur bagi Admin untuk memasukkan reservasi secara manual dari berbagai saluran eksternal (Walk-in, WhatsApp, telepon, Traveloka, Tiket.com) dengan validasi ketersediaan kamar bebas bentrok jadwal.", "High"),
+        ("FR-23", "Blokir Tanggal", "Sistem menyediakan fitur pemblokiran tanggal kamar tertentu oleh Admin untuk keperluan renovasi/perawatan (maintenance) atau penggunaan pribadi pemilik homestay, disertai alasan blokir dan rentang tanggal.", "High"),
+        ("FR-24", "Blokir Tanggal", "Sistem menolak pembuatan blokir tanggal baru apabila rentang tanggal yang dipilih bertabrakan dengan reservasi tamu yang sudah terkonfirmasi, dengan menampilkan notifikasi konflik jadwal.", "High"),
+        ("FR-25", "Notifikasi WA", "Sistem otomatis mengirimkan pesan WhatsApp via gateway API kepada tamu berisi: rincian booking & batas DP 5 jam, instruksi upload bukti bayar, konfirmasi DP diterima, penolakan bukti bayar, pengingat pelunasan, dan notifikasi pembatalan.", "High"),
+        ("FR-26", "Notifikasi WA", "Sistem otomatis mengirimkan notifikasi WhatsApp kepada nomor Admin setiap kali ada pemesanan baru masuk, ada bukti transfer baru yang diunggah dan perlu diverifikasi, serta saat tamu mengajukan pembatalan.", "High"),
+        ("FR-27", "Lacak Status", "Sistem menyediakan fitur pelacakan reservasi mandiri oleh tamu (tracking page) hanya dengan memasukkan kode_pesanan unik dan nomor WhatsApp untuk melihat status verifikasi, sisa tagihan, dan rincian kamar tanpa mendaftar akun.", "High"),
+        ("FR-28", "Laporan", "Sistem menyajikan laporan reservasi dan pendapatan berdasarkan filter rentang tanggal (harian, mingguan, bulanan, bebas), menampilkan total tamu, total transaksi terkonfirmasi/lunas, rata-rata okupansi, dan total pendapatan bersih.", "High"),
+        ("FR-29", "Laporan", "Sistem menyediakan fitur cetak langsung serta ekspor data laporan rekap reservasi dan keuangan ke format Excel (.xlsx) dan PDF dengan kop surat resmi Homestay Cendana.", "Medium"),
+        ("FR-30", "Konten CMS", "Sistem menyediakan fitur pengelolaan profil homestay (nama, alamat Sawahlunto, kontak, jam check-in/out, aturan) serta pengelolaan artikel destinasi wisata sekitar (nama destinasi, foto, deskripsi, jarak dari homestay).", "Medium")
     ]
 
     for row_idx, data in enumerate(fr_data, start=1):
         for col_idx, text in enumerate(data):
             cell = table_fr.cell(row_idx, col_idx)
             cell.text = text
-            set_cell_margins(cell, top=80, bottom=80, left=100, right=100)
+            set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
             p = cell.paragraphs[0]
-            if col_idx in [0, 3, 4]:
+            if col_idx in [0, 1, 3]:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             else:
-                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
             p.runs[0].font.name = 'Times New Roman'
             p.runs[0].font.size = Pt(9.5)
 
@@ -502,242 +511,247 @@ def create_srs_document():
     # ==========================================
     # 5. OTHER NONFUNCTIONAL REQUIREMENTS
     # ==========================================
-    add_heading_1("5. Other Nonfunctional Requirements")
-
-    add_heading_2("5.1 Performance Requirements")
-    add_bullet_p(" Waktu muat (page load time) seluruh halaman publik aplikasi tidak melebihi 3 detik pada kondisi jaringan internet seluler 4G standar atau koneksi broadband 10 Mbps.", bold_prefix="NFR-01: ")
-    add_bullet_p(" Sistem secara otomatis membatasi dan mengompresi ukuran berkas bukti pembayaran atau foto galeri yang diunggah pengguna maksimal 2 MB guna menghemat kapasitas penyimpanan server dan mempercepat proses transmisi.", bold_prefix="NFR-02: ")
-
-    add_heading_2("5.2 Safety Requirement")
+    add_heading_1("5. Other Nonfunctional Requirements (NFR-01 s.d. NFR-18)")
     add_body_p(
-        "Sistem beroperasi pada lingkungan server web terisolasi. Penanganan berkas unggahan bukti transfer "
-        "wajib menerapkan sanitasi ketat dan verifikasi tipe MIME berkas (hanya memperbolehkan ekstensi .jpg, .jpeg, .png, dan .pdf). "
-        "Berkas yang tersimpan di server tidak diberi hak izin eksekusi (non-executable directory permissions) guna menjamin "
-        "tidak terjadinya injeksi berkas jahat (malware/web shell). Selain itu, sistem mendukung pencadangan basis data berkala "
-        "guna menjamin integritas data operasional homestay tetap terjaga dari risiko kehilangan atau kerusakan perangkat keras."
+        "Kebutuhan non-fungsional merumuskan batasan kualitatif, kinerja, keamanan, dan keandalan operasional sistem. "
+        "Rincian 18 butir kebutuhan non-fungsional dijabarkan pada Tabel 5.1:"
     )
 
-    add_heading_2("5.3 Security Requirements")
-    add_bullet_p(" Kredensial kata sandi akun admin wajib dienkripsi menggunakan fungsi cryptographic hash standar industri yang kuat (bcrypt dengan work factor minimal 10 atau Argon2) dan tidak boleh disimpan dalam format teks terbuka (plaintext).", bold_prefix="NFR-03: ")
-    add_bullet_p(" Sistem menerapkan mekanisme perlindungan terhadap ancaman keamanan web OWASP Top 10, meliputi pencegahan SQL Injection menggunakan parameterized queries / ORM, Cross-Site Scripting (XSS) melalui escaping output otomatis, dan Cross-Site Request Forgery (CSRF) dengan mewajibkan validasi token pada seluruh metode HTTP POST/PUT/DELETE.", bold_prefix="NFR-04: ")
-    add_bullet_p(" Informasi kontak pribadi tamu (nomor WhatsApp dan alamat email) dirahasiakan dari publik. Rincian reservasi dan tautan pengunggahan bukti transfer hanya dapat diakses melalui verifikasi Kode Pesanan unik yang sah.", bold_prefix="NFR-05: ")
-    add_bullet_p(" Sesi autentikasi admin diatur dengan masa kedaluwarsa otomatis (session timeout) setelah 60 menit inaktivitas guna mencegah akses tidak sah pada perangkat komputer yang ditinggalkan.", bold_prefix="NFR-06: ")
+    # 18 NFR Table
+    table_nfr = doc.add_table(rows=19, cols=3)
+    table_nfr.style = 'Table Grid'
+    table_nfr.alignment = WD_TABLE_ALIGNMENT.CENTER
 
-    add_heading_2("5.4 Software Quality Attributes")
-    add_bullet_p(" Logika pengecekan ketersediaan kamar dan pembuatan pesanan menerapkan transaksi basis data ACID dengan mekanisme row-locking (SELECT ... FOR UPDATE) guna menjamin keandalan data dan mencegah terjadinya pemesanan ganda (double-booking) saat dua pengguna melakukan reservasi pada kamar dan tanggal yang sama secara bersamaan.", bold_prefix="NFR-07 (Integritas & Concurrency): ")
-    add_bullet_p(" Aplikasi memiliki tingkat ketersediaan layanan minimal 98% selama 24 jam sehari, 7 hari seminggu, didukung oleh infrastruktur hosting berbasis cloud/VPS yang stabil.", bold_prefix="NFR-08 (Availability): ")
-    add_bullet_p(" Alur pemesanan dirancang dengan konsep Guest Checkout tanpa registrasi akun sehingga calon tamu dapat menyelesaikan reservasi dalam waktu kurang dari 3 menit.", bold_prefix="NFR-09 (Usability): ")
-    add_bullet_p(" Tata letak antarmuka bersifat sepenuhnya responsif dan proporsional pada berbagai ukuran layar gawai, mulai dari layar ponsel pintar (360x640px) hingga layar monitor komputer desktop (1920x1080px).", bold_prefix="NFR-10 (Responsiveness): ")
-    add_bullet_p(" Struktur kode program dibangun mengacu pada prinsip Clean Architecture MVC dan struktur relasi tabel basis data memenuhi kaidah normalisasi bentuk ketiga (3NF) untuk memudahkan pengembangan dan pemeliharaan jangka panjang.", bold_prefix="NFR-11 (Maintainability): ")
+    headers_nfr = ["Kode NFR", "Kategori", "Deskripsi Spesifikasi Kebutuhan Non-Fungsional"]
+    for col_idx, h in enumerate(headers_nfr):
+        cell = table_nfr.cell(0, col_idx)
+        cell.text = h
+        set_cell_background(cell, "EAEAEA")
+        set_cell_margins(cell, top=120, bottom=120, left=150, right=150)
+        p = cell.paragraphs[0]
+        p.runs[0].font.name = 'Times New Roman'
+        p.runs[0].font.bold = True
+        p.runs[0].font.size = Pt(10)
+
+    nfr_data = [
+        ("NFR-01", "Kinerja", "Halaman katalog kamar, beranda, dan form reservasi publik dimuat dalam waktu <= 3 detik pada kondisi koneksi internet seluler standar (3G/4G)."),
+        ("NFR-02", "Kinerja", "Proses pencarian dan pengecekan ketersediaan kamar pada tanggal yang dipilih memberikan respons dalam waktu < 1,5 detik."),
+        ("NFR-03", "Kinerja", "Pembuatan reservasi baru beserta pembuatan countdown timer 5 jam dan penguncian kamar sementara selesai dalam waktu <= 2 detik."),
+        ("NFR-04", "Kinerja", "Basis data memiliki indeks khusus pada kolom kunci pencarian (kode_pesanan, tanggal_check_in, tanggal_check_out, id_kamar, status_reservasi, no_whatsapp) agar kecepatan query tetap optimal seiring pertambahan data."),
+        ("NFR-05", "Integritas data", "Seluruh proses yang melibatkan alokasi kamar dan perubahan status pembayaran dijalankan dalam transaksi atomik (database transaction ACID). Jika penulisan data gagal, seluruh perubahan dibatalkan (rollback) guna mencegah pemesanan ganda (double-booking)."),
+        ("NFR-06", "Integritas data", "Data kamar, tamu, dan transaksi pembayaran yang telah memiliki relasi historis tidak dihapus secara permanen (hard delete), melainkan menggunakan soft delete untuk menjamin keabsahan audit laporan keuangan."),
+        ("NFR-07", "Integritas data", "Seluruh formulir input divalidasi secara ketat di sisi klien dan server sebelum diproses ke database; format nomor WhatsApp dinormalisasi ke format standar internasional (contoh: 628xxxxxxxxxx)."),
+        ("NFR-08", "Keamanan", "Halaman admin, endpoint API mutasi data, dan unduhan laporan hanya dapat diakses setelah melewati autentikasi sesi Admin yang valid."),
+        ("NFR-09", "Keamanan", "Kata sandi akun Admin disimpan dalam basis data menggunakan algoritma hashing yang aman (bcrypt atau argon2) dengan salt rounds >= 10, tanpa pernah menyimpan teks asli (plaintext)."),
+        ("NFR-10", "Keamanan", "Cookie sesi admin dikonfigurasi dengan atribut keamanan tinggi: HttpOnly (mencegah XSS), SameSite=Lax (mencegah CSRF), dan Secure aktif saat berjalan pada protokol HTTPS."),
+        ("NFR-11", "Keamanan", "Sesi aktif Admin kedaluwarsa secara otomatis (auto-logout) setelah 60 menit tidak ada aktivitas interaksi dari pengguna demi melindungi keamanan akses dasbor."),
+        ("NFR-12", "Keamanan", "Sistem membatasi percobaan login yang salah (rate limiting / proteksi brute force): akun atau alamat IP dikunci sementara selama 5 menit setelah 5 kali kegagalan login berturut-turut."),
+        ("NFR-13", "Keamanan", "File bukti transfer yang diunggah tamu divalidasi tipe MIME dan ekstensinya hanya untuk gambar/PDF, serta disimpan dengan nama unik yang diacak (UUID/hash) guna mencegah eksekusi berkas berbahaya."),
+        ("NFR-14", "Kualitas", "Antarmuka pengguna (UI/UX) dirancang responsif menggunakan prinsip mobile-first design, tampil proporsional pada rentang resolusi layar ponsel pintar (lebar mulai 360 px) hingga layar monitor desktop (1920 px)."),
+        ("NFR-15", "Kualitas", "Antarmuka alur pemesanan mudah digunakan (usability): calon tamu dapat menyelesaikan alur reservasi mulai dari pemilihan tanggal, kamar, hingga pengisian identitas rata-rata dalam waktu <= 2 menit."),
+        ("NFR-16", "Kualitas", "Sistem memiliki tingkat ketersediaan layanan (availability) minimal 98% selama jam operasional dan menyediakan penanganan galat yang ramah pengguna (user-friendly error message) tanpa menampilkan stack trace internal."),
+        ("NFR-17", "Kualitas", "Struktur kode program disusun modular memisahkan lapisan tampilan (frontend/components), logika kontrol (controllers/routes/API), model data (models/migrations), dan integrasi pihak ketiga (services/whatsapp)."),
+        ("NFR-18", "Kualitas", "Pengiriman notifikasi WhatsApp berjalan secara asinkron (background queue) sehingga kegagalan koneksi API gateway pihak ketiga tidak menghambat alur penyimpanan reservasi utama di sistem.")
+    ]
+
+    for row_idx, data in enumerate(nfr_data, start=1):
+        for col_idx, text in enumerate(data):
+            cell = table_nfr.cell(row_idx, col_idx)
+            cell.text = text
+            set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
+            p = cell.paragraphs[0]
+            if col_idx in [0, 1]:
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            else:
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.runs[0].font.name = 'Times New Roman'
+            p.runs[0].font.size = Pt(9.5)
+
+    doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
     add_heading_2("5.5 Business Rules")
-    add_body_p("Aturan bisnis yang menjadi fondasi operasional sistem informasi ini didefinisikan sebagai berikut:")
+    add_body_p("Aturan bisnis yang menjadi fondasi operasional sistem didefinisikan sebagai berikut:")
     add_bullet_p("Setiap reservasi baru yang diajukan oleh tamu melalui website secara default berstatus 'Menunggu DP'.", bold_prefix="BR-01: ")
-    add_bullet_p("Kamar yang dipesan akan dikunci sementara oleh sistem selama 5 (lima) jam sejak formulir pemesanan disubmit guna memberi kesempatan kepada tamu untuk menyelesaikan pembayaran DP.", bold_prefix="BR-02: ")
+    add_bullet_p("Kamar yang dipesan dikunci sementara oleh sistem selama 5 (lima) jam sejak formulir disubmit guna memberi kesempatan pembayaran DP.", bold_prefix="BR-02: ")
     add_bullet_p("Tamu wajib mentransfer Down Payment (DP) dan mengunggah foto bukti transfer ke halaman pelacakan pesanan sebelum batas waktu toleransi 5 jam berakhir.", bold_prefix="BR-03: ")
-    add_bullet_p("Apabila dalam kurun waktu 5 jam tamu tidak mengunggah bukti transfer, sistem secara otomatis mengubah status reservasi menjadi 'Batal Otomatis' (Kedaluwarsa), melepaskan kunci kamar ke ketersediaan publik, dan mendistribusikan notifikasi pembatalan via WhatsApp.", bold_prefix="BR-04: ")
+    add_bullet_p("Apabila dalam kurun waktu 5 jam tamu tidak mengunggah bukti transfer, sistem secara otomatis mengubah status reservasi menjadi 'Dibatalkan' (Kedaluwarsa), melepaskan kunci kamar ke ketersediaan publik, dan mengirim notifikasi pembatalan via WhatsApp.", bold_prefix="BR-04: ")
     add_bullet_p("Setelah tamu berhasil mengunggah bukti bayar, status reservasi berubah menjadi 'Menunggu Verifikasi' dan sistem meneruskan notifikasi kepada admin.", bold_prefix="BR-05: ")
-    add_bullet_p("Status reservasi hanya dapat berubah menjadi 'Terkonfirmasi' setelah admin memvalidasi keabsahan mutasi bank dan menekan tombol 'Konfirmasi Pembayaran DP' pada dashboard.", bold_prefix="BR-06: ")
-    add_bullet_p("Jika bukti pembayaran yang diunggah tidak valid, buram, atau nominal tidak sesuai, admin berhak menolak bukti tersebut dengan mencantumkan alasan; status pesanan berubah menjadi 'DP Ditolak' dan tamu diminta mengunggah ulang selama batas waktu belum kedaluwarsa.", bold_prefix="BR-07: ")
-    add_bullet_p("Input reservasi manual oleh admin (dari WhatsApp, OTA, atau walk-in) wajib melewati validasi ketersediaan kamar dan secara langsung mengunci tanggal kamar tersebut pada kalender sistem.", bold_prefix="BR-08: ")
-    add_bullet_p("Pengajuan pembatalan hanya dapat dilakukan oleh tamu sebelum tanggal jadwal check-in. Pengajuan pembatalan tidak dapat dilakukan apabila tamu telah berstatus 'Check-in' atau telah melewati tanggal masuk.", bold_prefix="BR-09: ")
-    add_bullet_p("Pengajuan pembatalan berstatus 'Diajukan Batal' dan membutuhkan persetujuan admin. Jika admin menyetujui, status berubah menjadi 'Dibatalkan' dan kamar dilepas kembali. Jika ditolak, status reservasi kembali ke status sebelumnya.", bold_prefix="BR-10: ")
-    add_bullet_p("Kebijakan pengembalian dana (refund) atas reservasi yang dibatalkan tidak diotomasi di dalam sistem, melainkan diselesaikan secara musyawarah manual langsung antara tamu dan pemilik Homestay Cendana.", bold_prefix="BR-11: ")
+    add_bullet_p("Status reservasi hanya dapat berubah menjadi 'Terkonfirmasi' setelah admin memvalidasi keabsahan mutasi bank dan menekan tombol konfirmasi pada dashboard.", bold_prefix="BR-06: ")
+    add_bullet_p("Jika bukti pembayaran yang diunggah tidak valid atau buram, admin berhak menolak bukti tersebut dengan mencantumkan alasan wajib; status pesanan berubah menjadi 'DP Ditolak' dan tamu diminta mengunggah ulang.", bold_prefix="BR-07: ")
+    add_bullet_p("Input reservasi manual oleh admin (dari WhatsApp, OTA, atau walk-in) wajib melewati validasi ketersediaan kamar dan langsung mengunci tanggal kamar pada kalender sistem.", bold_prefix="BR-08: ")
+    add_bullet_p("Pengajuan pembatalan hanya dapat dilakukan oleh tamu sebelum tanggal jadwal check-in. Pengajuan pembatalan tidak dapat dilakukan apabila tamu telah berstatus 'Check-in'.", bold_prefix="BR-09: ")
+    add_bullet_p("Pengajuan pembatalan berstatus 'Diajukan Batal' dan membutuhkan persetujuan admin. Jika admin menyetujui, status berubah menjadi 'Dibatalkan' dan kamar dilepas kembali.", bold_prefix="BR-10: ")
+    add_bullet_p("Kebijakan pengembalian dana (refund) atas reservasi yang dibatalkan diselesaikan di luar sistem secara musyawarah manual langsung antara tamu dan pemilik Homestay Cendana.", bold_prefix="BR-11: ")
     add_bullet_p("Pelunasan sisa tagihan sewa kamar diselesaikan saat tamu tiba di lokasi (check-in) baik secara tunai maupun transfer langsung.", bold_prefix="BR-12: ")
     add_bullet_p("Reservasi yang berstatus gagal atau dibatalkan otomatis tidak dihitung dalam rekapitulasi laporan pendapatan dan statistik okupansi homestay.", bold_prefix="BR-13: ")
-
-    add_heading_2("5.6 Other Requirements")
-    add_bullet_p("Penyediaan integrasi payment gateway otomatis (seperti Midtrans Snap / Xendit) untuk memverifikasi pembayaran instan tanpa memerlukan validasi manual bukti transfer oleh admin pada rilis tahap lanjutan.", bold_prefix="Integrasi Payment Gateway Otomatis: ")
-    add_bullet_p("Penyediaan fitur ekspor kalender pemesanan kamar berbasis standar iCalendar (.ics) untuk sinkronisasi ketersediaan kamar dua arah dengan platform Online Travel Agent (OTA seperti AirBnB, Booking.com, dan Traveloka).", bold_prefix="Sinkronisasi Channel Manager OTA (iCal): ")
 
     # ==========================================
     # APPENDIX A: GLOSSARY
     # ==========================================
     add_heading_1("Appendix A: Glossary")
-    add_bullet_p("Keadaan di mana satu unit kamar dipesan oleh dua pihak yang berbeda pada rentang tanggal menginap yang saling bertabrakan atau tumpang tindih.", bold_prefix="Double-Booking: ")
-    add_bullet_p("Alur proses transaksi pada sistem web yang memungkinkan pengguna menyelesaikan pesanan tanpa harus melakukan registrasi akun kata sandi terlebih dahulu.", bold_prefix="Guest Checkout: ")
+    add_bullet_p("Keadaan di mana satu unit kamar dipesan oleh dua pihak yang berbeda pada rentang tanggal menginap yang saling bertabrakan.", bold_prefix="Double-Booking: ")
+    add_bullet_p("Alur proses transaksi pada sistem web yang memungkinkan pengguna menyelesaikan pesanan tanpa harus melakukan registrasi akun kata sandi.", bold_prefix="Guest Checkout: ")
     add_bullet_p("Mekanisme penahanan status ketersediaan kamar secara sementara di basis data agar tidak dapat dipilih atau dipesan oleh pengguna lain selama batas waktu tertentu.", bold_prefix="Room Locking: ")
     add_bullet_p("Uang muka pembayaran pemesanan kamar yang dibayarkan di awal sebagai tanda jadi komitmen reservasi (umumnya sebesar 30% s.d. 50% dari total tarif).", bold_prefix="Down Payment (DP): ")
     add_bullet_p("Platform agen perjalanan daring berbasis aplikasi/web seperti Traveloka, Tiket.com, Agoda, atau AirBnB.", bold_prefix="Online Travel Agent (OTA): ")
-    add_bullet_p("Layanan antarmuka pemrograman aplikasi (API) pihak ketiga yang memungkinkan sistem web mengirimkan pesan notifikasi WhatsApp secara terprogram otomatis.", bold_prefix="WhatsApp Gateway: ")
+    add_bullet_p("Layanan antarmuka pemrograman aplikasi (API) pihak ketiga yang memungkinkan sistem web mengirimkan notifikasi WhatsApp secara terprogram otomatis.", bold_prefix="WhatsApp Gateway: ")
     add_bullet_p("Proses terjadwal di latar belakang (background service) pada sistem operasi server yang mengeksekusi skrip tertentu secara berkala pada interval waktu yang ditentukan.", bold_prefix="Cron Job / Scheduler: ")
-    add_bullet_p("Karakteristik operasi sistem atau API di mana eksekusi permintaan yang sama secara berulang kali akan selalu menghasilkan kondisi akhir data yang identik tanpa memicu efek samping ganda.", bold_prefix="Idempotent: ")
-    add_bullet_p("Kelas antarmuka dalam pemodelan analisis berorientasi objek yang berinteraksi langsung dengan pengguna atau sistem eksternal (layar formulir, halaman web).", bold_prefix="Boundary Object: ")
-    add_bullet_p("Kelas pengendali logika bisnis dalam pemodelan analisis yang mengoordinasikan aliran data dan aturan sistem antara antarmuka dan basis data.", bold_prefix="Control Object: ")
-    add_bullet_p("Kelas penyimpan data persisten dalam pemodelan analisis yang merepresentasikan tabel relasional di dalam basis data.", bold_prefix="Entity Object: ")
-    add_bullet_p("Sistem perangkat lunak yang memfasilitasi pembuatan, penyuntingan, dan publikasi konten digital (artikel wisata dan informasi halaman) secara dinamis tanpa perlu mengubah kode sumber program.", bold_prefix="Content Management System (CMS): ")
+    add_bullet_p("Sistem perangkat lunak yang memfasilitasi pembuatan, penyuntingan, dan publikasi konten digital (artikel wisata dan informasi halaman) secara dinamis.", bold_prefix="Content Management System (CMS): ")
 
     # ==========================================
     # APPENDIX B: ANALYSIS MODELS
     # ==========================================
     add_heading_1("Appendix B: Analysis Models")
 
-    add_heading_2("B.1 Daftar Use Case")
-    add_body_p("Sistem Informasi Homestay Cendana membagi seluruh interaksi pengguna ke dalam 14 Use Case utama:")
-    add_bullet_p("Pengunjung menelusuri profil homestay, katalog pilihan kamar, fasilitas, dan artikel wisata Kota Sawahlunto.", bold_prefix="UC-01 (Lihat Info Homestay & Kamar): ")
-    add_bullet_p("Pengunjung mengisi formulir pemesanan kamar, menentukan tanggal check-in/out, mengisi data diri, dan mengajukan reservasi.", bold_prefix="UC-02 (Buat Reservasi): ")
-    add_bullet_p("Pengunjung melakukan transfer pembayaran uang muka (DP) dan mengunggah foto berkas bukti transfer atau resi QRIS.", bold_prefix="UC-03 (Bayar DP / Bukti Transfer): ")
-    add_bullet_p("Pengunjung memeriksa status pemesanan terkini menggunakan nomor Kode Pesanan unik yang valid.", bold_prefix="UC-04 (Lacak Status Reservasi): ")
-    add_bullet_p("Admin melakukan autentikasi login ke dashboard manajemen operasional menggunakan username dan password yang sah.", bold_prefix="UC-05 (Login Admin): ")
-    add_bullet_p("Admin memasukkan data pesanan yang diterima dari saluran luar (WhatsApp, OTA, walk-in) ke dalam sistem.", bold_prefix="UC-06 (Input Reservasi Manual): ")
-    add_bullet_p("Admin memeriksa foto bukti transfer pembayaran DP dan memberikan persetujuan (status Terkonfirmasi) atau penolakan bukti.", bold_prefix="UC-07 (Verifikasi Pembayaran DP): ")
-    add_bullet_p("Admin memantau rekapitulasi data pesanan masuk, status menginap, serta mencetak laporan riwayat reservasi.", bold_prefix="UC-08 (Kelola Reservasi & Laporan): ")
-    add_bullet_p("Admin memperbarui data kamar, tarif, fasilitas, serta mengaktifkan blokir tanggal kamar tertentu pada kalender.", bold_prefix="UC-09 (Kelola Kamar & Blokir Tanggal): ")
-    add_bullet_p("Admin memantau agenda kedatangan dan kepulangan tamu dalam tampilan kalender interaktif.", bold_prefix="UC-10 (Lihat Kalender Check-in / Check-out): ")
-    add_bullet_p("Admin membuat, menyunting, dan memperbarui artikel destinasi wisata sekitar Kota Sawahlunto serta berita penginapan.", bold_prefix="UC-11 (Kelola Konten CMS): ")
-    add_bullet_p("Sub-proses otomatis sistem untuk memeriksa apakah kamar yang dipilih tersedia pada rentang tanggal yang diminta (di-include oleh UC-02 dan UC-06).", bold_prefix="UC-12 (Cek Ketersediaan Kamar): ")
-    add_bullet_p("Sub-proses otomatis sistem untuk mendistribusikan notifikasi WhatsApp ke tamu dan admin (di-include oleh UC-02, UC-06, UC-07, dan UC-14).", bold_prefix="UC-13 (Kirim Notifikasi WhatsApp): ")
-    add_bullet_p("Proses pengajuan permohonan pembatalan oleh tamu serta peninjauan keputusan persetujuan atau penolakan oleh admin.", bold_prefix="UC-14 (Kelola Pembatalan): ")
+    add_heading_2("B.1 Daftar Use Case Terstruktur")
+    add_body_p(
+        "Sesuai arahan dosen dan hasil penyederhanaan model analisis, interaksi fungsional Sistem Informasi Homestay Cendana "
+        "diorganisasikan ke dalam 10 Use Case inti serta relasi ketergantungan UML «include» dan «extend»:"
+    )
+    add_bullet_p("Pengunjung menelusuri profil homestay, katalog tipe kamar, galeri foto, fasilitas, dan artikel wisata Kota Sawahlunto.", bold_prefix="UC-01 (Lihat Katalog & Info Homestay): ")
+    add_bullet_p("Pengunjung mengisi data booking, memilih kamar dan tanggal menginap, serta menerima kode pesanan dengan countdown pembayaran DP 5 jam (menyerap alur timeout batal otomatis).", bold_prefix="UC-02 (Membuat Reservasi Online): ")
+    add_bullet_p("Pengunjung mengecek status pesanan dan rincian kamar secara mandiri hanya menggunakan kode pesanan dan nomor WhatsApp.", bold_prefix="UC-03 (Lacak Status Reservasi): ")
+    add_bullet_p("Sub-proses wajib untuk memvalidasi ketersediaan kamar bebas bentrok sebelum transaksi dibuat (di-«include» oleh UC-02 dan UC-07).", bold_prefix="Sub-UC (Cek Ketersediaan Kamar): ")
+    add_bullet_p("Fasilitas kondisional di mana tamu yang melacak pesanan dapat mengajukan permohonan pembatalan sebelum jadwal check-in (meng-«extend» UC-03).", bold_prefix="Sub-UC (Ajukan Pembatalan Reservasi): ")
+    add_bullet_p("Fasilitas kondisional di mana admin dapat mengunci tanggal kamar tertentu untuk pemeliharaan/renovasi (meng-«extend» UC-05).", bold_prefix="Sub-UC (Blokir Tanggal Kamar): ")
+    add_bullet_p("Admin melakukan autentikasi ke dasbor manajemen menggunakan kredensial username dan kata sandi yang sah.", bold_prefix="UC-04 (Login Administrator): ")
+    add_bullet_p("Admin mengelola master data kamar (tambah, ubah, foto, fasilitas, harga, dan nonaktifkan kamar).", bold_prefix="UC-05 (Kelola Data Kamar): ")
+    add_bullet_p("Admin memeriksa pratinjau bukti transfer DP dan memutuskan konfirmasi valid atau penolakan bukti dengan alasan wajib (bersatu dalam 1 modul).", bold_prefix="UC-06 (Verifikasi Pembayaran DP): ")
+    add_bullet_p("Admin memasukkan pesanan yang datang dari saluran luar (WhatsApp, telepon, OTA, walk-in) dengan validasi ketersediaan kamar.", bold_prefix="UC-07 (Input Reservasi Manual OTA/WA): ")
+    add_bullet_p("Admin meninjau dan memberikan keputusan setuju atau tolak atas permohonan pembatalan yang diajukan tamu.", bold_prefix="UC-08 (Kelola Pengajuan Pembatalan): ")
+    add_bullet_p("Admin memantau kalender okupansi check-in/out harian serta menyusun rekap laporan keuangan dan operasional.", bold_prefix="UC-09 (Kelola Reservasi, Kalender & Laporan): ")
+    add_bullet_p("Admin mengelola artikel destinasi wisata sekitar Sawahlunto dan informasi profil penginapan.", bold_prefix="UC-10 (Kelola Konten CMS Wisata & Profil): ")
 
     add_heading_2("B.2 Prioritas Kebutuhan (MoSCoW)")
-    add_bullet_p("FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-09, FR-11, FR-12, FR-13, FR-14, FR-15. Seluruh kebutuhan ini wajib diimplementasikan penuh pada rilis pertama aplikasi.", bold_prefix="Must Have (M): ")
-    add_bullet_p("FR-08, FR-10, FR-16, FR-17, FR-18. Kebutuhan penting yang meningkatkan efisiensi operasional dan kenyamanan pengguna secara signifikan.", bold_prefix="Should Have (S): ")
-    add_bullet_p("Integrasi payment gateway otomatis dan fitur kalkulator estimasi rute wisata Sawahlunto.", bold_prefix="Could Have (C): ")
-    add_bullet_p("Sinkronisasi otomatis channel manager OTA dua arah berbasis iCal (ditunda untuk pengembangan rilis lanjutan).", bold_prefix="Won't Have (W): ")
+    add_bullet_p("FR-01 s.d. FR-05, FR-07 s.d. FR-19, FR-22 s.d. FR-28. Wajib diimplementasikan penuh pada rilis pertama aplikasi.", bold_prefix="Must Have (High): ")
+    add_bullet_p("FR-06, FR-20, FR-21, FR-29, FR-30. Kebutuhan penting untuk kemudahan operasional dan kenyamanan pengguna.", bold_prefix="Should Have (Medium): ")
+    add_bullet_p("Integrasi payment gateway otomatis instan (Midtrans/Xendit) dan sinkronisasi iCal channel manager OTA.", bold_prefix="Could Have & Won't Have (Tahap Lanjutan): ")
 
-    add_heading_2("B.3 Use Case Diagram")
+    add_heading_2("B.3 Use Case Diagram (Revisi)")
     add_body_p(
-        "Use Case Diagram menggambarkan interaksi fungsional antara Aktor Pengunjung (Calon Tamu) dan Admin / Pemilik "
-        "terhadap 14 use case sistem, termasuk relasi ketergantungan «include» untuk pengecekan kamar dan pengiriman notifikasi WhatsApp."
+        "Use Case Diagram menyajikan hubungan fungsional antara Aktor Pengunjung (Calon Tamu) dan Admin / Pemilik Homestay "
+        "yang ditata seimbang dalam 3 kolom: kolom kiri use case tamu, kolom tengah relasi «include» dan «extend», "
+        "serta kolom kanan use case admin."
     )
-    add_image_figure("diagram_images/usecase_diagram.png", "Gambar B.1 Use Case Diagram Sistem Informasi Homestay Cendana")
+    add_image_figure("diagram_images/use case/Use Case Diagram - Homestay Cendana (Revisi).png", "Gambar B.1 Use Case Diagram Sistem Informasi Homestay Cendana (Revisi)")
 
-    add_heading_2("B.4 BPMN As-Is")
+    add_heading_2("B.4 BPMN As-Is (Proses Bisnis Berjalan)")
     add_body_p(
-        "BPMN As-Is memetakan alur proses bisnis reservasi manual yang sedang berjalan saat ini di Homestay Cendana. "
-        "Tamu memesan via chat WhatsApp, pemilik memeriksa jadwal di buku agenda fisik, transfer dilakukan secara manual, "
-        "dan bukti pembayaran rentan tertimbun. Pola ini rawan menimbulkan double-booking jadwal kamar dan keterlambatan konfirmasi."
+        "BPMN As-Is memodelkan alur proses bisnis reservasi manual yang sedang berjalan saat ini di Homestay Cendana. "
+        "Terdiri dari 2 swimlane terpisah: Pengunjung dan Admin. Tamu memesan via chat WhatsApp, admin mengecek agenda fisik, "
+        "dan bukti transfer rentan tertimbun."
     )
-    add_image_figure("diagram_images/bpmn_as_is.png", "Gambar B.2 Business Process Model and Notation (BPMN) As-Is")
+    add_image_figure("diagram_images/BPMN/BPMN As-Is Alur Reservasi Manual (Revisi Terpisah).png", "Gambar B.2 BPMN As-Is Alur Reservasi Manual (2 Swimlane)")
 
-    add_heading_2("B.5 BPMN To-Be")
+    add_heading_2("B.5 BPMN To-Be (Proses Bisnis Usulan)")
     add_body_p(
-        "BPMN To-Be menggambarkan solusi terintegrasi Sistem Informasi Homestay Cendana. Tamu memesan melalui website "
-        "dengan validasi ketersediaan instan, kamar dikunci otomatis selama 5 jam, bukti pembayaran diunggah langsung ke web, "
-        "admin memvalidasi pembayaran di dashboard, dan WhatsApp Gateway mengirimkan notifikasi resmi secara otomatis."
+        "BPMN To-Be memodelkan alur proses bisnis usulan yang terintegrasi penuh. Terdiri dari 3 swimlane terpisah: "
+        "Pengunjung, Sistem Informasi Homestay, dan Admin. Tamu memesan melalui web, sistem mengunci kamar 5 jam, "
+        "tamu mengunggah bukti bayar, admin memverifikasi di dasbor, dan notifikasi dikirim otomatis."
     )
-    add_image_figure("diagram_images/bpmn_to_be.png", "Gambar B.3 Business Process Model and Notation (BPMN) To-Be")
+    add_image_figure("diagram_images/BPMN/BPMN To-Be Alur Reservasi Terintegrasi (Revisi Terpisah).png", "Gambar B.3 BPMN To-Be Alur Reservasi Terintegrasi (3 Swimlane)")
 
     add_heading_2("B.6 Activity Diagram")
-    add_body_p("Activity Diagram memodelkan alur kerja logika dinamis dari aktivitas-aktivitas kunci pada sistem:")
+    add_body_p("Activity Diagram memodelkan alur kerja logika dinamis pada aktivitas kunci sistem:")
 
-    add_heading_3("B.6.1 AD-01: Input Reservasi Manual (dari WhatsApp / OTA / Walk-in)")
-    add_body_p(
-        "Menggambarkan aktivitas Admin saat menerima pesanan kamar dari saluran luar, membuka menu penambahan reservasi, "
-        "mengisi data tamu dan tanggal menginap, serta sistem memvalidasi ketersediaan dan mengunci kamar."
-    )
-    add_image_figure("diagram_images/AD1.png", "Gambar B.4 Activity Diagram AD-01: Input Reservasi Manual")
+    add_heading_3("B.6.1 AD-01: Input Reservasi Manual (OTA / WhatsApp / Walk-in)")
+    add_body_p("Menggambarkan alur saat Admin menginput pesanan dari saluran eksternal dengan validasi ketersediaan kamar.")
+    add_image_figure("diagram_images/activity diagram/AD-01 Input Reservasi Manual.png", "Gambar B.4 Activity Diagram AD-01: Input Reservasi Manual")
 
-    add_heading_3("B.6.2 AD-02: Konfirmasi Reservasi (DP Valid)")
+    add_heading_3("B.6.2 AD-02: Verifikasi Pembayaran DP (Revisi: Konfirmasi & Tolak DP Bersatu)")
     add_body_p(
-        "Menggambarkan alur kerja Admin dalam memverifikasi bukti transfer pembayaran DP tamu yang sah, menaikkan status "
-        "menjadi 'Terkonfirmasi', memperbarui kalender check-in/out, dan mengirim pesan konfirmasi WhatsApp ke tamu."
+        "Menggambarkan aktivitas Admin dalam memverifikasi bukti transfer DP: sistem menampilkan detail, admin memeriksa mutasi, "
+        "dan percabangan Decision Gateway memisahkan alur persetujuan valid (kunci permanen) atau penolakan dengan alasan wajib."
     )
-    add_image_figure("diagram_images/AD2.png", "Gambar B.5 Activity Diagram AD-02: Konfirmasi Reservasi DP Valid")
+    add_image_figure("diagram_images/activity diagram/AD-02 Verifikasi Pembayaran DP (Revisi).png", "Gambar B.5 Activity Diagram AD-02: Verifikasi Pembayaran DP (Revisi)")
 
     add_heading_3("B.6.3 AD-03: Tolak Pembayaran DP (Bukti Tidak Valid)")
-    add_body_p(
-        "Menggambarkan alur saat Admin menolak bukti transfer yang buram atau tidak sesuai nominal, menyertakan alasan penolakan, "
-        "dan sistem mengirimkan notifikasi permintaan unggah ulang kepada tamu via WhatsApp."
-    )
-    add_image_figure("diagram_images/AD3.png", "Gambar B.6 Activity Diagram AD-03: Tolak Pembayaran DP Tidak Valid")
+    add_body_p("Menggambarkan alur penolakan bukti pembayaran buram dan permintaan unggah ulang kepada tamu.")
+    add_image_figure("diagram_images/activity diagram/AD-03 Tolak DP (Bukti Tidak Valid).png", "Gambar B.6 Activity Diagram AD-03: Tolak Pembayaran DP")
 
     add_heading_3("B.6.4 AD-04: Pembatalan Otomatis (Batas Waktu Toleransi 5 Jam Terlampaui)")
+    add_body_p("Menggambarkan eksekusi otomatis oleh penjadwal sistem saat pesanan melewati batas waktu 5 jam tanpa pembayaran DP.")
+    add_image_figure("diagram_images/activity diagram/AD-04 Pembatalan Otomatis (Batas 5 Jam).png", "Gambar B.7 Activity Diagram AD-04: Pembatalan Otomatis 5 Jam")
+
+    add_heading_2("B.7 Tabel Relasi (Physical Data Model) & ERD")
     add_body_p(
-        "Menggambarkan alur kerja otomatis penjadwal sistem (cron job) ketika batas waktu 5 jam terlampaui tanpa ada bukti bayar, "
-        "mengubah status pesanan menjadi Dibatalkan, melepaskan kunci kamar ke ketersediaan publik, dan mendistribusikan notifikasi."
+        "Physical Data Model (PDM) mendefinisikan skema tabel basis data relasional yang menopang persistensi data sistem, "
+        "didukung oleh Entity-Relationship Diagram (ERD Chen) yang memetakan entitas dan kardinalitas relasi."
     )
-    add_image_figure("diagram_images/AD4.png", "Gambar B.7 Activity Diagram AD-04: Pembatalan Otomatis 5 Jam")
+    add_image_figure("diagram_images/tabel relasi/Tabel Relasi (Physical Data Model) - Homestay Cendana.png", "Gambar B.8 Tabel Relasi (Physical Data Model) Homestay Cendana")
+    add_image_figure("diagram_images/erd/erd-chen-homestay.drawio.png", "Gambar B.9 Entity-Relationship Diagram (ERD Chen) Homestay Cendana")
 
-    add_heading_2("B.7 Tabel Relasi (Physical Data Model)")
+    add_heading_2("B.8 Class Diagram (Revisi Public +)")
     add_body_p(
-        "Physical Data Model (PDM) mendefinisikan skema tabel basis data relasional yang menopang persistensi data sistem. "
-        "Berikut struktur tabel utama hasil normalisasi:"
+        "Class Diagram memetakan arsitektur kelas berorientasi objek pada sistem. Sesuai masukan dosen pembimbing, "
+        "seluruh atribut dan method didefinisikan dengan visibilitas Public (+) guna menyederhanakan pemodelan analisis."
     )
-    add_bullet_p("(id [PK], nama, email, password_hash, phone, role, created_at, updated_at)", bold_prefix="1. USERS: ")
-    add_bullet_p("(id [PK], nomor_kamar, tipe_fasilitas, harga_per_malam, kapasitas, deskripsi, status_aktif)", bold_prefix="2. ROOMS: ")
-    add_bullet_p("(id [PK], kode_pesanan [UNIQUE], user_id [FK], room_id [FK], nama_tamu, no_whatsapp, email_tamu, jumlah_tamu, tanggal_check_in, tanggal_check_out, total_harga, sisa_tagihan, status_pesanan, sumber_reservasi, catatan, batas_bayar_dp, created_at)", bold_prefix="3. BOOKINGS: ")
-    add_bullet_p("(id [PK], booking_id [FK], jenis_pembayaran, jumlah_bayar, metode_pembayaran, bukti_transfer_url, status_verifikasi, catatan_admin, tanggal_upload, waktu_verifikasi)", bold_prefix="4. PAYMENTS: ")
-    add_bullet_p("(id [PK], booking_id [FK], alasan_pembatalan, status_pembatalan, catatan_keputusan_admin, waktu_pengajuan, waktu_keputusan)", bold_prefix="5. CANCELLATIONS: ")
-    add_bullet_p("(id [PK], room_id [FK], tanggal_mulai, tanggal_selesai, alasan_blokir, created_at)", bold_prefix="6. ROOM_BLOCKS: ")
-    add_bullet_p("(id [PK], nomor_tujuan, jenis_notifikasi, isi_pesan, status_kirim, waktu_kirim)", bold_prefix="7. NOTIFICATIONS: ")
-    add_bullet_p("(id [PK], author_id [FK], judul, slug, isi_konten, kategori, gambar_cover_url, created_at, updated_at)", bold_prefix="8. CONTENTS: ")
-    add_bullet_p("(id [PK], nama_fasilitas, ikon_fa, kategori_fasilitas)", bold_prefix="9. FACILITIES: ")
-    add_bullet_p("(id [PK], entity_type, entity_id, url_foto, keterangan_foto, urutan_tampil)", bold_prefix="10. PHOTOS: ")
+    add_image_figure("diagram_images/class diagram/Class Diagram - Homestay Cendana (Revisi Public).png", "Gambar B.10 Class Diagram Sistem Informasi Homestay Cendana (Revisi Public +)", max_width_in=5.8)
 
-    add_image_figure("diagram_images/erd_diagram.png", "Gambar B.8 Entity-Relationship Diagram (ERD) Sistem Informasi Homestay Cendana")
-
-    add_heading_2("B.8 Class Diagram")
-    add_body_p(
-        "Class Diagram memetakan arsitektur kelas berorientasi objek di dalam kode program backend sistem yang mencakup "
-        "entitas domain bisnis, atribut, visibilitas method, serta relasi asosiasi, agregasi, dan dependensi."
-    )
-    add_image_figure("diagram_images/class_diagram.png", "Gambar B.9 Class Diagram Sistem Informasi Homestay Cendana", max_width_in=6.0)
-
-    add_heading_2("B.9 Sequence Diagram")
+    add_heading_2("B.9 Sequence Diagram (SQ-01 s.d. SQ-08)")
     add_body_p("Sequence Diagram memodelkan interaksi pertukaran pesan antar-objek secara kronologis pada skenario sistem:")
 
     add_heading_3("B.9.1 SQ-01: Cek Ketersediaan Kamar")
-    add_body_p("Interaksi aktor Pengunjung dengan Halaman Katalog Kamar dan objek Kamar dalam mengecek tanggal menginap.")
-    add_image_figure("diagram_images/SQ1-membuat-ketersediaan-kamar.png", "Gambar B.10 Sequence Diagram SQ-01: Cek Ketersediaan Kamar")
+    add_body_p("Interaksi pengecekan ketersediaan kamar pada rentang tanggal yang dipilih oleh pengunjung.")
+    add_image_figure("diagram_images/sequence/SQ-01 Cek Ketersediaan Kamar.png", "Gambar B.11 Sequence Diagram SQ-01: Cek Ketersediaan Kamar")
 
-    add_heading_3("B.9.2 SQ-02: Membuat Reservasi Online")
-    add_body_p("Interaksi aktor Pengunjung mengisi form, sistem mengunci kamar, membuat reservasi, menghitung batas DP 5 jam, dan memicu notifikasi WhatsApp.")
-    add_image_figure("diagram_images/SQ2-membuat-reservasi.png", "Gambar B.11 Sequence Diagram SQ-02: Membuat Reservasi")
+    add_heading_3("B.9.2 SQ-02: Membuat Reservasi & DP Otomatis (Revisi)")
+    add_body_p("Interaksi pemesanan mandiri oleh tamu yang menyatukan alur pembayaran DP normal dan alur timeout pembatalan otomatis 5 jam.")
+    add_image_figure("diagram_images/sequence/SQ-02 Membuat Reservasi & DP Otomatis (Revisi).png", "Gambar B.12 Sequence Diagram SQ-02: Membuat Reservasi & DP Otomatis (Revisi)")
 
     add_heading_3("B.9.3 SQ-03: Konfirmasi Pembayaran DP oleh Admin")
-    add_body_p("Interaksi Admin membuka daftar reservasi, memvalidasi bukti transfer DP, mengubah status menjadi terkonfirmasi, dan notifikasi konfirmasi dikirim.")
-    add_image_figure("diagram_images/SQ3-Konfirmasi_Pembayaran_DP.png", "Gambar B.12 Sequence Diagram SQ-03: Konfirmasi Pembayaran DP")
+    add_body_p("Interaksi admin memverifikasi bukti transfer DP yang sah dan mengunci kalender kamar secara permanen.")
+    add_image_figure("diagram_images/sequence/SQ-03 Konfirmasi Pembayaran DP.png", "Gambar B.13 Sequence Diagram SQ-03: Konfirmasi Pembayaran DP")
 
-    add_heading_3("B.9.4 SQ-04: Pembatalan Reservasi (Diajukan Tamu, Diputuskan Admin)")
-    add_body_p("Interaksi pengajuan pembatalan oleh tamu, peninjauan oleh admin, serta percabangan persetujuan (kamar dilepas) atau penolakan permohonan batal.")
-    add_image_figure("diagram_images/SQ4-Pembatalan_Reservasi.png", "Gambar B.13 Sequence Diagram SQ-04: Pembatalan Reservasi")
+    add_heading_3("B.9.4 SQ-04: Pembatalan Reservasi")
+    add_body_p("Interaksi pengajuan pembatalan oleh tamu dan peninjauan keputusan oleh admin.")
+    add_image_figure("diagram_images/sequence/SQ-04 Pembatalan Reservasi.png", "Gambar B.14 Sequence Diagram SQ-04: Pembatalan Reservasi")
 
-    add_heading_3("B.9.5 SQ-05: Pembatalan Otomatis (DP Melewati Batas 5 Jam)")
-    add_body_p("Interaksi loop terjadwal otomatis sistem mendeteksi pesanan kedaluwarsa, melepas kunci kamar, dan mengirim notifikasi pembatalan otomatis.")
-    add_image_figure("diagram_images/SQ5-Pembatalan_Otomatis__DP_Melewati_5_Jam_.png", "Gambar B.14 Sequence Diagram SQ-05: Pembatalan Otomatis 5 Jam")
+    add_heading_3("B.9.5 SQ-05: Pembatalan Otomatis (DP Melewati 5 Jam)")
+    add_body_p("Interaksi penjadwal latar belakang sistem dalam mengeksekusi pembatalan pesanan yang kedaluwarsa.")
+    add_image_figure("diagram_images/sequence/SQ-05 Pembatalan Otomatis (DP Melewati 5 Jam).png", "Gambar B.15 Sequence Diagram SQ-05: Pembatalan Otomatis 5 Jam")
 
     add_heading_3("B.9.6 SQ-06: Admin Login")
-    add_body_p("Interaksi proses autentikasi akun admin pada sistem login, verifikasi kredensial hash, dan redirect ke dashboard.")
-    add_image_figure("diagram_images/SQ6-Admin_Login.png", "Gambar B.15 Sequence Diagram SQ-06: Admin Login")
+    add_body_p("Interaksi proses autentikasi akun admin pada sistem login.")
+    add_image_figure("diagram_images/sequence/SQ-06 Admin Login.png", "Gambar B.16 Sequence Diagram SQ-06: Admin Login")
 
     add_heading_3("B.9.7 SQ-07: Input Reservasi Manual oleh Admin")
-    add_body_p("Interaksi Admin memasukkan data pesanan dari saluran eksternal (WhatsApp/OTA/Walk-in) dengan validasi kamar bebas bentrok.")
-    add_image_figure("diagram_images/SQ7-Input_Reservasi_Manual.png", "Gambar B.16 Sequence Diagram SQ-07: Input Reservasi Manual Admin")
+    add_body_p("Interaksi admin memasukkan pesanan dari saluran luar (OTA/WhatsApp/Walk-in) dengan validasi bebas bentrok.")
+    add_image_figure("diagram_images/sequence/SQ-07 Input Reservasi Manual.png", "Gambar B.17 Sequence Diagram SQ-07: Input Reservasi Manual")
 
     add_heading_3("B.9.8 SQ-08: Blokir Tanggal Kamar oleh Admin")
-    add_body_p("Interaksi Admin melakukan penguncian tanggal kamar tertentu untuk keperluan renovasi/pemeliharaan berkala.")
-    add_image_figure("diagram_images/SQ8-Blokir_Tanggal_Kamar.png", "Gambar B.17 Sequence Diagram SQ-08: Blokir Tanggal Kamar")
+    add_body_p("Interaksi admin melakukan penguncian tanggal kamar tertentu untuk keperluan renovasi/pemeliharaan.")
+    add_image_figure("diagram_images/sequence/SQ-08 Blokir Tanggal Kamar.png", "Gambar B.18 Sequence Diagram SQ-08: Blokir Tanggal Kamar")
 
-    add_heading_2("B.10 Wireframe Antarmuka Sistem")
-    add_body_p("Berikut adalah rancangan visual antarmuka (wireframe) halaman utama sistem informasi Homestay Cendana:")
+    add_heading_2("B.10 Wireframe Antarmuka Sistem (WF01 s.d. WF12)")
+    add_body_p("Berikut adalah rancangan visual antarmuka sistem (Wireframe) lengkap yang merepresentasikan seluruh kebutuhan fungsional (FR-01 s.d. FR-30):")
 
-    add_heading_3("B.10.1 Wireframe Katalog Kamar (Desktop)")
-    add_body_p("Menampilkan tata letak katalog pilihan kamar, filter tanggal ketersediaan, rincian fasilitas, dan tombol pemesanan versi desktop.")
-    add_image_figure("docs/wireframe/katalog-kamar-desktop.png", "Gambar B.18 Wireframe Katalog Kamar Versi Desktop", max_width_in=5.8)
+    wf_list = [
+        ("docs/wireframe/WF01-katalog-kamar-desktop.png", "Gambar B.19 WF01: Katalog Kamar (Desktop) [FR-09, FR-10]"),
+        ("docs/wireframe/WF02-katalog-kamar-mobile.png", "Gambar B.20 WF02: Katalog Kamar (Mobile Responsive) [FR-09, FR-10, NFR-14]"),
+        ("docs/wireframe/WF03-booking-dan-upload-bukti-transfer.png", "Gambar B.21 WF03: Formulir Booking & Upload Bukti DP [FR-11 s.d. FR-14]"),
+        ("docs/wireframe/WF04-dashboard-admin.png", "Gambar B.22 WF04: Dashboard Utama Admin & Kalender Okupansi [FR-04 s.d. FR-06]"),
+        ("docs/wireframe/WF05-login-admin.png", "Gambar B.23 WF05: Login Administrator [FR-01 s.d. FR-03, NFR-08..12]"),
+        ("docs/wireframe/WF06-manajemen-kamar.png", "Gambar B.24 WF06: Manajemen Data Kamar CRUD [FR-07, FR-08, NFR-06]"),
+        ("docs/wireframe/WF07-detail-verifikasi-dp.png", "Gambar B.25 WF07: Detail Verifikasi Pembayaran DP [FR-15 s.d. FR-18, FR-25]"),
+        ("docs/wireframe/WF08-reservasi-manual-dan-blokir.png", "Gambar B.26 WF08: Reservasi Manual & Blokir Tanggal [FR-22 s.d. FR-24]"),
+        ("docs/wireframe/WF09-lacak-status-reservasi.png", "Gambar B.27 WF09: Pelacakan Status Reservasi Mandiri [FR-13, FR-19, FR-27]"),
+        ("docs/wireframe/WF10-kelola-pembatalan.png", "Gambar B.28 WF10: Kelola Pengajuan Pembatalan [FR-20, FR-21, FR-25, FR-26]"),
+        ("docs/wireframe/WF11-laporan-dan-pendapatan.png", "Gambar B.29 WF11: Laporan Reservasi & Pendapatan [FR-28, FR-29]"),
+        ("docs/wireframe/WF12-cms-wisata-dan-profil.png", "Gambar B.30 WF12: CMS Wisata & Profil Homestay [FR-30]")
+    ]
 
-    add_heading_3("B.10.2 Wireframe Katalog Kamar (Mobile)")
-    add_body_p("Menampilkan rancangan responsif katalog kamar yang dioptimalkan untuk navigasi layar sentuh ponsel pintar.")
-    add_image_figure("docs/wireframe/Katalog-kamar-mobile.png", "Gambar B.19 Wireframe Katalog Kamar Versi Mobile", max_width_in=4.5)
-
-    add_heading_3("B.10.3 Wireframe Formulir Booking & Upload Bukti Pembayaran (Desktop)")
-    add_body_p("Menampilkan formulir reservasi guest checkout, instruksi nomor rekening DP, countdown timer batas 5 jam, dan area unggah berkas bukti transfer.")
-    add_image_figure("docs/wireframe/Booking-dan-upload-bukti-pembayaran-desktop.png", "Gambar B.20 Wireframe Booking & Upload Bukti Pembayaran Versi Desktop", max_width_in=5.8)
-
-    add_heading_3("B.10.4 Wireframe Dashboard Admin")
-    add_body_p("Menampilkan panel ringkasan okupansi, kalender interaktif kedatangan/kepulangan tamu, tabel verifikasi bukti pembayaran, dan menu navigasi manajemen.")
-    add_image_figure("docs/wireframe/dashboard-admin.png", "Gambar B.21 Wireframe Dashboard Manajemen Admin", max_width_in=5.8)
+    for img_path, cap in wf_list:
+        add_image_figure(img_path, cap, max_width_in=5.6)
 
     # ==========================================
     # APPENDIX C: TO BE DETERMINED LIST
     # ==========================================
     add_heading_1("Appendix C: To Be Determined List")
     add_body_p(
-        "Tabel C.1 merinci daftar kebutuhan dan spesifikasi teknis yang akan diselesaikan atau diintegrasikan pada tahapan "
-        "pengembangan lanjutan (Tahap II) setelah implementasi sistem utama selesai dievaluasi:"
+        "Tabel C.1 merinci daftar kebutuhan teknis yang dijadwalkan untuk diselesaikan pada tahapan pengembangan lanjutan (Tahap II):"
     )
 
-    # Table C.1: TBD
     table_tbd = doc.add_table(rows=4, cols=4)
     table_tbd.style = 'Table Grid'
     table_tbd.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -751,7 +765,7 @@ def create_srs_document():
         p = cell.paragraphs[0]
         p.runs[0].font.name = 'Times New Roman'
         p.runs[0].font.bold = True
-        p.runs[0].font.size = Pt(10.5)
+        p.runs[0].font.size = Pt(10)
 
     tbd_data = [
         ("1",
@@ -783,10 +797,10 @@ def create_srs_document():
 
     doc.add_paragraph().paragraph_format.space_after = Pt(16)
 
-    # Save output
-    output_path = "Software Requirements Specification - Homestay Cendana.docx"
-    doc.save(output_path)
-    print(f"Successfully generated: {output_path}")
+    # Save output docx
+    output_docx = "Software Requirements Specification - Homestay Cendana.docx"
+    doc.save(output_docx)
+    print(f"SUCCESS: DOCX generated at: {output_docx}")
 
 if __name__ == "__main__":
     create_srs_document()
