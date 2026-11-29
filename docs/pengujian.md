@@ -16,7 +16,7 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ✅ Lulus | 2026-11-29 |
 | **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ✅ Lulus | 2026-11-29 |
 | **Fase 6** | Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan | ✅ Lulus | 2026-11-29 |
-| **Fase 7** | Uji Concurrency, Keamanan OWASP & Responsivitas Akhir | ⏳ Belum Diuji | - |
+| **Fase 7** | Uji Concurrency, Keamanan OWASP & Responsivitas Akhir | ✅ Lulus | 2026-11-29 |
 
 ---
 
@@ -157,7 +157,7 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | **TC-601** | Panggil `/api/cron/auto-cancel` untuk reservasi `MENUNGGU_DP` yang melewati 5 jam (`FR-19`). | Tanpa secret ditolak `401`; dengan secret `200` mengubah status ke `DIBATALKAN` dan melepas kamar. | Tanpa secret `401`; dengan secret `200` (`cancelledCount=1`). | ✅ Lulus |
 | **TC-602** | Buat reservasi baru tanpa konfigurasi WA Gateway eksternal (`NFR-18`). | Reservasi tetap tersimpan (`201`) dan log notifikasi tamu & admin tercatat asinkron di tabel `notifikasi`. | `201 Created`, 2 baris log tercatat di `notifikasi`. | ✅ Lulus |
 | **TC-603** | Ekspor laporan reservasi & pendapatan ke PDF dan Excel (`.xlsx`) (`FR-28`, `FR-29`). | File terunduh valid (`PK` untuk XLSX, `%PDF` untuk PDF) dan tidak menghitung reservasi `DIBATALKAN`. | XLSX (`200`, `PK`) & PDF (`200`, `%PDF`) valid. | ✅ Lulus |
-| **TC-701** | Kirim 2 request booking bersamaan (*concurrent*) untuk kamar & tanggal yang sama (`NFR-05`). | Tepat 1 request berhasil (`201`) dan 1 request ditolak (`409 Conflict`) berkat `SELECT ... FOR UPDATE`. | - | ⏳ |
+| **TC-701** | Kirim 2 request booking bersamaan (*concurrent*) untuk kamar & tanggal yang sama (`NFR-05`), plus audit keamanan & responsivitas `360px`/`1280px`. | Tepat 1 request berhasil (`201`) dan 1 ditolak (`409 Conflict`); auth `401` & path traversal diblokir; `0` overflow. | Concurrent: `[201, 409]`; Keamanan & Responsivitas OK. | ✅ Lulus |
 
 ### Bukti Tangkapan Layar Pengujian Fase 6
 

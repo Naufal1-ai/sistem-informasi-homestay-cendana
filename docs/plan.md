@@ -154,11 +154,11 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Tujuan**: Memastikan keandalan sistem secara menyeluruh sebelum produksi/sidang proyek.
 
 ### Checklist Pekerjaan:
-- [ ] Pengujian *concurrency* (dua request booking bersamaan pada kamar & tanggal sama $\rightarrow$ hanya 1 yang berhasil, 1 ditolak bersih oleh *row-locking* `NFR-05`).
-- [ ] Audit keamanan: proteksi XSS/CSRF, upload file ilegal, rate limit login, proteksi rute admin (`NFR-08` s.d. `NFR-13`).
-- [ ] Audit responsivitas & kecepatan muat halaman publik pada viewport 360px dan 1920px (`NFR-01`, `NFR-14`, `NFR-16`).
-- [ ] Jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run build` tanpa error.
-- [ ] Lengkapi `README.md` (panduan instalasi, env vars, migrasi DB, seed, dan cara menjalankan scheduler cron).
+- [x] Pengujian *concurrency* (dua request booking bersamaan pada kamar & tanggal sama $\rightarrow$ hanya 1 yang berhasil, 1 ditolak bersih oleh *row-locking* `NFR-05`).
+- [x] Audit keamanan: proteksi XSS/CSRF, upload file ilegal, rate limit login, proteksi rute admin (`NFR-08` s.d. `NFR-13`).
+- [x] Audit responsivitas & kecepatan muat halaman publik pada viewport 360px dan 1920px (`NFR-01`, `NFR-14`, `NFR-16`).
+- [x] Jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run build` tanpa error.
+- [x] Lengkapi `README.md` (panduan instalasi, env vars, migrasi DB, seed, dan cara menjalankan scheduler cron).
 
 ### Verifikasi & Git Milestone:
 - Seluruh test & production build lulus tanpa warning/error kritis.

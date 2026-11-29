@@ -52,7 +52,7 @@ def build_workbook():
         ("Fase 4", "Dasbor Admin, Kalender Okupansi & Verifikasi DP", "Lulus", "2026-11-29"),
         ("Fase 5", "CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal", "Lulus", "2026-11-29"),
         ("Fase 6", "Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan", "Lulus", "2026-11-29"),
-        ("Fase 7", "Uji Concurrency, Keamanan OWASP & Responsivitas Akhir", "Belum Diuji", "-"),
+        ("Fase 7", "Uji Concurrency, Keamanan OWASP & Responsivitas Akhir", "Lulus", "2026-11-29"),
     ]
 
     for idx, row in enumerate(summary_rows, start=5):
@@ -129,7 +129,7 @@ def build_workbook():
         ("Fase 6", "TC-601", "FR-19", "Panggil /api/cron/auto-cancel untuk reservasi MENUNGGU_DP yang melewati 5 jam.", "Tanpa secret 401; dengan secret 200 mengubah status ke DIBATALKAN dan melepas kamar.", "401 unauth; 200 (cancelledCount=1).", "Lulus"),
         ("Fase 6", "TC-602", "FR-25, FR-26, NFR-18", "Buat reservasi baru tanpa konfigurasi WA Gateway eksternal.", "Reservasi tetap tersimpan di PostgreSQL dan log notifikasi tercatat asinkron di tabel notifikasi.", "201 Created, 2 log tercatat di tabel notifikasi.", "Lulus"),
         ("Fase 6", "TC-603", "FR-28, FR-29, FR-30", "Ekspor laporan reservasi & pendapatan ke PDF dan Excel (.xlsx).", "File terunduh valid (PK untuk XLSX, %PDF untuk PDF) dan tidak menghitung DIBATALKAN.", "XLSX (200, PK) & PDF (200, %PDF) valid.", "Lulus"),
-        ("Fase 7", "TC-701", "NFR-05", "Kirim 2 request booking bersamaan (concurrent) untuk kamar & tanggal yang sama.", "Tepat 1 request berhasil (201) dan 1 request ditolak (409 Conflict) berkat SELECT ... FOR UPDATE.", "-", "Belum Diuji"),
+        ("Fase 7", "TC-701", "NFR-05, NFR-08..14", "Kirim 2 request booking bersamaan (concurrent) + audit keamanan & responsivitas 360px/1280px.", "Tepat 1 request berhasil (201) dan 1 ditolak (409); auth 401 & path traversal diblokir; 0 overflow.", "Concurrent: [201, 409]; Keamanan & Responsivitas OK.", "Lulus"),
     ]
 
     for idx, row in enumerate(test_cases, start=4):
