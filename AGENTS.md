@@ -59,8 +59,8 @@ Gunakan penamaan status yang seragam di database, API, dan UI:
 
 ## 4. Arsitektur & Alur Kerja Git
 - Pisahkan kode secara modular (`NFR-17`): UI/komponen (`src/app`, `src/components`), logika bisnis/service (`src/services`), akses data (`src/lib/prisma`, `prisma/schema.prisma`), dan integrasi eksternal (`src/services/whatsapp.ts`).
-- Kerjakan proyek **berurutan sesuai fase di `docs/plan.md`**.
+- Kerjakan proyek **berurutan sesuai fase di `docs/plan.md`** menggunakan **branch khusus per fase** (`git checkout -b <nama-branch-fase>`).
 - Sebelum menyatakan satu fase selesai:
   1. Pastikan seluruh checklist FR/NFR pada fase tersebut terpenuhi.
   2. Jalankan verifikasi (`npm run lint`, `npx tsc --noEmit`, `npm run build`, atau test terkait).
-  3. Pastikan perubahan bersih dan siap di-commit per fase ke GitHub.
+  3. Setelah verifikasi **berhasil**, langsung *commit* dan *push* branch fitur ke GitHub, lalu *merge* ke `main` agar progres tiap fitur terlihat dan `main` selalu dalam kondisi stabil.

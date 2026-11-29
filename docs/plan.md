@@ -11,20 +11,21 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Tujuan**: Menyiapkan kerangka aplikasi Next.js, konfigurasi Tailwind CSS, skema PostgreSQL lengkap sesuai `docs/tabel-relasi.md`, dan data awal (*seed*).
 
 ### Checklist Pekerjaan:
-- [ ] Inisialisasi Next.js (App Router, TypeScript, Tailwind CSS, ESLint) tanpa menghapus folder `docs/`, `diagram_images/`, `scripts/`, dan file SRS yang sudah ada.
-- [ ] Susun struktur direktori modular (`NFR-17`):
+- [x] Inisialisasi Next.js (App Router, TypeScript, Tailwind CSS, ESLint) tanpa menghapus folder `docs/`, `diagram_images/`, `scripts/`, dan file SRS yang sudah ada.
+- [x] Susun struktur direktori modular (`NFR-17`):
   - `src/app/` (halaman publik & admin + API Route Handlers)
   - `src/components/` (komponen UI terpisah publik & admin)
   - `src/services/` (logika bisnis: `availability`, `booking`, `payment`, `whatsapp`, `report`)
   - `src/lib/` (koneksi Prisma, auth session, validasi Zod, normalisasi WA)
-- [ ] Buat `.env.example` (`DATABASE_URL`, `AUTH_SECRET`, `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN`, `CRON_SECRET`).
-- [ ] Definisikan `prisma/schema.prisma` mengacu penuh pada `docs/tabel-relasi.md`:
+- [x] Buat `.env.example` (`DATABASE_URL`, `AUTH_SECRET`, `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN`, `CRON_SECRET`).
+- [x] Definisikan `prisma/schema.prisma` mengacu penuh pada `docs/tabel-relasi.md`:
   - Tabel: `Homestay`, `Admin`, `Kamar`, `Fasilitas`, `KamarFasilitas`, `Foto`, `Tamu`, `Reservasi`, `Pembayaran`, `Pembatalan`, `BlokirTanggal`, `Notifikasi`, `DestinasiWisata`
   - Tambahkan indeks pencarian (`NFR-04`): `kode_pesanan`, `tanggal_check_in`, `tanggal_check_out`, `id_kamar`, `status_reservasi`, `no_whatsapp`.
-- [ ] Jalankan migrasi database (`npx prisma migrate dev`) dan buat `prisma/seed.ts` (profil awal Homestay Cendana, 1 akun Admin default, contoh kamar AC/Non-AC, fasilitas, dan destinasi wisata Sawahlunto).
+- [ ] Jalankan migrasi database (`npx prisma migrate dev`) setelah PostgreSQL aktif, dan jalankan `prisma/seed.ts` (profil awal Homestay Cendana, 1 akun Admin default, contoh kamar AC/Non-AC, fasilitas, dan destinasi wisata Sawahlunto).
 
 ### Verifikasi & Git Milestone:
 - `npx prisma validate`, `npx tsc --noEmit`, dan `npm run build` sukses.
+- **Branch**: `chore/fase-0-setup`
 - **Saran Commit**: `chore: init nextjs, tailwind, postgresql prisma schema, and seed data`
 
 ---
@@ -42,6 +43,7 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 
 ### Verifikasi & Git Milestone:
 - Uji akses `/admin` tanpa login ter-redirect ke `/login`, akses `/api/admin/*` mengembalikan `401`, login gagal 5x terblokir 5 menit, login valid berhasil masuk & logout menghapus cookie.
+- **Branch**: `feat/fase-1-auth`
 - **Saran Commit**: `feat(auth): implement admin authentication, session middleware, and rate limiting`
 
 ---
@@ -59,6 +61,7 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 
 ### Verifikasi & Git Milestone:
 - Uji filter tanggal mengembalikan hanya kamar yang kosong & aktif, waktu respons pencarian cepat (`< 1.5s`), UI rapi di viewport mobile (360px) dan desktop.
+- **Branch**: `feat/fase-2-public-catalog`
 - **Saran Commit**: `feat(public): build homepage, responsive room catalog, and availability search`
 
 ---
@@ -78,6 +81,7 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 
 ### Verifikasi & Git Milestone:
 - Uji pembuatan reservasi mengunci kamar selama 5 jam, upload file > 2MB atau non-gambar/PDF ditolak, pelacakan dengan kode + WA menampilkan status & sisa tagihan dengan benar.
+- **Branch**: `feat/fase-3-guest-booking`
 - **Saran Commit**: `feat(booking): implement guest checkout with row-locking, 5h timer, and tracking`
 
 ---
@@ -98,6 +102,7 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 
 ### Verifikasi & Git Milestone:
 - Uji konfirmasi DP mengubah status ke `DIKONFIRMASI` dan mengurangi sisa tagihan, penolakan tanpa alasan ditolak sistem, pelunasan menjadikan sisa tagihan Rp 0.
+- **Branch**: `feat/fase-4-admin-dashboard-dp`
 - **Saran Commit**: `feat(admin): build dashboard metrics, occupancy calendar, and dp verification`
 
 ---
@@ -119,6 +124,7 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 
 ### Verifikasi & Git Milestone:
 - Uji blokir tanggal ditolak saat bertabrakan dengan booking terkonfirmasi, soft delete menyembunyikan kamar dari publik tapi mempertahankan riwayat reservasi, alur pengajuan & persetujuan batal melepaskan kamar kembali.
+- **Branch**: `feat/fase-5-operations-crud`
 - **Saran Commit**: `feat(operations): implement room crud, manual booking, date blocking, and cancellations`
 
 ---
@@ -139,6 +145,7 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 
 ### Verifikasi & Git Milestone:
 - Uji endpoint cron membatalkan pesanan kedaluwarsa, gagal kirim WA tidak me-rollback transaksi reservasi, ekspor Excel/PDF menghasilkan data sesuai filter periode.
+- **Branch**: `feat/fase-6-automation-cms-reports`
 - **Saran Commit**: `feat(automation): add auto-cancel cron, async whatsapp gateway, cms, and reports`
 
 ---
@@ -155,24 +162,32 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 
 ### Verifikasi & Git Milestone:
 - Seluruh test & production build lulus tanpa warning/error kritis.
+- **Branch**: `test/fase-7-verification`
 - **Saran Commit**: `test: verify concurrency, security, responsiveness, and finalize docs`
 
 ---
 
-## Panduan Git & Push ke GitHub (Per Fase)
+## Panduan Git, Branching Per Fitur & Push ke GitHub
 
-1. **Pastikan `.gitignore` Aman** (sebelum *commit* pertama di Fase 0):
-   - Wajib mengabaikan `.env`, `.env.local`, `node_modules/`, `.next/`, serta folder upload bukti transfer lokal (misal `storage/uploads/` atau `public/uploads/`) agar kredensial dan data sensitif tidak ikut ter-push.
-2. **Alur Kerja Setiap Selesai 1 Fase**:
+1. **Pastikan `.gitignore` Aman**:
+   - Mengabaikan `.env`, `.env.local`, `node_modules/`, `.next/`, serta folder upload bukti transfer lokal (`storage/uploads/` atau `public/uploads/`).
+2. **Buat Branch Baru Sebelum Memulai Setiap Fase/Fitur**:
+   - Agar progres tiap fitur terlihat jelas di GitHub dan branch `main` tetap aman jika terjadi error:
+     ```bash
+     git checkout main
+     git pull origin main
+     git checkout -b <nama-branch-fase>
+     ```
+3. **Verifikasi, Commit & Push Otomatis Setelah Fase Selesai**:
    - Jalankan verifikasi: `npm run lint`, `npx tsc --noEmit`, dan `npm run build`.
-   - Periksa perubahan: `git status`
-   - Staging & commit sesuai saran pesan commit fase terkait:
+   - Setelah verifikasi **lulus**, langsung *commit* dan *push* branch fitur tersebut ke GitHub, lalu *merge* ke `main`:
      ```bash
      git add .
-     git commit -m "pesan-commit-fase"
-     ```
-   - Push ke GitHub:
-     ```bash
+     git commit -m "<pesan-commit-fase>"
+     git push -u origin <nama-branch-fase>
+     git checkout main
+     git merge --no-ff <nama-branch-fase> -m "merge: <nama-branch-fase> into main"
      git push origin main
      ```
-     *(Opsional jika memakai branch per fase: buat branch `git checkout -b feat/fase-x`, push ke `origin feat/fase-x`, lalu merge ke `main`).*
+4. **Rollback Aman Jika Ada Error**:
+   - Jika terjadi error di branch fitur, `main` tidak terganggu. Cukup kembali ke `main` (`git checkout main`) atau reset ke commit stabil sebelumnya.

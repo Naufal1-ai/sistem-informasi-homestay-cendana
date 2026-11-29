@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusReservasi {
+  MENUNGGU_DP
+  MENUNGGU_VERIFIKASI
+  DIKONFIRMASI
+  CHECK_IN
+  SELESAI
+  DIBATALKAN
+  DP_DITOLAK
+  DIAJUKAN_BATAL
+}
+
+enum StatusPembayaran {
+  MENUNGGU_VERIFIKASI
+  DITERIMA
+  DITOLAK
+  LUNAS
+}
+
+enum StatusPembatalan {
+  DIAJUKAN
+  DISETUJUI
+  DITOLAK
+}
+
+enum SumberReservasi {
+  ONLINE
+  WHATSAPP
+  WALK_IN
+  TELEPON
+  TRAVELOKA
+  TIKET_COM
+}
+
+model Homestay {
+  idHomestay  Int             @id @default(autoincrement()) @map("id_homestay")
+  nama        String          @db.VarChar(100)
+  alamat      String          @db.Text
+  deskripsi   String          @db.Text
+  noWhatsapp  String          @map("no_whatsapp") @db.VarChar(20)
+  email       String          @db.VarChar(100)
+  jamCheckIn  String          @default("14:00") @map("jam_check_in") @db.VarChar(10)
+  jamCheckOut String          @default("12:00") @map("jam_check_out") @db.VarChar(10)
+  kamar       Kamar[]
+  foto        Foto[]
+  konten      KontenHalaman[]
+
+  @@map("homestay")
+}
+
+model Admin {
+  idAdmin         Int               @id @default(autoincrement()) @map("id_admin")
+  namaLengkap     String            @map("nama_lengkap") @db.VarChar(150)
+  username        String            @unique @db.VarChar(50)
+  passwordHash    String            @map("password_hash") @db.VarChar(255)
+  reservasiManual Reservasi[]
+  blokirTanggal   BlokirTanggal[]
+  pembatalan      Pembatalan[]
+  destinasi       DestinasiWisata[]
+  konten          KontenHalaman[]
+
+  @@map("admin")
+}
+
+model Kamar {
+  idKamar       Int              @id @default(autoincrement()) @map("id_kamar")
+  idHomestay    Int              @map("id_homestay")
+  namaKamar     String           @map("nama_kamar") @db.VarChar(100)
+  tipe          String           @db.VarChar(50)
+  kapasitas     Int
+  harga         Decimal          @db.Decimal(12, 2)
+  deskripsi     String           @db.Text
+  statusAktif   Boolean          @default(true) @map("status_aktif")
+  homestay      Homestay         @relation(fields: [idHomestay], references: [idHomestay])
+  fasilitas     KamarFasilitas[]
+  foto          Foto[]
+  reservasi     Reservasi[]
+  blokirTanggal BlokirTanggal[]
+
+  @@index([statusAktif], map: "idx_kamar_status_aktif")
+  @@map("kamar")
+}
+
+model Fasilitas {
+  idFasilitas   Int              @id @default(autoincrement()) @map("id_fasilitas")
+  namaFasilitas String           @map("nama_fasilitas") @db.VarChar(100)
+  ikon          String           @db.VarChar(50)
+  kamar         KamarFasilitas[]
+
+  @@map("fasilitas")
+}
+
+model KamarFasilitas {
+  idKamar     Int       @map("id_kamar")
+  idFasilitas Int       @map("id_fasilitas")
+  kamar       Kamar     @relation(fields: [idKamar], references: [idKamar], onDelete: Cascade)
+  fasilitas   Fasilitas @relation(fields: [idFasilitas], references: [idFasilitas], onDelete: Cascade)
+
+  @@id([idKamar, idFasilitas])
+  @@map("kamar_fasilitas")
+}
+
+model BlokirTanggal {
+  idBlokir       Int      @id @default(autoincrement()) @map("id_blokir")
+  idKamar        Int      @map("id_kamar")
+  idAdmin        Int      @map("id_admin")
+  tanggalMulai   DateTime @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime @map("tanggal_selesai") @db.Date
+  alasan         String   @db.VarChar(255)
+  createdAt      DateTime @default(now()) @map("created_at")
+  kamar          Kamar    @relation(fields: [idKamar], references: [idKamar])
+  admin          Admin    @relation(fields: [idAdmin], references: [idAdmin])
+
+  @@index([idKamar, tanggalMulai, tanggalSelesai], map: "idx_blokir_kamar_tanggal")
+  @@map("blokir_tanggal")
+}
+
+model Tamu {
+  idTamu      Int         @id @default(autoincrement()) @map("id_tamu")
+  namaLengkap String      @map("nama_lengkap") @db.VarChar(150)
+  noWhatsapp  String      @map("no_whatsapp") @db.VarChar(20)
+  email       String?     @db.VarChar(100)
+  reservasi   Reservasi[]
+
+  @@index([noWhatsapp], map: "idx_tamu_no_whatsapp")
+  @@map("tamu")
+}
+
+model Reservasi {
+  idReservasi     Int             @id @default(autoincrement()) @map("id_reservasi")
+  kodePesanan     String          @unique @map("kode_pesanan") @db.VarChar(30)
+  idTamu          Int             @map("id_tamu")
+  idKamar         Int             @map("id_kamar")
+  idAdmin         Int?            @map("id_admin")
+  tanggalCheckIn  DateTime        @map("tanggal_check_in") @db.Date
+  tanggalCheckOut DateTime        @map("tanggal_check_out") @db.Date
+  jumlahTamu      Int             @map("jumlah_tamu")
+  totalHarga      Decimal         @map("total_harga") @db.Decimal(12, 2)
+  totalDibayar    Decimal         @default(0) @map("total_dibayar") @db.Decimal(12, 2)
+  sisaTagihan     Decimal         @map("sisa_tagihan") @db.Decimal(12, 2)
+  statusReservasi StatusReservasi @default(MENUNGGU_DP) @map("status_reservasi")
+  sumberReservasi SumberReservasi @default(ONLINE) @map("sumber_reservasi")
+  catatan         String?         @db.Text
+  batasBayarDp    DateTime        @map("batas_bayar_dp")
+  waktuDibuat     DateTime        @default(now()) @map("waktu_dibuat")
+
+  tamu       Tamu         @relation(fields: [idTamu], references: [idTamu])
+  kamar      Kamar        @relation(fields: [idKamar], references: [idKamar])
+  admin      Admin?       @relation(fields: [idAdmin], references: [idAdmin])
+  pembayaran Pembayaran[]
+  pembatalan Pembatalan?
+  notifikasi Notifikasi[]
+
+  @@index([kodePesanan], map: "idx_reservasi_kode_pesanan")
+  @@index([idKamar, tanggalCheckIn, tanggalCheckOut], map: "idx_reservasi_kamar_tanggal")
+  @@index([statusReservasi], map: "idx_reservasi_status")
+  @@map("reservasi")
+}
+
+model Pembayaran {
+  idPembayaran     Int              @id @default(autoincrement()) @map("id_pembayaran")
+  idReservasi      Int              @map("id_reservasi")
+  jenisPembayaran  String           @map("jenis_pembayaran") @db.VarChar(30)
+  jumlah           Decimal          @db.Decimal(12, 2)
+  metode           String           @db.VarChar(30)
+  buktiBayar       String?          @map("bukti_bayar") @db.VarChar(255)
+  statusPembayaran StatusPembayaran @default(MENUNGGU_VERIFIKASI) @map("status_pembayaran")
+  catatanAdmin     String?          @map("catatan_admin") @db.Text
+  waktuBayar       DateTime         @default(now()) @map("waktu_bayar")
+  waktuVerifikasi  DateTime?        @map("waktu_verifikasi")
+
+  reservasi Reservasi @relation(fields: [idReservasi], references: [idReservasi])
+
+  @@index([idReservasi], map: "idx_pembayaran_reservasi")
+  @@map("pembayaran")
+}
+
+model Pembatalan {
+  idPembatalan     Int              @id @default(autoincrement()) @map("id_pembatalan")
+  idReservasi      Int              @unique @map("id_reservasi")
+  idAdmin          Int?             @map("id_admin")
+  alasan           String           @db.Text
+  statusPembatalan StatusPembatalan @default(DIAJUKAN) @map("status_pembatalan")
+  catatanAdmin     String?          @map("catatan_admin") @db.Text
+  waktuPengajuan   DateTime         @default(now()) @map("waktu_pengajuan")
+  waktuKeputusan   DateTime?        @map("waktu_keputusan")
+
+  reservasi Reservasi @relation(fields: [idReservasi], references: [idReservasi])
+  admin     Admin?    @relation(fields: [idAdmin], references: [idAdmin])
+
+  @@map("pembatalan")
+}
+
+model Notifikasi {
+  idNotifikasi Int       @id @default(autoincrement()) @map("id_notifikasi")
+  idReservasi  Int?      @map("id_reservasi")
+  penerima     String    @db.VarChar(20)
+  jenis        String    @db.VarChar(50)
+  pesan        String    @db.Text
+  statusKirim  String    @map("status_kirim") @db.VarChar(20)
+  waktuKirim   DateTime  @default(now()) @map("waktu_kirim")
+
+  reservasi Reservasi? @relation(fields: [idReservasi], references: [idReservasi])
+
+  @@index([idReservasi], map: "idx_notifikasi_reservasi")
+  @@map("notifikasi")
+}
+
+model DestinasiWisata {
+  idDestinasi       Int     @id @default(autoincrement()) @map("id_destinasi")
+  idAdmin           Int     @map("id_admin")
+  namaDestinasi     String  @map("nama_destinasi") @db.VarChar(150)
+  deskripsi         String  @db.Text
+  lokasi            String  @db.VarChar(255)
+  jarakDariHomestay Decimal @map("jarak_dari_homestay") @db.Decimal(5, 2)
+
+  admin Admin  @relation(fields: [idAdmin], references: [idAdmin])
+  foto  Foto[]
+
+  @@map("destinasi_wisata")
+}
+
+model KontenHalaman {
+  idKonten       Int      @id @default(autoincrement()) @map("id_konten")
+  idAdmin        Int      @map("id_admin")
+  idHomestay     Int      @map("id_homestay")
+  namaHalaman    String   @map("nama_halaman") @db.VarChar(50)
+  judul          String   @db.VarChar(150)
+  isi            String   @db.Text
+  terakhirDiubah DateTime @updatedAt @map("terakhir_diubah")
+
+  admin    Admin    @relation(fields: [idAdmin], references: [idAdmin])
+  homestay Homestay @relation(fields: [idHomestay], references: [idHomestay])
+
+  @@map("konten_halaman")
+}
+
+model Foto {
+  idFoto      Int              @id @default(autoincrement()) @map("id_foto")
+  idHomestay  Int?             @map("id_homestay")
+  idKamar     Int?             @map("id_kamar")
+  idDestinasi Int?             @map("id_destinasi")
+  url         String           @db.VarChar(255)
+  keterangan  String?          @db.VarChar(255)
+  urutan      Int              @default(1)
+
+  homestay  Homestay?        @relation(fields: [idHomestay], references: [idHomestay])
+  kamar     Kamar?           @relation(fields: [idKamar], references: [idKamar])
+  destinasi DestinasiWisata? @relation(fields: [idDestinasi], references: [idDestinasi])
+
+  @@map("foto")
+}
