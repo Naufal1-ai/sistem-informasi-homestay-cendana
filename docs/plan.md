@@ -34,12 +34,12 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Referensi Wireframe**: `docs/wireframe/WF05-login-admin.png`
 
 ### Checklist Pekerjaan:
-- [ ] Implementasi helper password hashing (`bcrypt` / `argon2`, minimal 10 *salt rounds* — `NFR-09`).
-- [ ] Implementasi session cookie (`HttpOnly`, `SameSite=Lax`, `Secure` di production, auto-expire 60 menit inaktivitas — `FR-01`, `NFR-10`, `NFR-11`).
-- [ ] Implementasi *rate limiter* login (5x gagal berturut-turut $\rightarrow$ kunci 5 menit — `NFR-12`).
-- [ ] Buat API `POST /api/auth/login` dan `POST /api/auth/logout` (`FR-01`, `FR-03`).
-- [ ] Buat middleware / guard rute untuk `/admin/*` (redirect `/login`) dan `/api/admin/*` (kembalikan HTTP `401 Unauthorized` — `FR-02`, `NFR-08`).
-- [ ] Bangun UI halaman `/login` sesuai `WF05` dengan pesan galat generik *"Username atau kata sandi salah"*.
+- [x] Implementasi helper password hashing (`bcrypt` / `argon2`, minimal 10 *salt rounds* — `NFR-09`).
+- [x] Implementasi session cookie (`HttpOnly`, `SameSite=Lax`, `Secure` di production, auto-expire 60 menit inaktivitas — `FR-01`, `NFR-10`, `NFR-11`).
+- [x] Implementasi *rate limiter* login (5x gagal berturut-turut $\rightarrow$ kunci 5 menit — `NFR-12`).
+- [x] Buat API `POST /api/auth/login` dan `POST /api/auth/logout` (`FR-01`, `FR-03`).
+- [x] Buat middleware / guard rute untuk `/admin/*` (redirect `/login`) dan `/api/admin/*` (kembalikan HTTP `401 Unauthorized` — `FR-02`, `NFR-08`).
+- [x] Bangun UI halaman `/login` sesuai `WF05` dengan pesan galat generik *"Username atau kata sandi salah"*.
 
 ### Verifikasi & Git Milestone:
 - Uji akses `/admin` tanpa login ter-redirect ke `/login`, akses `/api/admin/*` mengembalikan `401`, login gagal 5x terblokir 5 menit, login valid berhasil masuk & logout menghapus cookie.
