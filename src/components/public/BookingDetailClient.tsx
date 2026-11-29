@@ -1,0 +1,326 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Clock,
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+  CreditCard,
+} from "lucide-react";
+import { formatRupiah } from "@/components/public/RoomCard";
+
+export interface BookingDetailView {
+  idReservasi: number;
+  kodePesanan: string;
+  tanggalCheckIn: string;
+  tanggalCheckOut: string;
+  nights: number;
+  jumlahTamu: number;
+  totalHarga: number;
+  minimalDp: number;
+  totalDibayar: number;
+  sisaTagihan: number;
+  statusReservasi: string;
+  batasBayarDp: string;
+  tamu: {
+    namaLengkap: string;
+    noWhatsapp: string;
+    email: string | null;
+  };
+  kamar: {
+    namaKamar: string;
+    tipe: string;
+    harga: number;
+  };
+  pembayaran: {
+    idPembayaran: number;
+    jenisPembayaran: string;
+    jumlah: number;
+    metode: string;
+    buktiBayar: string | null;
+    statusPembayaran: string;
+    catatanAdmin: string | null;
+    waktuBayar: string;
+  }[];
+}
+
+function formatCountdown(ms: number): string {
+  if (ms <= 0) return "00:00:00";
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
+}
+
+const STATUS_BADGE: Record<string, string> = {
+  MENUNGGU_DP: "bg-amber-100 text-amber-800",
+  MENUNGGU_VERIFIKASI: "bg-blue-100 text-blue-800",
+  DIKONFIRMASI: "bg-emerald-100 text-emerald-800",
+  CHECK_IN: "bg-teal-100 text-teal-800",
+  SELESAI: "bg-slate-200 text-slate-800",
+  DIBATALKAN: "bg-red-100 text-red-800",
+  DP_DITOLAK: "bg-rose-100 text-rose-800",
+  DIAJUKAN_BATAL: "bg-orange-100 text-orange-800",
+};
+
+export function BookingDetailClient({
+  booking,
+}: {
+  booking: BookingDetailView;
+}) {
+  const router = useRouter();
+  const [remainingMs, setRemainingMs] = useState<number>(() =>
+    Math.max(0, new Date(booking.batasBayarDp).getTime() - Date.now())
+  );
+  const [metode, setMetode] = useState("Transfer Bank");
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    if (booking.statusReservasi !== "MENUNGGU_DP") return;
+    const timer = setInterval(() => {
+      setRemainingMs(
+        Math.max(0, new Date(booking.batasBayarDp).getTime() - Date.now())
+      );
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [booking.batasBayarDp, booking.statusReservasi]);
+
+  const canUploadDp =
+    booking.statusReservasi === "MENUNGGU_DP" ||
+    booking.statusReservasi === "DP_DITOLAK";
+
+  async function handleUpload(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!file) {
+      setError("Pilih file bukti transfer terlebih dahulu.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("metode", metode);
+      fd.append("jumlah", String(booking.minimalDp));
+
+      const res = await fetch(
+        `/api/public/bookings/${booking.kodePesanan}/upload-dp`,
+        {
+          method: "POST",
+          body: fd,
+        }
+      );
+
+      const data = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Gagal mengunggah bukti pembayaran.");
+        return;
+      }
+
+      setSuccess(
+        data.message ??
+          "Bukti pembayaran berhasil diunggah. Menunggu verifikasi Admin."
+      );
+      router.refresh();
+    } catch {
+      setError("Terjadi gangguan koneksi saat mengunggah berkas.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header Kode & Status */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-slate-500">Kode Pesanan</p>
+            <h1 className="text-2xl font-bold tracking-wide text-slate-900">
+              {booking.kodePesanan}
+            </h1>
+          </div>
+          <span
+            className={`rounded-full px-3.5 py-1 text-xs font-bold ${
+              STATUS_BADGE[booking.statusReservasi] ??
+              "bg-slate-100 text-slate-800"
+            }`}
+          >
+            {booking.statusReservasi}
+          </span>
+        </div>
+
+        {booking.statusReservasi === "MENUNGGU_DP" && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-center gap-2.5 text-amber-900">
+              <Clock className="h-5 w-5 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold">
+                  Batas Waktu Pembayaran DP (Kunci Kamar 5 Jam)
+                </p>
+                <p className="text-xs text-amber-700">
+                  Unggah bukti bayar sebelum timer habis agar pesanan tidak
+                  batal otomatis.
+                </p>
+              </div>
+            </div>
+            <span className="font-mono text-xl font-bold text-amber-900">
+              {formatCountdown(remainingMs)}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Rincian Pesanan */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-base font-bold text-slate-900">
+            Rincian Reservasi
+          </h2>
+          <dl className="mt-4 space-y-2.5 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Nama Tamu</dt>
+              <dd className="font-semibold text-slate-900">
+                {booking.tamu.namaLengkap}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">No. WhatsApp</dt>
+              <dd className="font-medium text-slate-900">
+                +{booking.tamu.noWhatsapp}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Kamar</dt>
+              <dd className="font-semibold text-slate-900">
+                {booking.kamar.namaKamar} ({booking.kamar.tipe})
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Tanggal Menginap</dt>
+              <dd className="font-medium text-slate-900">
+                {booking.tanggalCheckIn} s/d {booking.tanggalCheckOut} (
+                {booking.nights} malam)
+              </dd>
+            </div>
+            <div className="flex justify-between border-t border-slate-100 pt-2.5">
+              <dt className="text-slate-600">Total Biaya Sewa</dt>
+              <dd className="font-bold text-slate-900">
+                {formatRupiah(booking.totalHarga)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-emerald-700 font-medium">Minimal DP (50%)</dt>
+              <dd className="font-bold text-emerald-700">
+                {formatRupiah(booking.minimalDp)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-600">Sisa Tagihan</dt>
+              <dd className="font-semibold text-slate-900">
+                {formatRupiah(booking.sisaTagihan)}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Instruksi Transfer & Form Upload DP */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <CreditCard className="h-5 w-5 text-emerald-700" />
+            Pembayaran DP &amp; Unggah Bukti Transfer
+          </h2>
+
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+            <p className="font-bold text-slate-900">
+              Rekening Resmi Homestay Cendana:
+            </p>
+            <p className="mt-1">Bank Nagari / BRI: 1234-01-009876-50-1</p>
+            <p>Atas Nama: Pemilik Homestay Cendana Sawahlunto</p>
+            <p className="mt-1.5 font-semibold text-emerald-800">
+              Nominal DP Wajib: {formatRupiah(booking.minimalDp)}
+            </p>
+          </div>
+
+          {success && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{success}</span>
+            </div>
+          )}
+
+          {error && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {canUploadDp ? (
+            <form onSubmit={handleUpload} className="mt-4 space-y-4">
+              <div>
+                <label
+                  htmlFor="dp-metode"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Metode Pembayaran
+                </label>
+                <select
+                  id="dp-metode"
+                  value={metode}
+                  onChange={(e) => setMetode(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                >
+                  <option value="Transfer Bank">Transfer Bank</option>
+                  <option value="QRIS">QRIS</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dp-file"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Unggah Bukti Transfer (JPG, PNG, atau PDF · Maks. 2 MB)
+                </label>
+                <input
+                  id="dp-file"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-700"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={uploading}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+              >
+                <Upload className="h-4 w-4" />
+                {uploading ? "Mengunggah..." : "Kirim Bukti Pembayaran"}
+              </button>
+            </form>
+          ) : (
+            <p className="mt-4 text-xs text-slate-600">
+              Status saat ini: <strong>{booking.statusReservasi}</strong>.{" "}
+              {booking.statusReservasi === "MENUNGGU_VERIFIKASI"
+                ? "Admin akan segera memverifikasi bukti pembayaran Anda."
+                : ""}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

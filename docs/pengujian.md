@@ -12,7 +12,7 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | **Fase 0** | Inisialisasi Proyek, Skema PostgreSQL & Build | ✅ Lulus | 2026-11-29 |
 | **Fase 1** | Autentikasi Admin, Cookie Sesi, Middleware & Rate Limit | ✅ Lulus | 2026-11-29 |
 | **Fase 2** | Halaman Publik, Katalog Kamar & Cek Ketersediaan | ✅ Lulus | 2026-11-29 |
-| **Fase 3** | Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak | ⏳ Belum Diuji | - |
+| **Fase 3** | Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak | ✅ Lulus | 2026-11-29 |
 | **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ⏳ Belum Diuji | - |
 | **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ⏳ Belum Diuji | - |
 | **Fase 6** | Cron Auto-Cancel 5 Jam, WhatsApp Gateway, CMS & Laporan | ⏳ Belum Diuji | - |
@@ -82,14 +82,28 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 
 ---
 
-## 4. Rencana Pengujian Fase 3 — Guest Checkout, Room Locking & Upload DP (`FR-11..14`, `FR-27`, `NFR-05`, `NFR-13`)
+## 4. Pengujian Fase 3 — Guest Checkout, Room Locking & Upload DP (`FR-11..14`, `FR-27`, `NFR-05`, `NFR-13`)
 
-| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
-| :--- | :--- | :--- | :---: |
-| **TC-301** | Submit reservasi tamu baru dengan nomor WA format `0812...`. | Nomor dinormalisasi ke `62812...`, `kode_pesanan` unik terbuat, status `MENUNGGU_DP`, `batas_bayar_dp = +5 jam`. | ⏳ |
-| **TC-302** | Unggah file bukti transfer berformat `.exe`/`.txt` atau ukuran $> 2$ MB. | Ditolak server dengan HTTP `400` (`FR-14`, `NFR-13`). | ⏳ |
-| **TC-303** | Unggah bukti transfer valid (`.jpg`/`.png`/`.pdf` $\le 2$ MB). | File disimpan dengan nama acak UUID, status berubah ke `MENUNGGU_VERIFIKASI`. | ⏳ |
-| **TC-304** | Lacak reservasi di `/lacak` menggunakan `kode_pesanan` + `no_whatsapp`. | Menampilkan status terkini, nominal DP, dan sisa tagihan (`FR-27`). | ⏳ |
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-301** | Submit reservasi tamu baru dengan nomor WA format `081234567890` & uji pemesanan bentrok ulang. | Nomor dinormalisasi ke `6281234567890`, `kode_pesanan` unik terbuat (`MENUNGGU_DP`, +5 jam), bentrok ditolak `409`. | `201` (`HSC-2026-90FEDF`, total `500000`, DP `250000`); bentrok `409`. | ✅ Lulus |
+| **TC-302** | Unggah file bukti transfer berformat ilegal (`.txt`) ke `/upload-dp`. | Ditolak server dengan HTTP `400` (`FR-14`, `NFR-13`). | HTTP `400` (*"Format berkas tidak valid..."*). | ✅ Lulus |
+| **TC-303** | Unggah bukti transfer valid (`.png` $\le 2$ MB). | File disimpan dengan nama acak UUID, status berubah ke `MENUNGGU_VERIFIKASI`. | HTTP `200`, status `MENUNGGU_VERIFIKASI`, nama file UUID. | ✅ Lulus |
+| **TC-304** | Lacak reservasi di `/lacak` & `/api/public/bookings/track` menggunakan `kode_pesanan` + `no_whatsapp`. | Menampilkan status terkini, nominal DP, dan sisa tagihan (`FR-27`). | HTTP `200`, WA terverifikasi `6281234567890`. | ✅ Lulus |
+
+### Bukti Tangkapan Layar Pengujian Fase 3
+
+1. **Formulir Pemesanan Kamar (Guest Checkout — `/reservasi/baru`)**
+   ![Form Booking](test-screenshots/fase3-booking-form.png)
+
+2. **Detail Pesanan & Countdown Timer 5 Jam (`/reservasi/[kode]`)**
+   ![Countdown DP](test-screenshots/fase3-booking-countdown.png)
+
+3. **Halaman Lacak Status Reservasi Mandiri (`/lacak`)**
+   ![Lacak Status](test-screenshots/fase3-track-booking.png)
+
+4. **Status Setelah Unggah Bukti Pembayaran (`MENUNGGU_VERIFIKASI`)**
+   ![Upload Sukses](test-screenshots/fase3-upload-success.png)
 
 ---
 
