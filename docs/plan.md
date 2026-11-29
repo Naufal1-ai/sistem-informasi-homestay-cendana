@@ -90,15 +90,15 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Referensi Wireframe**: `WF04-dashboard-admin.png`, `WF07-detail-verifikasi-dp.png`
 
 ### Checklist Pekerjaan:
-- [ ] Buat API & halaman `/admin` (Dasbor Utama sesuai `WF04`):
+- [x] Buat API & halaman `/admin` (Dasbor Utama sesuai `WF04`):
   - Kartu metrik: total reservasi aktif bulan ini, `MENUNGGU_VERIFIKASI`, jadwal *Check-in* hari ini, *Check-out* hari ini, estimasi pendapatan (`FR-04`).
   - Kalender interaktif jadwal *check-in/check-out*, kamar terisi, dan blokir tanggal (`FR-05`).
   - Daftar *alert* reservasi mendekati batas 5 jam & belum diverifikasi (`FR-06`).
-- [ ] Buat API & halaman Verifikasi Pembayaran DP (`/admin/verifikasi-dp` atau detail reservasi sesuai `WF07`):
+- [x] Buat API & halaman Verifikasi Pembayaran DP (`/admin/verifikasi-dp` atau detail reservasi sesuai `WF07`):
   - Daftar reservasi `MENUNGGU_VERIFIKASI` + pratinjau gambar/PDF bukti transfer (`FR-15`).
   - Aksi **Konfirmasi DP Valid** $\rightarrow$ `DIKONFIRMASI`, hitung `sisa_tagihan`, kunci permanen di kalender (`FR-16`).
   - Aksi **Tolak Bukti DP** (wajib isi alasan penolakan) $\rightarrow$ `status_pembayaran = 'DITOLAK'`, `status_reservasi = 'DP_DITOLAK'` (`FR-17`).
-- [ ] Implementasi pencatatan pelunasan saat *check-in/check-out* (tunai/transfer) $\rightarrow$ `LUNAS`, `sisa_tagihan = 0`, serta update status `CHECK_IN` dan `SELESAI` (`FR-18`).
+- [x] Implementasi pencatatan pelunasan saat *check-in/check-out* (tunai/transfer) $\rightarrow$ `LUNAS`, `sisa_tagihan = 0`, serta update status `CHECK_IN` dan `SELESAI` (`FR-18`).
 
 ### Verifikasi & Git Milestone:
 - Uji konfirmasi DP mengubah status ke `DIKONFIRMASI` dan mengurangi sisa tagihan, penolakan tanpa alasan ditolak sistem, pelunasan menjadikan sisa tagihan Rp 0.
