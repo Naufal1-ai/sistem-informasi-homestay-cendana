@@ -21,7 +21,7 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 - [x] Definisikan `prisma/schema.prisma` mengacu penuh pada `docs/tabel-relasi.md`:
   - Tabel: `Homestay`, `Admin`, `Kamar`, `Fasilitas`, `KamarFasilitas`, `Foto`, `Tamu`, `Reservasi`, `Pembayaran`, `Pembatalan`, `BlokirTanggal`, `Notifikasi`, `DestinasiWisata`
   - Tambahkan indeks pencarian (`NFR-04`): `kode_pesanan`, `tanggal_check_in`, `tanggal_check_out`, `id_kamar`, `status_reservasi`, `no_whatsapp`.
-- [ ] Jalankan migrasi database (`npx prisma migrate dev`) setelah PostgreSQL aktif, dan jalankan `prisma/seed.ts` (profil awal Homestay Cendana, 1 akun Admin default, contoh kamar AC/Non-AC, fasilitas, dan destinasi wisata Sawahlunto).
+- [x] Jalankan migrasi database (`npx prisma migrate dev`) setelah PostgreSQL aktif, dan jalankan `prisma/seed.ts` (profil awal Homestay Cendana, 1 akun Admin default, contoh kamar AC/Non-AC, fasilitas, dan destinasi wisata Sawahlunto).
 
 ### Verifikasi & Git Milestone:
 - `npx prisma validate`, `npx tsc --noEmit`, dan `npm run build` sukses.
