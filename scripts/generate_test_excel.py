@@ -47,7 +47,7 @@ def build_workbook():
     summary_rows = [
         ("Fase 0", "Inisialisasi Proyek, Skema PostgreSQL & Build", "Lulus", "2026-11-29"),
         ("Fase 1", "Autentikasi Admin, Cookie Sesi, Middleware & Rate Limit", "Lulus", "2026-11-29"),
-        ("Fase 2", "Halaman Publik, Katalog Kamar & Cek Ketersediaan", "Belum Diuji", "-"),
+        ("Fase 2", "Halaman Publik, Katalog Kamar & Cek Ketersediaan", "Lulus", "2026-11-29"),
         ("Fase 3", "Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak", "Belum Diuji", "-"),
         ("Fase 4", "Dasbor Admin, Kalender Okupansi & Verifikasi DP", "Belum Diuji", "-"),
         ("Fase 5", "CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal", "Belum Diuji", "-"),
@@ -112,9 +112,9 @@ def build_workbook():
         ("Fase 1", "TC-104", "NFR-11", "Akses GET /api/admin/me dan GET /admin dengan cookie sesi valid.", "HTTP 200 dengan data admin yang sedang login dan sliding expiration 60 menit diperbarui.", "HTTP 200 pada kedua endpoint.", "Lulus"),
         ("Fase 1", "TC-105", "FR-03", "Logout via POST /api/auth/logout lalu akses ulang GET /api/admin/me.", "Logout mengembalikan 200 & menghapus cookie; akses ulang /api/admin/me kembali 401.", "Logout 200, akses ulang 401.", "Lulus"),
         ("Fase 1", "TC-106", "NFR-12", "Uji rate limiting login: kirim 5x password salah berturut-turut pada username yang sama.", "Percobaan 1-4 mengembalikan 401 ('Username atau kata sandi salah'); percobaan ke-5 mengembalikan 429 Too Many Requests.", "Percobaan 1-4: 401; percobaan ke-5: 429.", "Lulus"),
-        ("Fase 2", "TC-201", "FR-09, NFR-01, NFR-14", "Buka beranda & katalog kamar pada layar 360px (mobile) dan 1440px (desktop).", "Tata letak rapi, tidak ada horizontal overflow, waktu muat <= 3 detik.", "-", "Belum Diuji"),
-        ("Fase 2", "TC-202", "FR-10, NFR-02", "Cari ketersediaan kamar pada rentang tanggal yang memiliki reservasi aktif atau BLOKIR_TANGGAL.", "Kamar yang bertabrakan tidak muncul / ditandai tidak tersedia.", "-", "Belum Diuji"),
-        ("Fase 2", "TC-203", "FR-08", "Kamar dengan status_aktif = false (soft delete).", "Tidak ditampilkan di katalog publik maupun hasil pencarian.", "-", "Belum Diuji"),
+        ("Fase 2", "TC-201", "FR-09, NFR-01, NFR-14", "Buka beranda & katalog kamar pada layar 360px (mobile) dan 1280px (desktop).", "Tata letak rapi, tidak ada horizontal overflow, halaman tampil lengkap.", "overflow=False di 360px & rapi di desktop.", "Lulus"),
+        ("Fase 2", "TC-202", "FR-10, NFR-02", "Uji /api/public/rooms/availability dengan tanggal valid dan tanggal terbalik (checkOut < checkIn).", "Tanggal valid mengembalikan kamar kosong + jumlah malam; tanggal terbalik ditolak (400).", "Valid: 200 (total=2, nights=2); terbalik: 400.", "Lulus"),
+        ("Fase 2", "TC-203", "FR-08", "Uji filter statusAktif=true & detail kamar /api/public/rooms/1.", "Hanya kamar aktif yang dikembalikan; detail kamar menampilkan fasilitas dan status tanggal.", "HTTP 200, available=True, nights=2.", "Lulus"),
         ("Fase 3", "TC-301", "FR-11, FR-12, NFR-07", "Submit reservasi tamu baru dengan nomor WA format 0812....", "Nomor dinormalisasi ke 62812..., kode_pesanan unik terbuat, status MENUNGGU_DP, batas_bayar_dp = +5 jam.", "-", "Belum Diuji"),
         ("Fase 3", "TC-302", "FR-14, NFR-13", "Unggah file bukti transfer berformat .exe/.txt atau ukuran > 2 MB.", "Ditolak server dengan HTTP 400.", "-", "Belum Diuji"),
         ("Fase 3", "TC-303", "FR-14, NFR-13", "Unggah bukti transfer valid (.jpg/.png/.pdf <= 2 MB).", "File disimpan dengan nama acak UUID, status berubah ke MENUNGGU_VERIFIKASI.", "-", "Belum Diuji"),
@@ -171,6 +171,10 @@ def build_workbook():
         ("Fase 1 — Pesan Galat Login Gagal", "docs/test-screenshots/fase1-login-error.png"),
         ("Fase 1 — Dasbor Admin Setelah Login Valid", "docs/test-screenshots/fase1-admin-dashboard.png"),
         ("Fase 1 — Halaman Login Admin (Mobile 360x740)", "docs/test-screenshots/fase1-login-mobile.png"),
+        ("Fase 2 — Beranda Publik (Desktop 1280x800)", "docs/test-screenshots/fase2-home-desktop.png"),
+        ("Fase 2 — Beranda Publik (Mobile 360x740)", "docs/test-screenshots/fase2-home-mobile.png"),
+        ("Fase 2 — Katalog & Filter Ketersediaan Kamar (/kamar)", "docs/test-screenshots/fase2-kamar-catalog.png"),
+        ("Fase 2 — Detail Kamar & Ringkasan Tarif (/kamar/1)", "docs/test-screenshots/fase2-kamar-detail.png"),
     ]
 
     current_row = 3

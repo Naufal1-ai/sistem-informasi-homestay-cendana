@@ -52,12 +52,12 @@ Rencana kerja ini disusun **per fase** berdasarkan `Software_Requirements_Specif
 **Referensi Wireframe**: `WF01-katalog-kamar-desktop.png`, `WF02-katalog-kamar-mobile.png`
 
 ### Checklist Pekerjaan:
-- [ ] Buat service pengecekan ketersediaan kamar (`src/services/availability.ts`) sesuai `FR-10`:
+- [x] Buat service pengecekan ketersediaan kamar (`src/services/availability.ts`) sesuai `FR-10`:
   - Tolak kamar jika pada rentang tanggal ada reservasi aktif (`MENUNGGU_DP`, `MENUNGGU_VERIFIKASI`, `DIKONFIRMASI`, `CHECK_IN`, `DIAJUKAN_BATAL`) atau `BLOKIR_TANGGAL`.
   - Abaikan kamar dengan `status_aktif = false` (`FR-08`).
-- [ ] Buat API publik `GET /api/public/homestay`, `GET /api/public/rooms/availability?checkIn=...&checkOut=...&guests=...`.
-- [ ] Bangun halaman Beranda & Katalog Kamar publik (`/`, `/kamar`, `/kamar/[id]`) yang menampilkan profil homestay, daftar kamar AC/Non-AC, galeri foto, fasilitas, estimasi tarif per malam, dan info wisata Sawahlunto.
-- [ ] Pastikan tampilan *mobile-first responsive* (360px s.d. 1920px) sesuai `WF01` dan `WF02`.
+- [x] Buat API publik `GET /api/public/homestay`, `GET /api/public/rooms/availability?checkIn=...&checkOut=...&guests=...`.
+- [x] Bangun halaman Beranda & Katalog Kamar publik (`/`, `/kamar`, `/kamar/[id]`) yang menampilkan profil homestay, daftar kamar AC/Non-AC, galeri foto, fasilitas, estimasi tarif per malam, dan info wisata Sawahlunto.
+- [x] Pastikan tampilan *mobile-first responsive* (360px s.d. 1920px) sesuai `WF01` dan `WF02`.
 
 ### Verifikasi & Git Milestone:
 - Uji filter tanggal mengembalikan hanya kamar yang kosong & aktif, waktu respons pencarian cepat (`< 1.5s`), UI rapi di viewport mobile (360px) dan desktop.

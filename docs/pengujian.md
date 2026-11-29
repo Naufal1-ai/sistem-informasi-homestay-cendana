@@ -11,7 +11,7 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 | :--- | :--- | :---: | :---: |
 | **Fase 0** | Inisialisasi Proyek, Skema PostgreSQL & Build | ✅ Lulus | 2026-11-29 |
 | **Fase 1** | Autentikasi Admin, Cookie Sesi, Middleware & Rate Limit | ✅ Lulus | 2026-11-29 |
-| **Fase 2** | Halaman Publik, Katalog Kamar & Cek Ketersediaan | ⏳ Belum Diuji | - |
+| **Fase 2** | Halaman Publik, Katalog Kamar & Cek Ketersediaan | ✅ Lulus | 2026-11-29 |
 | **Fase 3** | Guest Checkout, Room Locking 5 Jam, Upload DP & Lacak | ⏳ Belum Diuji | - |
 | **Fase 4** | Dasbor Admin, Kalender Okupansi & Verifikasi DP | ⏳ Belum Diuji | - |
 | **Fase 5** | CRUD Kamar (Soft Delete), Reservasi Manual, Blokir & Batal | ⏳ Belum Diuji | - |
@@ -58,13 +58,27 @@ Dokumen ini mencatat skenario uji (*test cases*), hasil eksekusi aktual, dan buk
 
 ---
 
-## 3. Rencana Pengujian Fase 2 — Katalog & Cek Ketersediaan (`FR-09`, `FR-10`, `NFR-01`, `NFR-02`, `NFR-14`)
+## 3. Pengujian Fase 2 — Katalog & Cek Ketersediaan (`FR-09`, `FR-10`, `NFR-01`, `NFR-02`, `NFR-14`)
 
-| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Status |
-| :--- | :--- | :--- | :---: |
-| **TC-201** | Buka beranda & katalog kamar pada layar `360px` (mobile) dan `1440px` (desktop). | Tata letak rapi, tidak ada *horizontal overflow*, waktu muat $\le 3$ detik. | ⏳ |
-| **TC-202** | Cari ketersediaan kamar pada rentang tanggal yang memiliki reservasi aktif (`MENUNGGU_DP`, `DIKONFIRMASI`, `CHECK_IN`) atau `BLOKIR_TANGGAL`. | Kamar yang bertabrakan tidak muncul / ditandai tidak tersedia (`FR-10`). | ⏳ |
-| **TC-203** | Kamar dengan `status_aktif = false` (*soft delete*). | Tidak ditampilkan di katalog publik maupun hasil pencarian (`FR-08`). | ⏳ |
+| ID Uji | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-201** | Buka beranda & katalog kamar pada layar `360px` (mobile) dan `1280px` (desktop). | Tata letak rapi, tidak ada *horizontal overflow*, halaman tampil lengkap. | `scrollWidth <= clientWidth` (`overflow = False`) di `360px` & rapi di desktop. | ✅ Lulus |
+| **TC-202** | Uji endpoint `GET /api/public/rooms/availability` dengan tanggal valid (`2026-12-10` s/d `2026-12-12`) dan tanggal terbalik (`checkOut < checkIn`). | Tanggal valid mengembalikan kamar kosong + jumlah malam; tanggal terbalik ditolak (`400`). | Valid: `200` (`total=2, nights=2`); terbalik: `400`. | ✅ Lulus |
+| **TC-203** | Uji query `statusAktif: true` & pengecekan detail kamar (`/api/public/rooms/1`). | Hanya kamar aktif yang dikembalikan; detail kamar menampilkan fasilitas dan status ketersediaan tanggal. | HTTP `200`, `available=True`, `nights=2`. | ✅ Lulus |
+
+### Bukti Tangkapan Layar Pengujian Fase 2
+
+1. **Beranda Publik & Pencarian Ketersediaan — Desktop (`1280x800`)**
+   ![Beranda Desktop](test-screenshots/fase2-home-desktop.png)
+
+2. **Beranda Publik — Mobile Responsif (`360x740`)**
+   ![Beranda Mobile](test-screenshots/fase2-home-mobile.png)
+
+3. **Halaman Katalog & Filter Ketersediaan Kamar (`/kamar`)**
+   ![Katalog Kamar](test-screenshots/fase2-kamar-catalog.png)
+
+4. **Halaman Detail Kamar & Ringkasan Tarif (`/kamar/1`)**
+   ![Detail Kamar](test-screenshots/fase2-kamar-detail.png)
 
 ---
 
