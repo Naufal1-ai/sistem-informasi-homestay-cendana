@@ -69,6 +69,8 @@ export function BookingDetailClient({
   const [file, setFile] = useState<File | null>(null);
   const [cancelWa, setCancelWa] = useState("");
   const [cancelReason, setCancelReason] = useState("");
+  const [rekeningRefund, setRekeningRefund] = useState("");
+  const [confirmCancelStep, setConfirmCancelStep] = useState(false);
   const [cancelMsg, setCancelMsg] = useState("");
   const [cancelErr, setCancelErr] = useState("");
   const [cancelling, setCancelling] = useState(false);
@@ -137,6 +139,10 @@ export function BookingDetailClient({
     e.preventDefault();
     setCancelMsg("");
     setCancelErr("");
+    if (!confirmCancelStep) {
+      setConfirmCancelStep(true);
+      return;
+    }
     setCancelling(true);
     try {
       const res = await fetch(
@@ -147,15 +153,18 @@ export function BookingDetailClient({
           body: JSON.stringify({
             noWhatsapp: cancelWa,
             alasan: cancelReason,
+            rekeningRefund,
           }),
         }
       );
       const data = (await res.json()) as { message?: string; error?: string };
       if (!res.ok) {
         setCancelErr(data.error ?? "Gagal mengajukan pembatalan.");
+        setConfirmCancelStep(false);
         return;
       }
       setCancelMsg(data.message ?? "Pengajuan pembatalan terkirim.");
+      setConfirmCancelStep(false);
       router.refresh();
     } catch {
       setCancelErr("Terjadi gangguan koneksi.");
@@ -363,33 +372,69 @@ export function BookingDetailClient({
             </div>
           )}
 
-          <form
-            onSubmit={handleCancelRequest}
-            className="mt-4 grid gap-3 sm:grid-cols-3"
-          >
-            <input
-              type="tel"
-              value={cancelWa}
-              onChange={(e) => setCancelWa(e.target.value)}
-              placeholder="Verifikasi No. WhatsApp"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-              required
-            />
-            <input
-              type="text"
-              value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
-              placeholder="Alasan pembatalan (min. 5 karakter)"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-              required
-            />
-            <button
-              type="submit"
-              disabled={cancelling}
-              className="rounded-lg border border-rose-700 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-            >
-              {cancelling ? "Mengirim..." : "Ajukan Pembatalan"}
-            </button>
+          <form onSubmit={handleCancelRequest} className="mt-4 space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="tel"
+                value={cancelWa}
+                onChange={(e) => setCancelWa(e.target.value)}
+                placeholder="Verifikasi No. WhatsApp"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+                required
+              />
+              <input
+                type="text"
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="Alasan pembatalan (min. 5 karakter)"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+                required
+              />
+            </div>
+
+            {booking.totalDibayar > 0 && (
+              <input
+                type="text"
+                value={rekeningRefund}
+                onChange={(e) => setRekeningRefund(e.target.value)}
+                placeholder="Info Rekening Pengembalian DP (misal: BRI 1234567890 a.n. Budi)"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+              />
+            )}
+
+            {confirmCancelStep ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                <span>
+                  Konfirmasi Langkah 2: Yakin ingin mengajukan pembatalan untuk{" "}
+                  <strong>{booking.kodePesanan}</strong>?
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={cancelling}
+                    onClick={() => setConfirmCancelStep(false)}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={cancelling}
+                    className="rounded-lg bg-rose-700 px-3 py-1.5 font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                  >
+                    {cancelling ? "Mengirim..." : "Ya, Ajukan Pembatalan"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="submit"
+                disabled={cancelling}
+                className="rounded-lg border border-rose-700 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              >
+                Ajukan Pembatalan
+              </button>
+            )}
           </form>
         </div>
       )}

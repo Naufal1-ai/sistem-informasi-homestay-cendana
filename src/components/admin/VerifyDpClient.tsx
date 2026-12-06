@@ -39,6 +39,13 @@ export function VerifyDpClient({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    idPembayaran: number;
+    kodePesanan: string;
+    namaTamu: string;
+    jumlah: number;
+    action: "APPROVE" | "REJECT";
+  } | null>(null);
 
   async function reloadQueue() {
     const res = await fetch("/api/admin/payments/pending");
@@ -48,6 +55,28 @@ export function VerifyDpClient({
     }
   }
 
+  function requestConfirmation(
+    item: PendingDpItem,
+    idPembayaran: number,
+    jumlah: number,
+    action: "APPROVE" | "REJECT"
+  ) {
+    setError("");
+    setMessage("");
+    const catatanAdmin = rejectReasons[idPembayaran] ?? "";
+    if (action === "REJECT" && catatanAdmin.trim().length < 3) {
+      setError("Alasan penolakan wajib diisi minimal 3 karakter.");
+      return;
+    }
+    setPendingConfirm({
+      idPembayaran,
+      kodePesanan: item.kodePesanan,
+      namaTamu: item.tamu.namaLengkap,
+      jumlah,
+      action,
+    });
+  }
+
   async function handleAction(
     idPembayaran: number,
     action: "APPROVE" | "REJECT"
@@ -55,11 +84,6 @@ export function VerifyDpClient({
     setError("");
     setMessage("");
     const catatanAdmin = rejectReasons[idPembayaran] ?? "";
-
-    if (action === "REJECT" && catatanAdmin.trim().length < 3) {
-      setError("Alasan penolakan wajib diisi minimal 3 karakter.");
-      return;
-    }
 
     setBusyId(idPembayaran);
     try {
@@ -74,6 +98,7 @@ export function VerifyDpClient({
         return;
       }
       setMessage(json.message ?? "Verifikasi berhasil.");
+      setPendingConfirm(null);
       await reloadQueue();
     } finally {
       setBusyId(null);
@@ -211,7 +236,12 @@ export function VerifyDpClient({
                         type="button"
                         disabled={busyId === pendingPayment.idPembayaran}
                         onClick={() =>
-                          handleAction(pendingPayment.idPembayaran, "REJECT")
+                          requestConfirmation(
+                            item,
+                            pendingPayment.idPembayaran,
+                            pendingPayment.jumlah,
+                            "REJECT"
+                          )
                         }
                         className="flex items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
                       >
@@ -222,7 +252,12 @@ export function VerifyDpClient({
                         type="button"
                         disabled={busyId === pendingPayment.idPembayaran}
                         onClick={() =>
-                          handleAction(pendingPayment.idPembayaran, "APPROVE")
+                          requestConfirmation(
+                            item,
+                            pendingPayment.idPembayaran,
+                            pendingPayment.jumlah,
+                            "APPROVE"
+                          )
                         }
                         className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                       >
@@ -235,6 +270,53 @@ export function VerifyDpClient({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Modal Konfirmasi 2 Langkah */}
+      {pendingConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900">
+              {pendingConfirm.action === "APPROVE"
+                ? "Konfirmasi 2 Langkah: Terima Pembayaran DP"
+                : "Konfirmasi 2 Langkah: Tolak Bukti DP"}
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              {pendingConfirm.action === "APPROVE"
+                ? `Pastikan dana sebesar ${formatRupiah(pendingConfirm.jumlah)} untuk pesanan ${pendingConfirm.kodePesanan} (${pendingConfirm.namaTamu}) sudah masuk ke mutasi rekening.`
+                : `Pesanan ${pendingConfirm.kodePesanan} (${pendingConfirm.namaTamu}) akan dikembalikan ke status DP_DITOLAK dan tamu diminta mengunggah ulang bukti.`}
+            </p>
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={busyId === pendingConfirm.idPembayaran}
+                onClick={() => setPendingConfirm(null)}
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={busyId === pendingConfirm.idPembayaran}
+                onClick={() =>
+                  handleAction(
+                    pendingConfirm.idPembayaran,
+                    pendingConfirm.action
+                  )
+                }
+                className={`rounded-lg px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 ${
+                  pendingConfirm.action === "APPROVE"
+                    ? "bg-emerald-700 hover:bg-emerald-800"
+                    : "bg-rose-700 hover:bg-rose-800"
+                }`}
+              >
+                {busyId === pendingConfirm.idPembayaran
+                  ? "Memproses..."
+                  : "Ya, Lanjutkan"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

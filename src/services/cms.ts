@@ -3,9 +3,16 @@ import { normalizeWhatsappNumber } from "@/lib/enums";
 
 export async function getCmsData() {
   const [homestay, destinasi] = await Promise.all([
-    prisma.homestay.findFirst(),
+    prisma.homestay.findFirst({
+      include: {
+        foto: { orderBy: [{ urutan: "asc" }, { idFoto: "asc" }] },
+      },
+    }),
     prisma.destinasiWisata.findMany({
       orderBy: { jarakDariHomestay: "asc" },
+      include: {
+        foto: { orderBy: [{ urutan: "asc" }, { idFoto: "asc" }] },
+      },
     }),
   ]);
 
@@ -16,7 +23,9 @@ export async function getCmsData() {
       namaDestinasi: d.namaDestinasi,
       deskripsi: d.deskripsi,
       lokasi: d.lokasi,
+      mapsUrl: d.mapsUrl,
       jarakDariHomestay: Number(d.jarakDariHomestay),
+      foto: d.foto,
     })),
   };
 }
@@ -27,17 +36,25 @@ export async function updateHomestayProfile(input: {
   deskripsi: string;
   noWhatsapp: string;
   email: string;
+  mapsUrl?: string | null;
   jamCheckIn: string;
   jamCheckOut: string;
 }) {
   const existing = await prisma.homestay.findFirst();
   const normalizedWa = normalizeWhatsappNumber(input.noWhatsapp);
+  const cleanMapsUrl = input.mapsUrl?.trim() ? input.mapsUrl.trim() : null;
 
   if (!existing) {
     return prisma.homestay.create({
       data: {
-        ...input,
+        nama: input.nama.trim(),
+        alamat: input.alamat.trim(),
+        deskripsi: input.deskripsi.trim(),
         noWhatsapp: normalizedWa,
+        email: input.email.trim(),
+        mapsUrl: cleanMapsUrl,
+        jamCheckIn: input.jamCheckIn.trim(),
+        jamCheckOut: input.jamCheckOut.trim(),
       },
     });
   }
@@ -50,6 +67,7 @@ export async function updateHomestayProfile(input: {
       deskripsi: input.deskripsi.trim(),
       noWhatsapp: normalizedWa,
       email: input.email.trim(),
+      mapsUrl: cleanMapsUrl,
       jamCheckIn: input.jamCheckIn.trim(),
       jamCheckOut: input.jamCheckOut.trim(),
     },
@@ -61,6 +79,7 @@ export async function createDestination(input: {
   namaDestinasi: string;
   deskripsi: string;
   lokasi: string;
+  mapsUrl?: string | null;
   jarakDariHomestay: number;
 }) {
   return prisma.destinasiWisata.create({
@@ -69,12 +88,14 @@ export async function createDestination(input: {
       namaDestinasi: input.namaDestinasi.trim(),
       deskripsi: input.deskripsi.trim(),
       lokasi: input.lokasi.trim(),
+      mapsUrl: input.mapsUrl?.trim() ? input.mapsUrl.trim() : null,
       jarakDariHomestay: input.jarakDariHomestay,
     },
   });
 }
 
 export async function deleteDestination(idDestinasi: number) {
+  await prisma.foto.deleteMany({ where: { idDestinasi } });
   return prisma.destinasiWisata.delete({
     where: { idDestinasi },
   });

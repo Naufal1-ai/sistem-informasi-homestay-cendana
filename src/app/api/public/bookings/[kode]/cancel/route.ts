@@ -8,6 +8,7 @@ import {
 const cancelSchema = z.object({
   noWhatsapp: z.string().trim().min(8),
   alasan: z.string().trim().min(5, "Alasan pembatalan minimal 5 karakter"),
+  rekeningRefund: z.string().trim().max(255).optional(),
 });
 
 export async function POST(
@@ -30,6 +31,7 @@ export async function POST(
       kodePesanan: kode,
       noWhatsapp: parsed.data.noWhatsapp,
       alasan: parsed.data.alasan,
+      rekeningRefund: parsed.data.rekeningRefund,
     });
 
     return NextResponse.json({

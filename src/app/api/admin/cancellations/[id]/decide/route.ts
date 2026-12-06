@@ -7,6 +7,9 @@ import { CancellationError, decideCancellation } from "@/services/cancellation";
 const decideSchema = z.object({
   action: z.enum(["APPROVE", "REJECT"]),
   catatanAdmin: z.string().trim().optional(),
+  statusRefund: z
+    .enum(["SUDAH_DIKEMBALIKAN", "MENUNGGU_REFUND", "TIDAK_PERLU_REFUND"])
+    .optional(),
 });
 
 export async function POST(
@@ -45,6 +48,7 @@ export async function POST(
       idAdmin: session.idAdmin,
       action: parsed.data.action,
       catatanAdmin: parsed.data.catatanAdmin,
+      statusRefund: parsed.data.statusRefund,
     });
 
     return NextResponse.json({

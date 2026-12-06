@@ -8,6 +8,7 @@ const destSchema = z.object({
   namaDestinasi: z.string().trim().min(2).max(150),
   deskripsi: z.string().trim().min(5),
   lokasi: z.string().trim().min(3).max(255),
+  mapsUrl: z.string().trim().max(500).optional().nullable(),
   jarakDariHomestay: z.coerce.number().min(0).max(500),
 });
 

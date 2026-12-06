@@ -15,12 +15,18 @@ interface BookingFormClientProps {
 }
 
 function defaultDates() {
+  const fmt = (d: Date) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(d);
   const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
   return {
-    today: today.toISOString().slice(0, 10),
-    tomorrow: tomorrow.toISOString().slice(0, 10),
+    today: fmt(today),
+    tomorrow: fmt(tomorrow),
   };
 }
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   diffNights,
   getAvailableRooms,
+  getTodayWibDate,
   parseDateOnly,
 } from "@/services/availability";
 
@@ -48,6 +49,13 @@ export async function GET(req: NextRequest) {
       checkInDate = parseDateOnly(checkIn);
       checkOutDate = parseDateOnly(checkOut);
       nights = diffNights(checkInDate, checkOutDate);
+
+      if (checkInDate < getTodayWibDate()) {
+        return NextResponse.json(
+          { error: "Tanggal check-in tidak boleh sebelum hari ini" },
+          { status: 400 }
+        );
+      }
 
       if (nights <= 0) {
         return NextResponse.json(

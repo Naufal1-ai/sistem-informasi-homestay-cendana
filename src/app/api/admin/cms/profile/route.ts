@@ -8,6 +8,7 @@ const profileSchema = z.object({
   deskripsi: z.string().trim().min(10),
   noWhatsapp: z.string().trim().min(8).max(20),
   email: z.string().trim().email().max(100),
+  mapsUrl: z.string().trim().max(500).optional().nullable(),
   jamCheckIn: z.string().trim().min(3).max(10),
   jamCheckOut: z.string().trim().min(3).max(10),
 });

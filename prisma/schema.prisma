@@ -47,6 +47,7 @@ model Homestay {
   deskripsi   String          @db.Text
   noWhatsapp  String          @map("no_whatsapp") @db.VarChar(20)
   email       String          @db.VarChar(100)
+  mapsUrl     String?         @map("maps_url") @db.VarChar(500)
   jamCheckIn  String          @default("14:00") @map("jam_check_in") @db.VarChar(10)
   jamCheckOut String          @default("12:00") @map("jam_check_out") @db.VarChar(10)
   kamar       Kamar[]
@@ -188,6 +189,9 @@ model Pembatalan {
   idReservasi      Int              @unique @map("id_reservasi")
   idAdmin          Int?             @map("id_admin")
   alasan           String           @db.Text
+  rekeningRefund   String?          @map("rekening_refund") @db.VarChar(255)
+  nominalRefund    Decimal          @default(0) @map("nominal_refund") @db.Decimal(12, 2)
+  statusRefund     String?          @map("status_refund") @db.VarChar(30)
   statusPembatalan StatusPembatalan @default(DIAJUKAN) @map("status_pembatalan")
   catatanAdmin     String?          @map("catatan_admin") @db.Text
   waktuPengajuan   DateTime         @default(now()) @map("waktu_pengajuan")
@@ -202,7 +206,8 @@ model Pembatalan {
 model Notifikasi {
   idNotifikasi Int       @id @default(autoincrement()) @map("id_notifikasi")
   idReservasi  Int?      @map("id_reservasi")
-  penerima     String    @db.VarChar(20)
+  channel      String    @default("WHATSAPP") @db.VarChar(20)
+  penerima     String    @db.VarChar(120)
   jenis        String    @db.VarChar(50)
   pesan        String    @db.Text
   statusKirim  String    @map("status_kirim") @db.VarChar(20)
@@ -220,6 +225,7 @@ model DestinasiWisata {
   namaDestinasi     String  @map("nama_destinasi") @db.VarChar(150)
   deskripsi         String  @db.Text
   lokasi            String  @db.VarChar(255)
+  mapsUrl           String? @map("maps_url") @db.VarChar(500)
   jarakDariHomestay Decimal @map("jarak_dari_homestay") @db.Decimal(5, 2)
 
   admin Admin  @relation(fields: [idAdmin], references: [idAdmin])

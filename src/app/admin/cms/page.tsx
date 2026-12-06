@@ -21,8 +21,10 @@ export default async function AdminCmsPage() {
     deskripsi: "Penginapan nyaman di Kota Sawahlunto.",
     noWhatsapp: "6281234567890",
     email: "info@homestaycendana.id",
+    mapsUrl: "",
     jamCheckIn: "14:00",
     jamCheckOut: "12:00",
+    foto: [],
   };
 
   return (

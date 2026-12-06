@@ -6,7 +6,11 @@ import {
   DP_HOLD_HOURS,
   normalizeWhatsappNumber,
 } from "@/lib/enums";
-import { diffNights, parseDateOnly } from "@/services/availability";
+import {
+  diffNights,
+  getTodayWibDate,
+  parseDateOnly,
+} from "@/services/availability";
 
 export class BookingConflictError extends Error {}
 export class BookingValidationError extends Error {}
@@ -47,6 +51,12 @@ export async function createReservationWithLock(input: CreateBookingInput) {
   if (nights <= 0) {
     throw new BookingValidationError(
       "Tanggal check-out harus lebih besar dari tanggal check-in"
+    );
+  }
+
+  if (checkInDate < getTodayWibDate()) {
+    throw new BookingValidationError(
+      "Tanggal check-in tidak boleh sebelum tanggal hari ini"
     );
   }
 

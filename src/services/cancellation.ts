@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { normalizeWhatsappNumber } from "@/lib/enums";
+import { getTodayWibDateStr } from "@/services/availability";
 
 export class CancellationError extends Error {}
 
@@ -7,6 +8,7 @@ export async function requestGuestCancellation(params: {
   kodePesanan: string;
   noWhatsapp: string;
   alasan: string;
+  rekeningRefund?: string;
 }) {
   const code = params.kodePesanan.trim().toUpperCase();
   const normalizedWa = normalizeWhatsappNumber(params.noWhatsapp);
@@ -35,7 +37,7 @@ export async function requestGuestCancellation(params: {
       );
     }
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getTodayWibDateStr();
     const checkInStr = reservasi.tanggalCheckIn.toISOString().slice(0, 10);
     if (todayStr >= checkInStr) {
       throw new CancellationError(
@@ -49,10 +51,14 @@ export async function requestGuestCancellation(params: {
       );
     }
 
+    const paidAmount = Number(reservasi.totalDibayar);
     const pembatalan = await tx.pembatalan.create({
       data: {
         idReservasi: reservasi.idReservasi,
         alasan: params.alasan.trim(),
+        rekeningRefund: params.rekeningRefund?.trim() || null,
+        nominalRefund: paidAmount,
+        statusRefund: paidAmount > 0 ? "MENUNGGU_REFUND" : "TIDAK_PERLU_REFUND",
         statusPembatalan: "DIAJUKAN",
       },
     });
@@ -88,6 +94,9 @@ export async function listAdminCancellations() {
     tanggalCheckOut: c.reservasi.tanggalCheckOut.toISOString().slice(0, 10),
     totalDibayar: Number(c.reservasi.totalDibayar),
     alasan: c.alasan,
+    rekeningRefund: c.rekeningRefund,
+    nominalRefund: Number(c.nominalRefund),
+    statusRefund: c.statusRefund,
     statusPembatalan: c.statusPembatalan,
     catatanAdmin: c.catatanAdmin,
     waktuPengajuan: c.waktuPengajuan.toISOString(),
@@ -99,6 +108,7 @@ export async function decideCancellation(params: {
   idAdmin: number;
   action: "APPROVE" | "REJECT";
   catatanAdmin?: string;
+  statusRefund?: "SUDAH_DIKEMBALIKAN" | "MENUNGGU_REFUND" | "TIDAK_PERLU_REFUND";
 }) {
   if (
     params.action === "REJECT" &&
@@ -131,6 +141,12 @@ export async function decideCancellation(params: {
       data: {
         idAdmin: params.idAdmin,
         statusPembatalan: isApprove ? "DISETUJUI" : "DITOLAK",
+        statusRefund: isApprove
+          ? params.statusRefund ??
+            (Number(pembatalan.nominalRefund) > 0
+              ? "MENUNGGU_REFUND"
+              : "TIDAK_PERLU_REFUND")
+          : "TIDAK_PERLU_REFUND",
         catatanAdmin:
           params.catatanAdmin?.trim() ||
           (isApprove ? "Disetujui Admin, kamar dilepas" : ""),

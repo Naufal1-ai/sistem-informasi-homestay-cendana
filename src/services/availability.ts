@@ -15,6 +15,19 @@ export interface RoomSummary {
   estimasiDp?: number;
 }
 
+export function getTodayWibDateStr(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+export function getTodayWibDate(): Date {
+  return parseDateOnly(getTodayWibDateStr());
+}
+
 export function parseDateOnly(dateStr: string): Date {
   return new Date(`${dateStr}T00:00:00.000Z`);
 }

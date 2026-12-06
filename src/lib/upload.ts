@@ -54,3 +54,29 @@ export async function savePaymentProofFile(file: File): Promise<string> {
 
   return `/api/uploads/${randomName}`;
 }
+
+const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/jpg", "image/png"]);
+const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png"]);
+
+export async function saveImageFile(file: File): Promise<string> {
+  if (!file || file.size === 0) {
+    throw new UploadValidationError("Berkas gambar wajib dipilih");
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new UploadValidationError("Ukuran gambar maksimal adalah 2 MB");
+  }
+  const mime = file.type.toLowerCase();
+  const origExt = path.extname(file.name).toLowerCase();
+  if (!IMAGE_MIME_TYPES.has(mime) || !IMAGE_EXTENSIONS.has(origExt)) {
+    throw new UploadValidationError(
+      "Format gambar tidak valid. Hanya diperbolehkan JPG, JPEG, atau PNG"
+    );
+  }
+  const safeExt = EXTENSION_BY_MIME[mime] ?? ".jpg";
+  const randomName = `${crypto.randomUUID()}${safeExt}`;
+  const uploadsDir = getUploadsDir();
+  await fs.mkdir(uploadsDir, { recursive: true });
+  const buffer = Buffer.from(await file.arrayBuffer());
+  await fs.writeFile(path.join(uploadsDir, randomName), buffer);
+  return `/api/uploads/${randomName}`;
+}

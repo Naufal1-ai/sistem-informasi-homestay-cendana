@@ -16,10 +16,15 @@ interface AvailabilitySearchBarProps {
 }
 
 function getDefaultDates() {
+  const fmt = (d: Date) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(d);
   const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
-  const fmt = (d: Date) => d.toISOString().slice(0, 10);
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
   return { today: fmt(today), tomorrow: fmt(tomorrow) };
 }
 
@@ -45,6 +50,10 @@ export function AvailabilitySearchBar({
 
     if (!checkIn || !checkOut) {
       setError("Pilih tanggal check-in dan check-out.");
+      return;
+    }
+    if (checkIn < defaults.today) {
+      setError("Tanggal check-in tidak boleh sebelum hari ini.");
       return;
     }
     if (checkOut <= checkIn) {

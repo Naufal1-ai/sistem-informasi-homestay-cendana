@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "notifikasi" ADD COLUMN     "channel" VARCHAR(20) NOT NULL DEFAULT 'WHATSAPP',
+ALTER COLUMN "penerima" SET DATA TYPE VARCHAR(120);
