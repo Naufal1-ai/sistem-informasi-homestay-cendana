@@ -9,10 +9,6 @@ import {
   getAdminWhatsapp,
   triggerAsyncNotification,
 } from "@/services/whatsapp";
-import {
-  getAdminNotificationEmail,
-  triggerAsyncEmailNotification,
-} from "@/services/email";
 
 export async function POST(
   req: NextRequest,
@@ -44,23 +40,12 @@ export async function POST(
 
     void getBookingDetailByCode(kode).then(async (detail) => {
       if (detail) {
-        const msg = `Bukti transfer DP untuk ${detail.kodePesanan} (${detail.tamu.namaLengkap}) telah diunggah. Silakan verifikasi di dasbor.`;
-        const [adminWa, adminEmail] = await Promise.all([
-          getAdminWhatsapp(),
-          getAdminNotificationEmail(),
-        ]);
+        const adminWa = await getAdminWhatsapp();
         triggerAsyncNotification({
           idReservasi: detail.idReservasi,
           penerima: adminWa,
           jenis: "DP_UPLOADED_ADMIN",
-          pesan: msg,
-        });
-        triggerAsyncEmailNotification({
-          idReservasi: detail.idReservasi,
-          penerima: adminEmail,
-          jenis: "DP_UPLOADED_ADMIN",
-          subject: `[Admin] Bukti DP Diunggah - ${detail.kodePesanan}`,
-          pesan: msg,
+          pesan: `Bukti transfer DP untuk ${detail.kodePesanan} (${detail.tamu.namaLengkap}) telah diunggah. Silakan verifikasi di dasbor.`,
         });
       }
     });
