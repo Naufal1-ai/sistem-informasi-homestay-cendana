@@ -9,6 +9,10 @@ import {
   getAdminWhatsapp,
   triggerAsyncNotification,
 } from "@/services/whatsapp";
+import {
+  getAdminNotificationEmail,
+  triggerAsyncEmailNotification,
+} from "@/services/email";
 
 const createBookingSchema = z.object({
   idKamar: z.coerce.number().int().positive(),
@@ -40,19 +44,41 @@ export async function POST(req: NextRequest) {
       sumberReservasi: "ONLINE",
     });
 
-    // Non-blocking WhatsApp notifications (FR-25, FR-26, NFR-18)
+    // Non-blocking WhatsApp & Email notifications (FR-25, FR-26, NFR-18)
+    const guestBookingMsg = `Halo ${reservasi.tamu.namaLengkap}, pesanan ${reservasi.kodePesanan} (${reservasi.kamar.namaKamar}) berhasil dibuat. Segera transfer DP Rp ${minimalDp.toLocaleString("id-ID")} dalam 5 jam.`;
+    const adminBookingMsg = `Pesanan baru ${reservasi.kodePesanan} dari ${reservasi.tamu.namaLengkap} untuk ${reservasi.kamar.namaKamar}.`;
+
     triggerAsyncNotification({
       idReservasi: reservasi.idReservasi,
       penerima: reservasi.tamu.noWhatsapp,
       jenis: "BOOKING_CREATED_GUEST",
-      pesan: `Halo ${reservasi.tamu.namaLengkap}, pesanan ${reservasi.kodePesanan} (${reservasi.kamar.namaKamar}) berhasil dibuat. Segera transfer DP Rp ${minimalDp.toLocaleString("id-ID")} dalam 5 jam.`,
+      pesan: guestBookingMsg,
     });
     void getAdminWhatsapp().then((adminWa) =>
       triggerAsyncNotification({
         idReservasi: reservasi.idReservasi,
         penerima: adminWa,
         jenis: "BOOKING_CREATED_ADMIN",
-        pesan: `Pesanan baru ${reservasi.kodePesanan} dari ${reservasi.tamu.namaLengkap} untuk ${reservasi.kamar.namaKamar}.`,
+        pesan: adminBookingMsg,
+      })
+    );
+
+    if (reservasi.tamu.email) {
+      triggerAsyncEmailNotification({
+        idReservasi: reservasi.idReservasi,
+        penerima: reservasi.tamu.email,
+        jenis: "BOOKING_CREATED_GUEST",
+        subject: `Konfirmasi Pemesanan ${reservasi.kodePesanan} - Menunggu DP`,
+        pesan: guestBookingMsg,
+      });
+    }
+    void getAdminNotificationEmail().then((adminEmail) =>
+      triggerAsyncEmailNotification({
+        idReservasi: reservasi.idReservasi,
+        penerima: adminEmail,
+        jenis: "BOOKING_CREATED_ADMIN",
+        subject: `[Admin] Pesanan Baru ${reservasi.kodePesanan}`,
+        pesan: adminBookingMsg,
       })
     );
 

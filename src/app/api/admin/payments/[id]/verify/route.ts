@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { PaymentActionError, verifyDpPayment } from "@/services/payment";
 import { triggerAsyncNotification } from "@/services/whatsapp";
+import { triggerAsyncEmailNotification } from "@/services/email";
 
 const verifySchema = z.object({
   action: z.enum(["APPROVE", "REJECT"]),
@@ -46,14 +47,28 @@ export async function POST(
       .then((pay) => {
         if (pay) {
           const isApprove = parsed.data.action === "APPROVE";
+          const jenis = isApprove ? "DP_APPROVED_GUEST" : "DP_REJECTED_GUEST";
+          const pesan = isApprove
+            ? `Pembayaran DP untuk ${pay.reservasi.kodePesanan} (${pay.reservasi.kamar.namaKamar}) telah DIKONFIRMASI. Sisa tagihan Rp ${Number(pay.reservasi.sisaTagihan).toLocaleString("id-ID")} dibayar saat check-in.`
+            : `Bukti pembayaran DP ${pay.reservasi.kodePesanan} DITOLAK (${parsed.data.catatanAdmin}). Silakan unggah ulang bukti transfer yang valid.`;
+
           triggerAsyncNotification({
             idReservasi: pay.idReservasi,
             penerima: pay.reservasi.tamu.noWhatsapp,
-            jenis: isApprove ? "DP_APPROVED_GUEST" : "DP_REJECTED_GUEST",
-            pesan: isApprove
-              ? `Pembayaran DP untuk ${pay.reservasi.kodePesanan} (${pay.reservasi.kamar.namaKamar}) telah DIKONFIRMASI. Sisa tagihan Rp ${Number(pay.reservasi.sisaTagihan).toLocaleString("id-ID")} dibayar saat check-in.`
-              : `Bukti pembayaran DP ${pay.reservasi.kodePesanan} DITOLAK (${parsed.data.catatanAdmin}). Silakan unggah ulang bukti transfer yang valid.`,
+            jenis,
+            pesan,
           });
+          if (pay.reservasi.tamu.email) {
+            triggerAsyncEmailNotification({
+              idReservasi: pay.idReservasi,
+              penerima: pay.reservasi.tamu.email,
+              jenis,
+              subject: isApprove
+                ? `DP Dikonfirmasi - ${pay.reservasi.kodePesanan}`
+                : `Bukti DP Ditolak - ${pay.reservasi.kodePesanan}`,
+              pesan,
+            });
+          }
         }
       });
 

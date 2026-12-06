@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { triggerAsyncNotification } from "@/services/whatsapp";
+import { triggerAsyncEmailNotification } from "@/services/email";
 
 export async function cancelExpiredBookings() {
   const now = new Date();
@@ -11,7 +12,7 @@ export async function cancelExpiredBookings() {
         batasBayarDp: { lt: now },
       },
       include: {
-        tamu: { select: { namaLengkap: true, noWhatsapp: true } },
+        tamu: { select: { namaLengkap: true, noWhatsapp: true, email: true } },
         kamar: { select: { namaKamar: true } },
       },
     });
@@ -35,12 +36,22 @@ export async function cancelExpiredBookings() {
   });
 
   for (const item of expiredList) {
+    const pesan = `Halo ${item.tamu.namaLengkap}, reservasi ${item.kodePesanan} (${item.kamar.namaKamar}) otomatis dibatalkan karena batas waktu pembayaran DP 5 jam telah berakhir. Silakan buat pemesanan baru jika masih berminat.`;
     triggerAsyncNotification({
       idReservasi: item.idReservasi,
       penerima: item.tamu.noWhatsapp,
       jenis: "AUTO_CANCEL_5_JAM",
-      pesan: `Halo ${item.tamu.namaLengkap}, reservasi ${item.kodePesanan} (${item.kamar.namaKamar}) otomatis dibatalkan karena batas waktu pembayaran DP 5 jam telah berakhir. Silakan buat pemesanan baru jika masih berminat.`,
+      pesan,
     });
+    if (item.tamu.email) {
+      triggerAsyncEmailNotification({
+        idReservasi: item.idReservasi,
+        penerima: item.tamu.email,
+        jenis: "AUTO_CANCEL_5_JAM",
+        subject: `Reservasi ${item.kodePesanan} Dibatalkan Otomatis`,
+        pesan,
+      });
+    }
   }
 
   return {
