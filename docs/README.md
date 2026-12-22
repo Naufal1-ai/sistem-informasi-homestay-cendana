@@ -20,7 +20,7 @@ Seluruh dokumentasi proyek disusun berdasarkan kategori agar mudah ditemukan ole
 - [`class-diagram.md`](03-desain-sistem/class-diagram.md) — Rancangan Class Diagram.
 - [`rancangan-erd.md`](03-desain-sistem/rancangan-erd.md) — Rancangan Entity Relationship Diagram (3NF).
 - [`tabel-relasi.md`](03-desain-sistem/tabel-relasi.md) — Physical Data Model (PDM) & relasi antar tabel.
-- `activity-diagram/`, `sequence-diagram/`, `wireframe/` (`WF01-*.png` s.d. `WF12-*.png`).
+- `activity-diagram/`, `sequence-diagram/`, `wireframe/` (`WF01-*.png` s.d. `WF12-*.png`, serta `wireframe/perbaikan/` untuk `WF13`–`WF15`).
 - `source-diagram/` — File sumber diagram Draw.io (`.drawio`).
 
 ### 4. `04-pengujian/` — Laporan & Bukti Pengujian
