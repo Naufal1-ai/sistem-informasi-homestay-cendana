@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { triggerAsyncNotification } from "@/services/whatsapp";
+import {
+  formatWhatsAppMessage,
+  triggerAsyncNotification,
+} from "@/services/whatsapp";
 import { triggerAsyncEmailNotification } from "@/services/email";
 
 export async function cancelExpiredBookings() {
@@ -41,7 +44,16 @@ export async function cancelExpiredBookings() {
       idReservasi: item.idReservasi,
       penerima: item.tamu.noWhatsapp,
       jenis: "AUTO_CANCEL_5_JAM",
-      pesan,
+      pesan: formatWhatsAppMessage({
+        title: "Reservasi Dibatalkan Otomatis",
+        greeting: `Hai ${item.tamu.namaLengkap}`,
+        intro: "Reservasi Anda otomatis dibatalkan karena batas waktu pembayaran DP 5 jam telah berakhir:",
+        details: [
+          { label: "No. Pesanan", value: item.kodePesanan },
+          { label: "Kamar", value: item.kamar.namaKamar },
+        ],
+        footer: "Note: Silakan buat pemesanan baru jika masih berminat.",
+      }),
     });
     if (item.tamu.email) {
       triggerAsyncEmailNotification({

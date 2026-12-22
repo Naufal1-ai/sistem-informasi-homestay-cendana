@@ -6,6 +6,7 @@ import {
   submitDpPaymentProof,
 } from "@/services/booking";
 import {
+  formatWhatsAppMessage,
   getAdminWhatsapp,
   triggerAsyncNotification,
 } from "@/services/whatsapp";
@@ -45,7 +46,16 @@ export async function POST(
           idReservasi: detail.idReservasi,
           penerima: adminWa,
           jenis: "DP_UPLOADED_ADMIN",
-          pesan: `Bukti transfer DP untuk ${detail.kodePesanan} (${detail.tamu.namaLengkap}) telah diunggah. Silakan verifikasi di dasbor.`,
+          pesan: formatWhatsAppMessage({
+            title: "Bukti Transfer DP Diunggah",
+            intro: "Tamu telah mengunggah bukti transfer DP. Silakan verifikasi di dasbor admin:",
+            details: [
+              { label: "No. Pesanan", value: detail.kodePesanan },
+              { label: "Tamu", value: detail.tamu.namaLengkap },
+              { label: "Kamar", value: detail.kamar.namaKamar },
+            ],
+            footer: "Note: Buka /admin/verifikasi-dp untuk memproses.",
+          }),
         });
       }
     });

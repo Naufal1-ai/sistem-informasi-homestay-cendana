@@ -62,6 +62,30 @@ export function triggerAsyncNotification(params: SendWaParams): void {
   void sendWhatsAppNotification(params);
 }
 
+export function formatWhatsAppMessage(opts: {
+  title: string;
+  greeting?: string;
+  intro: string;
+  details?: { label: string; value: string }[];
+  footer?: string;
+}): string {
+  const lines: string[] = [`*Homestay Cendana Sawahlunto*`, `_${opts.title}_`, ""];
+  if (opts.greeting) lines.push(`*${opts.greeting}*`);
+  lines.push(opts.intro);
+
+  if (opts.details && opts.details.length > 0) {
+    lines.push("");
+    for (const row of opts.details) {
+      lines.push(`${row.label}: *${row.value}*`);
+    }
+  }
+
+  if (opts.footer) {
+    lines.push("", `_${opts.footer}_`);
+  }
+  return lines.join("\n");
+}
+
 export async function getAdminWhatsapp(): Promise<string> {
   const homestay = await prisma.homestay.findFirst({
     select: { noWhatsapp: true },

@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { PaymentActionError, verifyDpPayment } from "@/services/payment";
-import { triggerAsyncNotification } from "@/services/whatsapp";
+import {
+  formatWhatsAppMessage,
+  triggerAsyncNotification,
+} from "@/services/whatsapp";
 import { triggerAsyncEmailNotification } from "@/services/email";
 
 const verifySchema = z.object({
@@ -52,11 +55,28 @@ export async function POST(
             ? `Pembayaran DP untuk ${pay.reservasi.kodePesanan} (${pay.reservasi.kamar.namaKamar}) telah DIKONFIRMASI. Sisa tagihan Rp ${Number(pay.reservasi.sisaTagihan).toLocaleString("id-ID")} dibayar saat check-in.`
             : `Bukti pembayaran DP ${pay.reservasi.kodePesanan} DITOLAK (${parsed.data.catatanAdmin}). Silakan unggah ulang bukti transfer yang valid.`;
 
+          const waVerifyMsg = formatWhatsAppMessage({
+            title: isApprove ? "Pembayaran DP Dikonfirmasi" : "Bukti DP Ditolak",
+            greeting: `Hai ${pay.reservasi.tamu.namaLengkap}`,
+            intro: isApprove
+              ? "Pembayaran DP Anda telah kami terima dan reservasi telah dikonfirmasi:"
+              : `Bukti pembayaran DP Anda ditolak (${parsed.data.catatanAdmin}). Silakan unggah ulang bukti yang valid:`,
+            details: [
+              { label: "No. Pesanan", value: pay.reservasi.kodePesanan },
+              { label: "Kamar", value: pay.reservasi.kamar.namaKamar },
+              { label: "DP Dibayar", value: `Rp ${Number(pay.jumlah).toLocaleString("id-ID")}` },
+              { label: "Sisa Tagihan", value: `Rp ${Number(pay.reservasi.sisaTagihan).toLocaleString("id-ID")}` },
+            ],
+            footer: isApprove
+              ? "Note: Sisa tagihan dibayar saat check-in. Sampai jumpa di Sawahlunto!"
+              : "Note: Pesan otomatis, silakan unggah ulang via halaman pelacakan.",
+          });
+
           triggerAsyncNotification({
             idReservasi: pay.idReservasi,
             penerima: pay.reservasi.tamu.noWhatsapp,
             jenis,
-            pesan,
+            pesan: waVerifyMsg,
           });
           if (pay.reservasi.tamu.email) {
             triggerAsyncEmailNotification({

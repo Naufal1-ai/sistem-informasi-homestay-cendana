@@ -6,6 +6,7 @@ import {
   createReservationWithLock,
 } from "@/services/booking";
 import {
+  formatWhatsAppMessage,
   getAdminWhatsapp,
   triggerAsyncNotification,
 } from "@/services/whatsapp";
@@ -48,18 +49,45 @@ export async function POST(req: NextRequest) {
     const guestBookingMsg = `Halo ${reservasi.tamu.namaLengkap}, pesanan ${reservasi.kodePesanan} (${reservasi.kamar.namaKamar}) berhasil dibuat. Segera transfer DP Rp ${minimalDp.toLocaleString("id-ID")} dalam 5 jam.`;
     const adminBookingMsg = `Pesanan baru ${reservasi.kodePesanan} dari ${reservasi.tamu.namaLengkap} untuk ${reservasi.kamar.namaKamar}.`;
 
+    const waGuestMessage = formatWhatsAppMessage({
+      title: "Konfirmasi Pemesanan (Menunggu DP)",
+      greeting: `Hai ${reservasi.tamu.namaLengkap}`,
+      intro: "Pesanan kamar Anda berhasil dibuat. Mohon selesaikan pembayaran DP dalam 5 jam:",
+      details: [
+        { label: "No. Pesanan", value: reservasi.kodePesanan },
+        { label: "Kamar", value: reservasi.kamar.namaKamar },
+        { label: "Check-in / Out", value: `${parsed.data.checkIn} s/d ${parsed.data.checkOut} (${nights} malam)` },
+        { label: "Total Tagihan", value: `Rp ${Number(reservasi.totalHarga).toLocaleString("id-ID")}` },
+        { label: "Minimal DP", value: `Rp ${minimalDp.toLocaleString("id-ID")}` },
+        { label: "Pembayaran", value: "Bank Nagari / BRI 1234-01-009876-50-1" },
+      ],
+      footer: "Note: Pesan otomatis, unggah bukti DP melalui halaman detail pesanan.",
+    });
+
+    const waAdminMessage = formatWhatsAppMessage({
+      title: "Pesanan Baru Masuk",
+      intro: "Ada reservasi baru yang menunggu pembayaran DP:",
+      details: [
+        { label: "No. Pesanan", value: reservasi.kodePesanan },
+        { label: "Tamu", value: reservasi.tamu.namaLengkap },
+        { label: "Kamar", value: reservasi.kamar.namaKamar },
+        { label: "Total", value: `Rp ${Number(reservasi.totalHarga).toLocaleString("id-ID")}` },
+      ],
+      footer: "Note: Notifikasi Sistem Admin Homestay Cendana",
+    });
+
     triggerAsyncNotification({
       idReservasi: reservasi.idReservasi,
       penerima: reservasi.tamu.noWhatsapp,
       jenis: "BOOKING_CREATED_GUEST",
-      pesan: guestBookingMsg,
+      pesan: waGuestMessage,
     });
     void getAdminWhatsapp().then((adminWa) =>
       triggerAsyncNotification({
         idReservasi: reservasi.idReservasi,
         penerima: adminWa,
         jenis: "BOOKING_CREATED_ADMIN",
-        pesan: adminBookingMsg,
+        pesan: waAdminMessage,
       })
     );
 
