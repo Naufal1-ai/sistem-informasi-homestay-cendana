@@ -61,20 +61,62 @@ Dokumen ini merupakan kelanjutan dari `docs/plan.md` (Fase 0–7) untuk mencatat
 
 ---
 
-## Fase P3: Penambahan Elemen UI yang Masih Kurang *(Menunggu Daftar Final dari User)*
-**Tujuan**: Menambahkan elemen atau informasi UI yang masih kurang pada halaman publik maupun admin **tanpa mengubah alur UI yang sudah berjalan**.
+## Fase P3: Media Kamar, Rekening/QRIS Dinamis di CMS & Perapian Header Admin
+**Tujuan**: Melengkapi pengelolaan foto kamar, membuat rekening bank & QRIS statis dinamis dari CMS (`FR-13`), dan merapikan navigasi header Admin (`AdminNav.tsx`) tanpa mengubah alur UI yang sudah ada.
 
 ### Checklist Pekerjaan:
-- [ ] **Halaman Publik** (`/`, `/kamar`, `/kamar/[id]`, `/reservasi/baru`, `/reservasi/[kode]`, `/lacak`):
-  - *(Menunggu daftar penambahan UI dari hasil peninjauan user)*
-- [ ] **Halaman Admin** (`/admin`, `/admin/kamar`, `/admin/verifikasi-dp`, `/admin/reservasi-manual`, `/admin/pembatalan`, `/admin/laporan`, `/admin/cms`):
-  - *(Menunggu daftar penambahan UI dari hasil peninjauan user)*
-- [ ] **Audit Konsistensi & Dokumentasi Library**:
-  - Cek API library terkait via `context7-mcp`.
-  - Jalankan `impeccable` check dan pastikan `0` horizontal overflow pada `360px` dan `1280px`.
+- [ ] **Upload & Hapus Foto Kamar (`/admin/kamar`)**:
+  - Perluas `POST /api/admin/cms/photos` (atau tambah endpoint foto kamar) untuk mendukung `target: "kamar"` (`Foto.idKamar`).
+  - Tambah UI galeri foto kamar (unggah & hapus `.jpg/.jpeg/.png` maks 2 MB) di `src/components/admin/AdminRoomsClient.tsx` agar langsung tampil di `/kamar` dan `/kamar/[id]`.
+- [ ] **Rekening Bank & QRIS Statis Dinamis (`FR-13`)**:
+  - Tambah kolom `nama_bank`, `no_rekening`, `atas_nama_rekening`, dan `qris_url` (atau relasi foto QRIS) pada `Homestay` (`prisma/schema.prisma`) melalui migrasi Prisma.
+  - Tambah input rekening bank & unggah gambar QRIS statis di `src/components/admin/AdminCmsClient.tsx` dan `src/services/cms.ts`.
+  - Tampilkan rekening & gambar QRIS statis dari database pada `src/components/public/BookingDetailClient.tsx` (menggantikan teks rekening *hardcoded*).
+- [ ] **Perapian Navigasi Admin (`src/components/admin/AdminNav.tsx` & layout `/admin/*`)**:
+  - Ubah header navigasi Admin menjadi **Sidebar di kiri untuk desktop (`lg`) + drawer menu di mobile** (tanpa mengubah alur halaman yang sudah ada), sesuai `DESIGN.md` dan audit `impeccable`.
 
 ### Verifikasi & Git Milestone:
+- Cek API Next.js/Prisma/Tailwind terkait via `context7-mcp`.
+- `npx tsc --noEmit`, `npm run lint`, dan `npm run build` lulus, serta `0` horizontal overflow pada `360px` dan `1280px`.
+- **Branch**: `feat/p3-media-qris-admin-nav`
+- **Saran Commit**: `feat(cms,admin): add room photos, dynamic bank/QRIS settings, and tidy admin header`
+
+---
+
+## Fase P4: Pembatalan Terstruktur, Bukti Foto Refund & Notifikasi Pembatalan
+**Tujuan**: Melengkapi data rekening pengembalian dana tamu (nama pemilik, bank, no rekening), mewajibkan/menyediakan bukti foto transfer refund saat Admin melepas kamar *(menunggu hasil diskusi)*, serta melengkapi notifikasi WA & Email pada alur pembatalan.
+
+### Checklist Pekerjaan:
+- [ ] **Form Pembatalan Tamu Terstruktur**:
+  - Pecah/perjelas field pengembalian dana saat tamu mengajukan batal (`BookingDetailClient.tsx`, `cancel/route.ts`, `cancellation.ts`): **Nama Pemilik Rekening**, **Nama Bank / E-Wallet**, dan **Nomor Rekening** (wajib jika `totalDibayar > 0`).
+- [ ] **Bukti Foto Pengembalian Dana (*Refund*) saat Lepas Kamar *(Opsional)* **:
+  - Tambah kolom `bukti_refund` (`VarChar(255)`) pada model `Pembatalan` (`prisma/schema.prisma`).
+  - Tambah input unggah foto bukti transfer refund **opsional** (`.jpg/.jpeg/.png/.pdf` maks 2 MB) pada `src/components/admin/AdminCancellationsClient.tsx` sebelum konfirmasi 2 langkah `Setujui & Lepas Kamar` (Admin tetap dapat menyetujui tanpa foto jika pengembalian tunai/khusus), dan tampilkan pratinjaunya di admin.
+- [ ] **Notifikasi WA & Email Alur Pembatalan & Upload DP (`FR-25`, `FR-26`)**:
+  - Panggil `triggerAsyncNotification` & `triggerAsyncEmailNotification` pada `src/app/api/public/bookings/[kode]/cancel/route.ts` (notif ke Admin) dan `src/app/api/admin/cancellations/[id]/decide/route.ts` (notif keputusan & info refund ke Tamu).
+  - Lengkapi pemicu email pada `src/app/api/public/bookings/[kode]/upload-dp/route.ts` (tanpa mengganggu alur upload).
+
+### Verifikasi & Git Milestone:
+- Uji alur pengajuan batal dengan data bank lengkap, upload bukti refund oleh Admin, konfirmasi 2 langkah, dan pencatatan log notifikasi WA + Email.
 - `npx tsc --noEmit`, `npm run lint`, dan `npm run build` lulus.
-- Pengujian live browser Google Chrome untuk seluruh skenario baru tanpa regresi pada alur lama.
-- **Branch**: `feat/p3-ui-additions`
-- **Saran Commit**: `feat(ui): add missing UI components while preserving existing flows`
+- **Branch**: `feat/p4-refund-proof-notifications`
+- **Saran Commit**: `feat(cancellation): add structured refund details, refund proof upload, and notifications`
+
+---
+
+## Fase P5: Monitoring Log Notifikasi, Otomasi Cron 5 Jam & Keamanan Upload
+**Tujuan**: Menyediakan halaman pantau log notifikasi untuk Admin, menjadwalkan cron auto-cancel 5 jam secara otomatis (`FR-19`), dan memisahkan akses file publik CMS dengan bukti transfer sensitif.
+
+### Checklist Pekerjaan:
+- [ ] **Halaman/Tab Log Notifikasi Admin**:
+  - Tambah endpoint `GET /api/admin/notifications` dan UI daftar log pengiriman (`channel`, `penerima`, `jenis`, `status_kirim`, `waktu_kirim`) di Admin agar Admin bisa memantau pengiriman WA/Email.
+- [ ] **Penjadwalan Otomatis Cron Auto-Cancel 5 Jam (`FR-19`)**:
+  - Tambah konfigurasi `vercel.json` (untuk deployment Vercel) dan panduan/skrip scheduler lokal (Windows Task Scheduler) yang memanggil `/api/cron/auto-cancel` dengan `CRON_SECRET` setiap 5–10 menit.
+- [ ] **Pemisahan Akses File Publik vs Bukti Transfer Privat**:
+  - Pisahkan folder penyimpanan atau endpoint `/api/uploads/...`: foto publik (kamar/CMS/QRIS) tetap dapat diakses publik, sedangkan bukti transfer DP dan bukti refund hanya dapat diakses oleh Admin terautentikasi atau tamu pemilik pesanan.
+
+### Verifikasi & Git Milestone:
+- Uji akses bukti transfer oleh pihak tidak berwenang ditolak (`401`/`403`), cron auto-cancel berjalan terjadwal, dan log notifikasi tampil di Admin.
+- `npx tsc --noEmit`, `npm run lint`, dan `npm run build` lulus.
+- **Branch**: `feat/p5-notif-logs-cron-upload-security`
+- **Saran Commit**: `feat(admin,security): add notification logs UI, cron schedule, and private proof access control`
