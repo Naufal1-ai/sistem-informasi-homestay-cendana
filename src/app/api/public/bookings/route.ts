@@ -22,7 +22,7 @@ const createBookingSchema = z.object({
   jumlahTamu: z.coerce.number().int().min(1).max(20),
   namaLengkap: z.string().trim().min(2, "Nama lengkap minimal 2 karakter").max(150),
   noWhatsapp: z.string().trim().min(8, "Nomor WhatsApp tidak valid").max(20),
-  email: z.string().trim().email("Format email tidak valid").optional().or(z.literal("")),
+  email: z.string().trim().min(1, "Email wajib diisi").email("Format email tidak valid"),
   catatan: z.string().trim().max(500).optional(),
 });
 

@@ -51,8 +51,9 @@ Dokumen ini merupakan kelanjutan dari `docs/plan.md` (Fase 0–7) untuk mencatat
 - [x] Buat layanan pengiriman email asinkron tanpa dependensi eksternal (`node:net` / `node:tls`) di `src/services/email.ts`.
 - [x] Integrasikan `triggerAsyncEmailNotification` pada `src/app/api/public/bookings/route.ts`, `src/app/api/admin/payments/[id]/verify/route.ts`, dan `src/services/cron.ts`.
 - [x] Verifikasi pengiriman WhatsApp nyata via **Fonnte** (`WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN` di `.env`) dengan status `SENT` di tabel `notifikasi`.
-- [ ] *(Opsional / Menunggu Kebutuhan)* Isi kredensial SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL`) di `.env` apabila pengiriman email nyata diaktifkan.
-- [ ] *(Opsional / Menunggu Kebutuhan)* Tambah pemicu notifikasi email pada `src/app/api/public/bookings/[kode]/upload-dp/route.ts` apabila admin juga ingin menerima email saat bukti DP diunggah (setelah memastikan tidak mengganggu alur unggah bukti DP).
+- [x] Jadikan kolom `email` wajib diisi pada form reservasi tamu (`src/components/public/BookingFormClient.tsx` & `src/app/api/public/bookings/route.ts`) agar setiap tamu selalu menerima **Email + WhatsApp**.
+- [ ] *(Menunggu Setup `.env`)* Isi kredensial SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL`) di `.env` agar pengiriman email berjalan nyata (`SENT`).
+- [ ] *(Fase P4)* Pastikan trigger ganda (**Email + WhatsApp**) aktif pada `src/app/api/public/bookings/[kode]/upload-dp/route.ts`, `cancel/route.ts`, dan `decide/route.ts`.
 
 ### Verifikasi & Git Milestone:
 - Uji `POST /api/public/bookings` mencatat log `WHATSAPP` (`SENT` via Fonnte) dan `EMAIL` (`SIMULATED` / `SENT`) di tabel `notifikasi`.
