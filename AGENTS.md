@@ -5,14 +5,14 @@ Dokumen ini adalah aturan wajib bagi setiap AI Agent yang mengerjakan implementa
 ---
 
 ## 1. Dokumen Acuan Utama
-Sebelum mengubah atau membuat kode, selalu rujuk dokumen spesifikasi di repositori ini:
+Sebelum mengubah atau membuat kode, selalu rujuk dokumen spesifikasi di repositori ini (indeks lengkap di `docs/README.md`):
 - **SRS Utama**: `Software_Requirements_Specification_-_Homestay_Cendana_Rapi.docx`
-- **Kebutuhan Fungsional & Non-Fungsional (`FR-01..30`, `NFR-01..18`)**: `docs/kebutuhan-fungsional-dan-non-fungsional.md`
-- **Rencana Eksekusi Bertahap**: `docs/plan.md` & `docs/plan-perbaikan.md`
+- **Kebutuhan Fungsional & Non-Fungsional (`FR-01..30`, `NFR-01..18`)**: `docs/02-kebutuhan/kebutuhan-fungsional-dan-non-fungsional.md`
+- **Rencana Eksekusi Bertahap**: `docs/01-perencanaan/plan.md` & `docs/01-perencanaan/plan-perbaikan.md`
 - **Desain & Produk**: `DESIGN.md` & `PRODUCT.md`
-- **Skema Basis Data (3NF / PDM)**: `docs/tabel-relasi.md` & `docs/rancangan-erd.md`
-- **Model Bisnis & UML**: `docs/usecase-homestay-cendana.md`, `docs/class-diagram.md`, `docs/activity-diagram/`, `docs/sequence-diagram/`
-- **Referensi UI**: `docs/wireframe/WF01-*.png` s.d. `WF12-*.png`
+- **Skema Basis Data (3NF / PDM)**: `docs/03-desain-sistem/tabel-relasi.md` & `docs/03-desain-sistem/rancangan-erd.md`
+- **Model Bisnis & UML**: `docs/03-desain-sistem/usecase-homestay-cendana.md`, `docs/03-desain-sistem/class-diagram.md`, `docs/03-desain-sistem/activity-diagram/`, `docs/03-desain-sistem/sequence-diagram/`
+- **Referensi UI**: `docs/03-desain-sistem/wireframe/WF01-*.png` s.d. `WF12-*.png`
 
 ---
 
