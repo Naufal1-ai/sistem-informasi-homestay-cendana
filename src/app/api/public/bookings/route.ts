@@ -69,7 +69,23 @@ export async function POST(req: NextRequest) {
         penerima: reservasi.tamu.email,
         jenis: "BOOKING_CREATED_GUEST",
         subject: `Konfirmasi Pemesanan ${reservasi.kodePesanan} - Menunggu DP`,
+        greeting: `Hai, ${reservasi.tamu.namaLengkap}`,
+        badgeText: "Reservasi Berhasil Dibuat (Menunggu DP)",
+        badgeTone: "warning",
         pesan: guestBookingMsg,
+        details: [
+          { label: "Nomor Pesanan", value: reservasi.kodePesanan },
+          { label: "Kamar", value: reservasi.kamar.namaKamar },
+          { label: "Durasi Menginap", value: `${nights} malam` },
+          {
+            label: "Total Tagihan",
+            value: `Rp ${Number(reservasi.totalHarga).toLocaleString("id-ID")}`,
+          },
+          {
+            label: "Minimal DP (5 jam)",
+            value: `Rp ${minimalDp.toLocaleString("id-ID")}`,
+          },
+        ],
       });
     }
     void getAdminNotificationEmail().then((adminEmail) =>
@@ -78,7 +94,19 @@ export async function POST(req: NextRequest) {
         penerima: adminEmail,
         jenis: "BOOKING_CREATED_ADMIN",
         subject: `[Admin] Pesanan Baru ${reservasi.kodePesanan}`,
+        greeting: "Pesanan Baru Masuk",
+        badgeText: "Perlu Pemantauan Pembayaran DP",
+        badgeTone: "info",
         pesan: adminBookingMsg,
+        details: [
+          { label: "Nomor Pesanan", value: reservasi.kodePesanan },
+          { label: "Tamu", value: reservasi.tamu.namaLengkap },
+          { label: "Kamar", value: reservasi.kamar.namaKamar },
+          {
+            label: "Total Tagihan",
+            value: `Rp ${Number(reservasi.totalHarga).toLocaleString("id-ID")}`,
+          },
+        ],
       })
     );
 

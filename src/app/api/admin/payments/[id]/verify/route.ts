@@ -66,7 +66,24 @@ export async function POST(
               subject: isApprove
                 ? `DP Dikonfirmasi - ${pay.reservasi.kodePesanan}`
                 : `Bukti DP Ditolak - ${pay.reservasi.kodePesanan}`,
+              greeting: `Hai, ${pay.reservasi.tamu.namaLengkap}`,
+              badgeText: isApprove
+                ? "Pembayaran DP Dikonfirmasi!"
+                : "Bukti Pembayaran DP Ditolak",
+              badgeTone: isApprove ? "success" : "danger",
               pesan,
+              details: [
+                { label: "Nomor Pesanan", value: pay.reservasi.kodePesanan },
+                { label: "Kamar", value: pay.reservasi.kamar.namaKamar },
+                {
+                  label: "DP Dibayar",
+                  value: `Rp ${Number(pay.jumlah).toLocaleString("id-ID")}`,
+                },
+                {
+                  label: "Sisa Tagihan",
+                  value: `Rp ${Number(pay.reservasi.sisaTagihan).toLocaleString("id-ID")}`,
+                },
+              ],
             });
           }
         }
