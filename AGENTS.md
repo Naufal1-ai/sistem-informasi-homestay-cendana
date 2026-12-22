@@ -8,7 +8,8 @@ Dokumen ini adalah aturan wajib bagi setiap AI Agent yang mengerjakan implementa
 Sebelum mengubah atau membuat kode, selalu rujuk dokumen spesifikasi di repositori ini:
 - **SRS Utama**: `Software_Requirements_Specification_-_Homestay_Cendana_Rapi.docx`
 - **Kebutuhan Fungsional & Non-Fungsional (`FR-01..30`, `NFR-01..18`)**: `docs/kebutuhan-fungsional-dan-non-fungsional.md`
-- **Rencana Eksekusi Bertahap**: `docs/plan.md`
+- **Rencana Eksekusi Bertahap**: `docs/plan.md` & `docs/plan-perbaikan.md`
+- **Desain & Produk**: `DESIGN.md` & `PRODUCT.md`
 - **Skema Basis Data (3NF / PDM)**: `docs/tabel-relasi.md` & `docs/rancangan-erd.md`
 - **Model Bisnis & UML**: `docs/usecase-homestay-cendana.md`, `docs/class-diagram.md`, `docs/activity-diagram/`, `docs/sequence-diagram/`
 - **Referensi UI**: `docs/wireframe/WF01-*.png` s.d. `WF12-*.png`
