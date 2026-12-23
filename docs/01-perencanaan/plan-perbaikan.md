@@ -108,12 +108,12 @@ Dokumen ini merupakan kelanjutan dari `docs/plan.md` (Fase 0–7) untuk mencatat
 **Tujuan**: Menyediakan halaman pantau log notifikasi untuk Admin, menjadwalkan cron auto-cancel 5 jam secara otomatis (`FR-19`), dan memisahkan akses file publik CMS dengan bukti transfer sensitif.
 
 ### Checklist Pekerjaan:
-- [ ] **Halaman/Tab Log Notifikasi Admin**:
-  - Tambah endpoint `GET /api/admin/notifications` dan UI daftar log pengiriman (`channel`, `penerima`, `jenis`, `status_kirim`, `waktu_kirim`) di Admin agar Admin bisa memantau pengiriman WA/Email.
-- [ ] **Penjadwalan Otomatis Cron Auto-Cancel 5 Jam (`FR-19`)**:
-  - Tambah konfigurasi `vercel.json` (untuk deployment Vercel) dan panduan/skrip scheduler lokal (Windows Task Scheduler) yang memanggil `/api/cron/auto-cancel` dengan `CRON_SECRET` setiap 5–10 menit.
-- [ ] **Pemisahan Akses File Publik vs Bukti Transfer Privat**:
-  - Pisahkan folder penyimpanan atau endpoint `/api/uploads/...`: foto publik (kamar/CMS/QRIS) tetap dapat diakses publik, sedangkan bukti transfer DP dan bukti refund hanya dapat diakses oleh Admin terautentikasi atau tamu pemilik pesanan.
+- [x] **Halaman/Tab Log Notifikasi Admin (`WF15`)**:
+  - Tambah endpoint `GET /api/admin/notifications` (`src/app/api/admin/notifications/route.ts`) serta halaman `/admin/notifikasi` (`src/app/admin/notifikasi/page.tsx`, `src/components/admin/AdminNotificationsClient.tsx`) dan tautan di `src/components/admin/AdminNav.tsx`.
+- [x] **Penjadwalan Otomatis Cron Auto-Cancel 5 Jam (`FR-19`)**:
+  - Tambah konfigurasi `vercel.json` (`*/5 * * * *`) dan skrip scheduler lokal `scripts/cron-auto-cancel.ps1` yang memanggil `/api/cron/auto-cancel` dengan `CRON_SECRET` setiap 5 menit.
+- [x] **Pemisahan Akses File Publik vs Bukti Transfer Privat**:
+  - Perbarui `src/app/api/uploads/[filename]/route.ts`: foto publik (CMS/kamar/QRIS) tetap dapat diakses publik, sedangkan bukti transfer DP (`Pembayaran.buktiBayar`) dan bukti refund (`Pembatalan.buktiRefund`) hanya dapat diakses oleh Admin terautentikasi atau tamu pemilik pesanan (`?kode=...`).
 
 ### Verifikasi & Git Milestone:
 - Uji akses bukti transfer oleh pihak tidak berwenang ditolak (`401`/`403`), cron auto-cancel berjalan terjadwal, dan log notifikasi tampil di Admin.

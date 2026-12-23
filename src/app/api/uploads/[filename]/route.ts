@@ -1,6 +1,9 @@
 import fs from "fs/promises";
 import path from "path";
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
 import { getUploadsDir } from "@/lib/upload";
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -11,7 +14,7 @@ const CONTENT_TYPES: Record<string, string> = {
 };
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ filename: string }> }
 ) {
   try {
@@ -25,6 +28,38 @@ export async function GET(
     const contentType = CONTENT_TYPES[ext];
     if (!contentType) {
       return NextResponse.json({ error: "Unsupported type" }, { status: 400 });
+    }
+
+    const relativeUrl = `/api/uploads/${safeName}`;
+
+    // Check if file is a private payment or refund proof
+    const [privatePayment, privateRefund] = await Promise.all([
+      prisma.pembayaran.findFirst({
+        where: { buktiBayar: relativeUrl },
+        select: { reservasi: { select: { kodePesanan: true } } },
+      }),
+      prisma.pembatalan.findFirst({
+        where: { buktiRefund: relativeUrl },
+        select: { reservasi: { select: { kodePesanan: true } } },
+      }),
+    ]);
+
+    const expectedKode =
+      privatePayment?.reservasi.kodePesanan ??
+      privateRefund?.reservasi.kodePesanan ??
+      null;
+
+    if (expectedKode) {
+      const cookieStore = await cookies();
+      const session = await verifySessionToken(
+        cookieStore.get(SESSION_COOKIE_NAME)?.value
+      );
+      const guestKode =
+        req.nextUrl.searchParams.get("kode")?.trim().toUpperCase() ?? "";
+
+      if (!session && guestKode !== expectedKode) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
     }
 
     const filePath = path.join(getUploadsDir(), safeName);

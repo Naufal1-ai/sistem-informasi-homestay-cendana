@@ -11,6 +11,7 @@ import {
   Ban,
   FileBarChart,
   Globe,
+  Bell,
   Menu,
   X,
 } from "lucide-react";
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { href: "/admin/pembatalan", label: "Pembatalan", icon: Ban },
   { href: "/admin/laporan", label: "Laporan", icon: FileBarChart },
   { href: "/admin/cms", label: "CMS & Wisata", icon: Globe },
+  { href: "/admin/notifikasi", label: "Log Notifikasi", icon: Bell },
 ];
 
 export function AdminNav({ namaLengkap, username }: AdminNavProps) {
