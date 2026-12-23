@@ -45,6 +45,12 @@ export interface BookingDetailView {
     catatanAdmin: string | null;
     waktuBayar: string;
   }[];
+  paymentInfo?: {
+    namaBank: string;
+    noRekening: string;
+    atasNamaRekening: string;
+    qrisUrl: string | null;
+  };
 }
 
 function formatCountdown(ms: number): string {
@@ -268,15 +274,37 @@ export function BookingDetailClient({
             Pembayaran DP &amp; Unggah Bukti Transfer
           </h2>
 
-          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
-            <p className="font-bold text-slate-900">
-              Rekening Resmi Homestay Cendana:
-            </p>
-            <p className="mt-1">Bank Nagari / BRI: 1234-01-009876-50-1</p>
-            <p>Atas Nama: Pemilik Homestay Cendana Sawahlunto</p>
-            <p className="mt-1.5 font-semibold text-emerald-800">
-              Nominal DP Wajib: {formatRupiah(booking.minimalDp)}
-            </p>
+          <div className="mt-4 flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 sm:flex-row sm:items-center">
+            <div>
+              <p className="font-bold text-slate-900">
+                Rekening Resmi Homestay Cendana:
+              </p>
+              <p className="mt-1">
+                {booking.paymentInfo?.namaBank ?? "Bank Nagari / BRI"}:{" "}
+                {booking.paymentInfo?.noRekening ?? "1234-01-009876-50-1"}
+              </p>
+              <p>
+                Atas Nama:{" "}
+                {booking.paymentInfo?.atasNamaRekening ??
+                  "Pemilik Homestay Cendana Sawahlunto"}
+              </p>
+              <p className="mt-1.5 font-semibold text-emerald-800">
+                Nominal DP Wajib: {formatRupiah(booking.minimalDp)}
+              </p>
+            </div>
+            {booking.paymentInfo?.qrisUrl && (
+              <div className="shrink-0 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={booking.paymentInfo.qrisUrl}
+                  alt="QRIS Statis Homestay Cendana"
+                  className="mx-auto h-28 w-28 rounded-lg border border-slate-200 bg-white object-contain p-1.5"
+                />
+                <span className="mt-1 block text-[11px] font-medium text-slate-600">
+                  Scan QRIS Statis
+                </span>
+              </div>
+            )}
           </div>
 
           {success && (

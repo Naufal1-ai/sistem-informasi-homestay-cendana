@@ -1,8 +1,22 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Plus, Edit3, Power, CheckCircle2, AlertCircle } from "lucide-react";
+import {
+  Plus,
+  Edit3,
+  Power,
+  CheckCircle2,
+  AlertCircle,
+  ImagePlus,
+  Trash2,
+} from "lucide-react";
 import { formatRupiah } from "@/components/public/RoomCard";
+
+export interface RoomPhotoItem {
+  idFoto: number;
+  url: string;
+  keterangan: string | null;
+}
 
 export interface AdminRoomItem {
   idKamar: number;
@@ -15,6 +29,7 @@ export interface AdminRoomItem {
   totalReservasi: number;
   fasilitasIds: number[];
   fasilitasNames: string[];
+  foto?: RoomPhotoItem[];
 }
 
 export interface FacilityItem {
@@ -111,6 +126,56 @@ export function AdminRoomsClient({
 
       setMessage(json.message ?? "Data kamar tersimpan.");
       resetForm();
+      await reloadRooms();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUploadRoomPhoto(
+    idKamar: number,
+    file: File | undefined
+  ) {
+    if (!file) return;
+    setMessage("");
+    setError("");
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("target", "kamar");
+      fd.append("idKamar", String(idKamar));
+
+      const res = await fetch("/api/admin/cms/photos", {
+        method: "POST",
+        body: fd,
+      });
+      const json = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) {
+        setError(json.error ?? "Gagal mengunggah foto kamar.");
+        return;
+      }
+      setMessage(json.message ?? "Foto kamar berhasil diunggah.");
+      await reloadRooms();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteRoomPhoto(idFoto: number) {
+    setMessage("");
+    setError("");
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/admin/cms/photos/${idFoto}`, {
+        method: "DELETE",
+      });
+      const json = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) {
+        setError(json.error ?? "Gagal menghapus foto kamar.");
+        return;
+      }
+      setMessage(json.message ?? "Foto kamar dihapus.");
       await reloadRooms();
     } finally {
       setBusy(false);
@@ -341,6 +406,45 @@ export function AdminRoomsClient({
                       </div>
                       <div className="mt-0.5 text-xs text-slate-500">
                         {r.fasilitasNames.join(", ") || "Tanpa fasilitas"}
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {(r.foto ?? []).map((f) => (
+                          <div
+                            key={f.idFoto}
+                            className="relative h-10 w-14 overflow-hidden rounded border border-slate-200 bg-slate-100"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={f.url}
+                              alt={r.namaKamar}
+                              className="h-full w-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleDeleteRoomPhoto(f.idFoto)}
+                              className="absolute right-0.5 top-0.5 rounded bg-white/90 p-0.5 text-rose-700 hover:bg-rose-50"
+                              title="Hapus foto kamar"
+                            >
+                              <Trash2 className="h-2.5 w-2.5" />
+                            </button>
+                          </div>
+                        ))}
+                        <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-dashed border-emerald-600 bg-emerald-50/50 px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50">
+                          <ImagePlus className="h-3 w-3" />
+                          Foto
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/jpg"
+                            disabled={busy}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = "";
+                              void handleUploadRoomPhoto(r.idKamar, file);
+                            }}
+                            className="hidden"
+                          />
+                        </label>
                       </div>
                     </td>
                     <td className="px-3 py-3 text-slate-700">

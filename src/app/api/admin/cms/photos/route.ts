@@ -20,15 +20,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (target !== "homestay" && target !== "destinasi") {
+    if (
+      target !== "homestay" &&
+      target !== "destinasi" &&
+      target !== "kamar" &&
+      target !== "qris"
+    ) {
       return NextResponse.json(
         { error: "Target foto tidak valid" },
         { status: 400 }
       );
     }
 
+    if (target === "qris") {
+      const homestay = await prisma.homestay.findFirst();
+      if (!homestay) {
+        return NextResponse.json(
+          { error: "Profil homestay belum tersedia" },
+          { status: 400 }
+        );
+      }
+      const qrisUrl = await saveImageFile(file);
+      await prisma.homestay.update({
+        where: { idHomestay: homestay.idHomestay },
+        data: { qrisUrl },
+      });
+      return NextResponse.json(
+        { message: "Gambar QRIS statis berhasil diunggah", qrisUrl },
+        { status: 201 }
+      );
+    }
+
     let idHomestay: number | null = null;
     let idDestinasi: number | null = null;
+    let idKamar: number | null = null;
 
     if (target === "homestay") {
       const homestay = await prisma.homestay.findFirst();
@@ -39,7 +64,7 @@ export async function POST(req: NextRequest) {
         );
       }
       idHomestay = homestay.idHomestay;
-    } else {
+    } else if (target === "destinasi") {
       const idNum = Number(formData.get("idDestinasi"));
       if (!Number.isInteger(idNum) || idNum <= 0) {
         return NextResponse.json(
@@ -48,6 +73,15 @@ export async function POST(req: NextRequest) {
         );
       }
       idDestinasi = idNum;
+    } else {
+      const idNum = Number(formData.get("idKamar"));
+      if (!Number.isInteger(idNum) || idNum <= 0) {
+        return NextResponse.json(
+          { error: "ID kamar tidak valid" },
+          { status: 400 }
+        );
+      }
+      idKamar = idNum;
     }
 
     const url = await saveImageFile(file);
@@ -55,6 +89,7 @@ export async function POST(req: NextRequest) {
       data: {
         idHomestay,
         idDestinasi,
+        idKamar,
         url,
         keterangan,
       },

@@ -37,12 +37,20 @@ export async function updateHomestayProfile(input: {
   noWhatsapp: string;
   email: string;
   mapsUrl?: string | null;
+  namaBank?: string | null;
+  noRekening?: string | null;
+  atasNamaRekening?: string | null;
   jamCheckIn: string;
   jamCheckOut: string;
 }) {
   const existing = await prisma.homestay.findFirst();
   const normalizedWa = normalizeWhatsappNumber(input.noWhatsapp);
   const cleanMapsUrl = input.mapsUrl?.trim() ? input.mapsUrl.trim() : null;
+  const cleanBank = input.namaBank?.trim() ? input.namaBank.trim() : null;
+  const cleanRek = input.noRekening?.trim() ? input.noRekening.trim() : null;
+  const cleanAtasNama = input.atasNamaRekening?.trim()
+    ? input.atasNamaRekening.trim()
+    : null;
 
   if (!existing) {
     return prisma.homestay.create({
@@ -53,6 +61,9 @@ export async function updateHomestayProfile(input: {
         noWhatsapp: normalizedWa,
         email: input.email.trim(),
         mapsUrl: cleanMapsUrl,
+        namaBank: cleanBank,
+        noRekening: cleanRek,
+        atasNamaRekening: cleanAtasNama,
         jamCheckIn: input.jamCheckIn.trim(),
         jamCheckOut: input.jamCheckOut.trim(),
       },
@@ -68,6 +79,9 @@ export async function updateHomestayProfile(input: {
       noWhatsapp: normalizedWa,
       email: input.email.trim(),
       mapsUrl: cleanMapsUrl,
+      namaBank: cleanBank,
+      noRekening: cleanRek,
+      atasNamaRekening: cleanAtasNama,
       jamCheckIn: input.jamCheckIn.trim(),
       jamCheckOut: input.jamCheckOut.trim(),
     },

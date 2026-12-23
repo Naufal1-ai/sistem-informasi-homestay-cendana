@@ -25,6 +25,10 @@ interface HomestayProfile {
   noWhatsapp: string;
   email: string;
   mapsUrl?: string | null;
+  namaBank?: string | null;
+  noRekening?: string | null;
+  atasNamaRekening?: string | null;
+  qrisUrl?: string | null;
   jamCheckIn: string;
   jamCheckOut: string;
   foto?: FotoItem[];
@@ -97,7 +101,7 @@ export function AdminCmsClient({
   }
 
   async function handleUploadPhoto(
-    target: "homestay" | "destinasi",
+    target: "homestay" | "destinasi" | "qris",
     file: File | undefined,
     idDestinasi?: number
   ) {
@@ -371,6 +375,93 @@ export function AdminCmsClient({
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
                 required
               />
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-xs font-bold text-slate-900">
+                Pengaturan Rekening Bank &amp; QRIS Statis (FR-13)
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Nama Bank
+                  </label>
+                  <input
+                    type="text"
+                    value={profile.namaBank ?? ""}
+                    onChange={(e) =>
+                      setProfile((p) => ({ ...p, namaBank: e.target.value }))
+                    }
+                    placeholder="Bank Nagari / BRI"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Nomor Rekening
+                  </label>
+                  <input
+                    type="text"
+                    value={profile.noRekening ?? ""}
+                    onChange={(e) =>
+                      setProfile((p) => ({ ...p, noRekening: e.target.value }))
+                    }
+                    placeholder="1234-01-009876-50-1"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Atas Nama Rekening
+                </label>
+                <input
+                  type="text"
+                  value={profile.atasNamaRekening ?? ""}
+                  onChange={(e) =>
+                    setProfile((p) => ({
+                      ...p,
+                      atasNamaRekening: e.target.value,
+                    }))
+                  }
+                  placeholder="Pemilik Homestay Cendana Sawahlunto"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                {profile.qrisUrl ? (
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={profile.qrisUrl}
+                      alt="QRIS Statis Homestay Cendana"
+                      className="h-16 w-16 rounded border border-slate-300 bg-white object-contain p-1"
+                    />
+                    <span className="text-xs font-medium text-emerald-700">
+                      QRIS aktif
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-xs text-slate-500">
+                    Belum ada gambar QRIS statis.
+                  </span>
+                )}
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-700 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
+                  <ImagePlus className="h-3.5 w-3.5" />
+                  {profile.qrisUrl ? "Ganti Gambar QRIS" : "Unggah Gambar QRIS"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/jpg"
+                    disabled={busy}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      void handleUploadPhoto("qris", f);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
 
             <button

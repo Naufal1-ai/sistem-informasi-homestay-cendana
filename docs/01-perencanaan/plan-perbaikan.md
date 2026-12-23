@@ -66,15 +66,15 @@ Dokumen ini merupakan kelanjutan dari `docs/plan.md` (Fase 0–7) untuk mencatat
 **Tujuan**: Melengkapi pengelolaan foto kamar, membuat rekening bank & QRIS statis dinamis dari CMS (`FR-13`), dan merapikan navigasi header Admin (`AdminNav.tsx`) tanpa mengubah alur UI yang sudah ada.
 
 ### Checklist Pekerjaan:
-- [ ] **Upload & Hapus Foto Kamar (`/admin/kamar`)**:
-  - Perluas `POST /api/admin/cms/photos` (atau tambah endpoint foto kamar) untuk mendukung `target: "kamar"` (`Foto.idKamar`).
-  - Tambah UI galeri foto kamar (unggah & hapus `.jpg/.jpeg/.png` maks 2 MB) di `src/components/admin/AdminRoomsClient.tsx` agar langsung tampil di `/kamar` dan `/kamar/[id]`.
-- [ ] **Rekening Bank & QRIS Statis Dinamis (`FR-13`)**:
-  - Tambah kolom `nama_bank`, `no_rekening`, `atas_nama_rekening`, dan `qris_url` (atau relasi foto QRIS) pada `Homestay` (`prisma/schema.prisma`) melalui migrasi Prisma.
+- [x] **Upload & Hapus Foto Kamar (`/admin/kamar`)**:
+  - Perluas `POST /api/admin/cms/photos` (`src/app/api/admin/cms/photos/route.ts`) untuk mendukung `target: "kamar"` (`Foto.idKamar`) dan `target: "qris"`.
+  - Tambah UI galeri foto kamar (unggah & hapus `.jpg/.jpeg/.png` maks 2 MB) di `src/components/admin/AdminRoomsClient.tsx` dan `src/services/room.ts` agar langsung tampil di `/kamar` dan `/kamar/[id]`.
+- [x] **Rekening Bank & QRIS Statis Dinamis (`FR-13`)**:
+  - Tambah kolom `nama_bank`, `no_rekening`, `atas_nama_rekening`, dan `qris_url` pada `Homestay` (`prisma/migrations/20261223013802_add_homestay_payment_settings`).
   - Tambah input rekening bank & unggah gambar QRIS statis di `src/components/admin/AdminCmsClient.tsx` dan `src/services/cms.ts`.
-  - Tampilkan rekening & gambar QRIS statis dari database pada `src/components/public/BookingDetailClient.tsx` (menggantikan teks rekening *hardcoded*).
-- [ ] **Perapian Navigasi Admin (`src/components/admin/AdminNav.tsx` & layout `/admin/*`)**:
-  - Ubah header navigasi Admin menjadi **Sidebar di kiri untuk desktop (`lg`) + drawer menu di mobile** (tanpa mengubah alur halaman yang sudah ada), sesuai `DESIGN.md` dan audit `impeccable`.
+  - Tampilkan rekening & gambar QRIS statis dari database pada `src/services/booking.ts` dan `src/components/public/BookingDetailClient.tsx`.
+- [x] **Perapian Navigasi Admin (`src/components/admin/AdminNav.tsx` & `src/app/admin/layout.tsx`)**:
+  - Ubah header navigasi Admin menjadi **Sidebar di kiri untuk desktop (`lg`) + drawer menu di mobile** (tanpa mengubah alur halaman yang sudah ada), sesuai `DESIGN.md` dan `WF13`.
 
 ### Verifikasi & Git Milestone:
 - Cek API Next.js/Prisma/Tailwind terkait via `context7-mcp`.

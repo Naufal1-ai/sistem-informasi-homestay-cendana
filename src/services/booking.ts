@@ -166,15 +166,25 @@ export async function createReservationWithLock(input: CreateBookingInput) {
 }
 
 export async function getBookingDetailByCode(kodePesanan: string) {
-  const reservasi = await prisma.reservasi.findUnique({
-    where: { kodePesanan: kodePesanan.trim().toUpperCase() },
-    include: {
-      tamu: true,
-      kamar: true,
-      pembayaran: { orderBy: { waktuBayar: "desc" } },
-      pembatalan: true,
-    },
-  });
+  const [reservasi, homestay] = await Promise.all([
+    prisma.reservasi.findUnique({
+      where: { kodePesanan: kodePesanan.trim().toUpperCase() },
+      include: {
+        tamu: true,
+        kamar: true,
+        pembayaran: { orderBy: { waktuBayar: "desc" } },
+        pembatalan: true,
+      },
+    }),
+    prisma.homestay.findFirst({
+      select: {
+        namaBank: true,
+        noRekening: true,
+        atasNamaRekening: true,
+        qrisUrl: true,
+      },
+    }),
+  ]);
 
   if (!reservasi) return null;
 
@@ -229,6 +239,13 @@ export async function getBookingDetailByCode(kodePesanan: string) {
           catatanAdmin: reservasi.pembatalan.catatanAdmin,
         }
       : null,
+    paymentInfo: {
+      namaBank: homestay?.namaBank || "Bank Nagari / BRI",
+      noRekening: homestay?.noRekening || "1234-01-009876-50-1",
+      atasNamaRekening:
+        homestay?.atasNamaRekening || "Pemilik Homestay Cendana Sawahlunto",
+      qrisUrl: homestay?.qrisUrl ?? null,
+    },
   };
 }
 

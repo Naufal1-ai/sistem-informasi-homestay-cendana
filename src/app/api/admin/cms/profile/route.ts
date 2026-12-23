@@ -9,6 +9,9 @@ const profileSchema = z.object({
   noWhatsapp: z.string().trim().min(8).max(20),
   email: z.string().trim().email().max(100),
   mapsUrl: z.string().trim().max(500).optional().nullable(),
+  namaBank: z.string().trim().max(100).optional().nullable(),
+  noRekening: z.string().trim().max(100).optional().nullable(),
+  atasNamaRekening: z.string().trim().max(150).optional().nullable(),
   jamCheckIn: z.string().trim().min(3).max(10),
   jamCheckOut: z.string().trim().min(3).max(10),
 });

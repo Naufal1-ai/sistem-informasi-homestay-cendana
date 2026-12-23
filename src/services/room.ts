@@ -7,6 +7,7 @@ export async function listAdminRooms() {
     prisma.kamar.findMany({
       include: {
         fasilitas: { include: { fasilitas: true } },
+        foto: { orderBy: [{ urutan: "asc" }, { idFoto: "asc" }] },
         _count: { select: { reservasi: true } },
       },
       orderBy: { idKamar: "asc" },
@@ -26,6 +27,11 @@ export async function listAdminRooms() {
       totalReservasi: r._count.reservasi,
       fasilitasIds: r.fasilitas.map((f) => f.idFasilitas),
       fasilitasNames: r.fasilitas.map((f) => f.fasilitas.namaFasilitas),
+      foto: r.foto.map((f) => ({
+        idFoto: f.idFoto,
+        url: f.url,
+        keterangan: f.keterangan,
+      })),
     })),
     facilities: allFacilities,
   };
