@@ -9,6 +9,9 @@ export async function requestGuestCancellation(params: {
   noWhatsapp: string;
   alasan: string;
   rekeningRefund?: string;
+  namaPemilikRekening?: string;
+  namaBank?: string;
+  nomorRekening?: string;
 }) {
   const code = params.kodePesanan.trim().toUpperCase();
   const normalizedWa = normalizeWhatsappNumber(params.noWhatsapp);
@@ -52,11 +55,26 @@ export async function requestGuestCancellation(params: {
     }
 
     const paidAmount = Number(reservasi.totalDibayar);
+    const namaPemilik = params.namaPemilikRekening?.trim();
+    const bank = params.namaBank?.trim();
+    const noRek = params.nomorRekening?.trim();
+
+    let formattedRekening = params.rekeningRefund?.trim() || null;
+    if (namaPemilik && bank && noRek) {
+      formattedRekening = `${bank} · ${noRek} · a.n. ${namaPemilik}`;
+    }
+
+    if (paidAmount > 0 && !formattedRekening) {
+      throw new CancellationError(
+        "Informasi rekening pengembalian DP (Nama Pemilik, Bank/E-Wallet, Nomor Rekening) wajib diisi"
+      );
+    }
+
     const pembatalan = await tx.pembatalan.create({
       data: {
         idReservasi: reservasi.idReservasi,
         alasan: params.alasan.trim(),
-        rekeningRefund: params.rekeningRefund?.trim() || null,
+        rekeningRefund: formattedRekening,
         nominalRefund: paidAmount,
         statusRefund: paidAmount > 0 ? "MENUNGGU_REFUND" : "TIDAK_PERLU_REFUND",
         statusPembatalan: "DIAJUKAN",
@@ -97,6 +115,7 @@ export async function listAdminCancellations() {
     rekeningRefund: c.rekeningRefund,
     nominalRefund: Number(c.nominalRefund),
     statusRefund: c.statusRefund,
+    buktiRefund: c.buktiRefund,
     statusPembatalan: c.statusPembatalan,
     catatanAdmin: c.catatanAdmin,
     waktuPengajuan: c.waktuPengajuan.toISOString(),

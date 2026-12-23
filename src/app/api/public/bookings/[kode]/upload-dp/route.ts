@@ -10,6 +10,10 @@ import {
   getAdminWhatsapp,
   triggerAsyncNotification,
 } from "@/services/whatsapp";
+import {
+  getAdminNotificationEmail,
+  triggerAsyncEmailNotification,
+} from "@/services/email";
 
 export async function POST(
   req: NextRequest,
@@ -41,7 +45,10 @@ export async function POST(
 
     void getBookingDetailByCode(kode).then(async (detail) => {
       if (detail) {
-        const adminWa = await getAdminWhatsapp();
+        const [adminWa, adminEmail] = await Promise.all([
+          getAdminWhatsapp(),
+          getAdminNotificationEmail(),
+        ]);
         triggerAsyncNotification({
           idReservasi: detail.idReservasi,
           penerima: adminWa,
@@ -56,6 +63,21 @@ export async function POST(
             ],
             footer: "Note: Buka /admin/verifikasi-dp untuk memproses.",
           }),
+        });
+        triggerAsyncEmailNotification({
+          idReservasi: detail.idReservasi,
+          penerima: adminEmail,
+          jenis: "DP_UPLOADED_ADMIN",
+          subject: `[Admin] Bukti Transfer DP Diunggah - ${detail.kodePesanan}`,
+          greeting: "Bukti Pembayaran DP Masuk",
+          badgeText: "Perlu Verifikasi Admin",
+          badgeTone: "info",
+          pesan: `Tamu ${detail.tamu.namaLengkap} telah mengunggah bukti transfer DP untuk ${detail.kodePesanan}. Silakan verifikasi di dasbor admin.`,
+          details: [
+            { label: "No. Pesanan", value: detail.kodePesanan },
+            { label: "Tamu", value: detail.tamu.namaLengkap },
+            { label: "Kamar", value: detail.kamar.namaKamar },
+          ],
         });
       }
     });

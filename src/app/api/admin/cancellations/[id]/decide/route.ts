@@ -1,8 +1,14 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
 import { CancellationError, decideCancellation } from "@/services/cancellation";
+import {
+  formatWhatsAppMessage,
+  triggerAsyncNotification,
+} from "@/services/whatsapp";
+import { triggerAsyncEmailNotification } from "@/services/email";
 
 const decideSchema = z.object({
   action: z.enum(["APPROVE", "REJECT"]),
@@ -50,6 +56,68 @@ export async function POST(
       catatanAdmin: parsed.data.catatanAdmin,
       statusRefund: parsed.data.statusRefund,
     });
+
+    // Non-blocking dual WhatsApp + Email notification to Guest (FR-25, NFR-18)
+    void prisma.pembatalan
+      .findUnique({
+        where: { idPembatalan },
+        include: { reservasi: { include: { tamu: true, kamar: true } } },
+      })
+      .then((item) => {
+        if (!item) return;
+        const isApprove = parsed.data.action === "APPROVE";
+        const jenis = isApprove
+          ? "CANCELLATION_APPROVED_GUEST"
+          : "CANCELLATION_REJECTED_GUEST";
+        const nominalStr = `Rp ${Number(item.nominalRefund).toLocaleString("id-ID")}`;
+
+        const waMsg = formatWhatsAppMessage({
+          title: isApprove ? "Pembatalan Disetujui" : "Pembatalan Ditolak",
+          greeting: `Hai ${item.reservasi.tamu.namaLengkap}`,
+          intro: isApprove
+            ? "Pengajuan pembatalan reservasi Anda telah disetujui oleh Admin:"
+            : `Pengajuan pembatalan Anda ditolak (${parsed.data.catatanAdmin ?? "-"}). Reservasi tetap aktif:`,
+          details: [
+            { label: "No. Pesanan", value: item.reservasi.kodePesanan },
+            { label: "Kamar", value: item.reservasi.kamar.namaKamar },
+            { label: "Nominal Refund", value: nominalStr },
+            { label: "Status Refund", value: item.statusRefund ?? "-" },
+          ],
+          footer: "Note: Cek status lengkap melalui halaman /lacak.",
+        });
+
+        triggerAsyncNotification({
+          idReservasi: item.idReservasi,
+          penerima: item.reservasi.tamu.noWhatsapp,
+          jenis,
+          pesan: waMsg,
+        });
+
+        if (item.reservasi.tamu.email) {
+          triggerAsyncEmailNotification({
+            idReservasi: item.idReservasi,
+            penerima: item.reservasi.tamu.email,
+            jenis,
+            subject: isApprove
+              ? `Pembatalan Disetujui - ${item.reservasi.kodePesanan}`
+              : `Pengajuan Pembatalan Ditolak - ${item.reservasi.kodePesanan}`,
+            greeting: `Hai, ${item.reservasi.tamu.namaLengkap}`,
+            badgeText: isApprove
+              ? "Pembatalan Reservasi Disetujui"
+              : "Pengajuan Pembatalan Ditolak",
+            badgeTone: isApprove ? "info" : "danger",
+            pesan: isApprove
+              ? `Pengajuan pembatalan untuk ${item.reservasi.kodePesanan} telah disetujui Admin.`
+              : `Pengajuan pembatalan untuk ${item.reservasi.kodePesanan} ditolak (${parsed.data.catatanAdmin ?? "-"}). Reservasi tetap aktif.`,
+            details: [
+              { label: "No. Pesanan", value: item.reservasi.kodePesanan },
+              { label: "Kamar", value: item.reservasi.kamar.namaKamar },
+              { label: "Nominal Refund", value: nominalStr },
+              { label: "Status Refund", value: item.statusRefund ?? "-" },
+            ],
+          });
+        }
+      });
 
     return NextResponse.json({
       message:

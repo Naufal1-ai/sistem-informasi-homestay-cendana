@@ -75,7 +75,9 @@ export function BookingDetailClient({
   const [file, setFile] = useState<File | null>(null);
   const [cancelWa, setCancelWa] = useState("");
   const [cancelReason, setCancelReason] = useState("");
-  const [rekeningRefund, setRekeningRefund] = useState("");
+  const [namaPemilikRekening, setNamaPemilikRekening] = useState("");
+  const [namaBank, setNamaBank] = useState("");
+  const [nomorRekening, setNomorRekening] = useState("");
   const [confirmCancelStep, setConfirmCancelStep] = useState(false);
   const [cancelMsg, setCancelMsg] = useState("");
   const [cancelErr, setCancelErr] = useState("");
@@ -159,7 +161,9 @@ export function BookingDetailClient({
           body: JSON.stringify({
             noWhatsapp: cancelWa,
             alasan: cancelReason,
-            rekeningRefund,
+            namaPemilikRekening,
+            namaBank,
+            nomorRekening,
           }),
         }
       );
@@ -421,13 +425,37 @@ export function BookingDetailClient({
             </div>
 
             {booking.totalDibayar > 0 && (
-              <input
-                type="text"
-                value={rekeningRefund}
-                onChange={(e) => setRekeningRefund(e.target.value)}
-                placeholder="Info Rekening Pengembalian DP (misal: BRI 1234567890 a.n. Budi)"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-              />
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <p className="text-xs font-semibold text-slate-700">
+                  Informasi Rekening Pengembalian DP
+                </p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <input
+                    type="text"
+                    value={namaPemilikRekening}
+                    onChange={(e) => setNamaPemilikRekening(e.target.value)}
+                    placeholder="Nama Pemilik Rekening"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    required
+                  />
+                  <input
+                    type="text"
+                    value={namaBank}
+                    onChange={(e) => setNamaBank(e.target.value)}
+                    placeholder="Nama Bank / E-Wallet (BRI/BCA/DANA)"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    required
+                  />
+                  <input
+                    type="text"
+                    value={nomorRekening}
+                    onChange={(e) => setNomorRekening(e.target.value)}
+                    placeholder="Nomor Rekening"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    required
+                  />
+                </div>
+              </div>
             )}
 
             {confirmCancelStep ? (

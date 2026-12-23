@@ -88,14 +88,13 @@ Dokumen ini merupakan kelanjutan dari `docs/plan.md` (Fase 0–7) untuk mencatat
 **Tujuan**: Melengkapi data rekening pengembalian dana tamu (nama pemilik, bank, no rekening), mewajibkan/menyediakan bukti foto transfer refund saat Admin melepas kamar *(menunggu hasil diskusi)*, serta melengkapi notifikasi WA & Email pada alur pembatalan.
 
 ### Checklist Pekerjaan:
-- [ ] **Form Pembatalan Tamu Terstruktur**:
+- [x] **Form Pembatalan Tamu Terstruktur**:
   - Pecah/perjelas field pengembalian dana saat tamu mengajukan batal (`BookingDetailClient.tsx`, `cancel/route.ts`, `cancellation.ts`): **Nama Pemilik Rekening**, **Nama Bank / E-Wallet**, dan **Nomor Rekening** (wajib jika `totalDibayar > 0`).
-- [ ] **Bukti Foto Pengembalian Dana (*Refund*) saat Lepas Kamar *(Opsional)* **:
-  - Tambah kolom `bukti_refund` (`VarChar(255)`) pada model `Pembatalan` (`prisma/schema.prisma`).
-  - Tambah input unggah foto bukti transfer refund **opsional** (`.jpg/.jpeg/.png/.pdf` maks 2 MB) pada `src/components/admin/AdminCancellationsClient.tsx` sebelum konfirmasi 2 langkah `Setujui & Lepas Kamar` (Admin tetap dapat menyetujui tanpa foto jika pengembalian tunai/khusus), dan tampilkan pratinjaunya di admin.
-- [ ] **Notifikasi WA & Email Alur Pembatalan & Upload DP (`FR-25`, `FR-26`)**:
-  - Panggil `triggerAsyncNotification` & `triggerAsyncEmailNotification` pada `src/app/api/public/bookings/[kode]/cancel/route.ts` (notif ke Admin) dan `src/app/api/admin/cancellations/[id]/decide/route.ts` (notif keputusan & info refund ke Tamu).
-  - Lengkapi pemicu email pada `src/app/api/public/bookings/[kode]/upload-dp/route.ts` (tanpa mengganggu alur upload).
+- [x] **Bukti Foto Pengembalian Dana (*Refund*) saat Lepas Kamar *(Opsional)* **:
+  - Tambah kolom `bukti_refund` (`VarChar(255)`) pada model `Pembatalan` (`prisma/migrations/20261223014253_add_cancellation_refund_proof`).
+  - Tambah endpoint `POST /api/admin/cancellations/[id]/refund-proof` dan input unggah foto bukti transfer refund **opsional** (`.jpg/.jpeg/.png/.pdf` maks 2 MB) pada `src/components/admin/AdminCancellationsClient.tsx` sebelum konfirmasi 2 langkah `Setujui & Lepas Kamar`.
+- [x] **Notifikasi WA & Email Alur Pembatalan & Upload DP (`FR-25`, `FR-26`)**:
+  - Panggil `triggerAsyncNotification` & `triggerAsyncEmailNotification` pada `src/app/api/public/bookings/[kode]/cancel/route.ts` (notif ke Admin), `src/app/api/admin/cancellations/[id]/decide/route.ts` (notif keputusan & info refund ke Tamu), dan `src/app/api/public/bookings/[kode]/upload-dp/route.ts`.
 
 ### Verifikasi & Git Milestone:
 - Uji alur pengajuan batal dengan data bank lengkap, upload bukti refund oleh Admin, konfirmasi 2 langkah, dan pencatatan log notifikasi WA + Email.

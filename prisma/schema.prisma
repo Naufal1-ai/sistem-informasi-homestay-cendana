@@ -196,6 +196,7 @@ model Pembatalan {
   rekeningRefund   String?          @map("rekening_refund") @db.VarChar(255)
   nominalRefund    Decimal          @default(0) @map("nominal_refund") @db.Decimal(12, 2)
   statusRefund     String?          @map("status_refund") @db.VarChar(30)
+  buktiRefund      String?          @map("bukti_refund") @db.VarChar(255)
   statusPembatalan StatusPembatalan @default(DIAJUKAN) @map("status_pembatalan")
   catatanAdmin     String?          @map("catatan_admin") @db.Text
   waktuPengajuan   DateTime         @default(now()) @map("waktu_pengajuan")

@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  ImagePlus,
+  ExternalLink,
+} from "lucide-react";
 import { formatRupiah } from "@/components/public/RoomCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
@@ -19,6 +25,7 @@ export interface CancellationItem {
   rekeningRefund: string | null;
   nominalRefund: number;
   statusRefund: string | null;
+  buktiRefund?: string | null;
   statusPembatalan: string;
   catatanAdmin: string | null;
   waktuPengajuan: string;
@@ -67,6 +74,36 @@ export function AdminCancellationsClient({
       return;
     }
     setPendingConfirm({ item, action });
+  }
+
+  async function handleUploadRefundProof(
+    idPembatalan: number,
+    file: File | undefined
+  ) {
+    if (!file) return;
+    setMessage("");
+    setError("");
+    setBusyId(idPembatalan);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/admin/cancellations/${idPembatalan}/refund-proof`,
+        {
+          method: "POST",
+          body: fd,
+        }
+      );
+      const json = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) {
+        setError(json.error ?? "Gagal mengunggah bukti refund.");
+        return;
+      }
+      setMessage(json.message ?? "Bukti refund berhasil diunggah.");
+      await reload();
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function handleDecide(
@@ -196,10 +233,49 @@ export function AdminCancellationsClient({
                       <strong>Status Refund:</strong> {item.statusRefund}
                     </p>
                   )}
+                  {item.buktiRefund && (
+                    <p className="pt-1">
+                      <a
+                        href={item.buktiRefund}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+                      >
+                        Lihat Bukti Transfer Refund
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </p>
+                  )}
                 </div>
 
                 {item.statusPembatalan === "DIAJUKAN" ? (
                   <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs">
+                      <span className="text-slate-600">
+                        Bukti Foto Transfer Refund{" "}
+                        <span className="text-slate-400">(Opsional)</span>
+                      </span>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-emerald-700 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        {item.buktiRefund
+                          ? "Ganti Bukti Refund"
+                          : "Unggah Bukti Refund"}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/jpg,application/pdf"
+                          disabled={busyId === item.idPembatalan}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            void handleUploadRefundProof(
+                              item.idPembatalan,
+                              file
+                            );
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <label className="mb-1 block text-xs font-medium text-slate-600">
